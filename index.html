@@ -2682,6 +2682,7 @@ function applyTheme(){if(window.__thHold)return;const t=S.cfg.theme||'light',r=d
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0c0e12':'#f2f4f6'}
 const THEMES=[['light','밝게','sun'],['dark','어둡게','moon'],['system','기기 설정 따라','theme']];
 function themeBtnSync(){const b=document.getElementById('themebtn');if(!b)return;const t=THEMES.find(x=>x[0]===S.cfg.theme)||THEMES[0];b.innerHTML=ICON(t[2]);b.title='화면 모드: '+t[1]+' (눌러서 바꾸기)'}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='inkmouseset'){store.set('rlinkm',e.target.checked);toast(e.target.checked?'컴퓨터에서도 필기 도구가 보여요':'컴퓨터에서는 필기 도구를 숨겨요',1500)}});
 document.addEventListener('click',e=>{const u=e.target.closest&&e.target.closest('[data-ui3d]');if(u){store.set('ui3d',u.dataset.ui3d==='3d');applyTheme();$$('[data-ui3d]').forEach(x=>x.setAttribute('aria-pressed',String(x===u)))}});
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#themebtn'))return;const i=THEMES.findIndex(x=>x[0]===S.cfg.theme),n=THEMES[(i+1)%THEMES.length];S.cfg.theme=n[0];saveCfg();applyTheme();themeBtnSync();try{toast('화면 모드: '+n[1])}catch(_){}});
 applyTheme();setTimeout(themeBtnSync,0);
@@ -4004,6 +4005,7 @@ function renderSettings(){
     ${window.PACKIO?`<div class="field"><label>데이터 파일 ${window.HASVOICES?'· 영국 목소리·기본 교재 녹음 있음':'· 영국 목소리·기본 교재 녹음 아직 없음 (toefl-voices.bin)'}</label><label class="btn">받은 파일 불러오기<input type="file" id="repack" accept=".bin,application/octet-stream" multiple hidden></label>
       <div class="hint">Claude 채팅에서 받은 파일을 <b>한 번에 여러 개 같이</b> 골라도 돼요. <b>toefl-pack.bin</b>(교재 데이터)이 있으면 먼저 넣고, <b>toefl-voices.bin</b>(목소리·한국어 녹음)을 그 위에 얹어요. 목소리 파일만 골라도 돼요. 응시 기록은 그대로 남아요.</div><div class="hint" id="repackst"></div></div>`:''}
     <div class="field"><label>화면 스타일</label><div class="uistyle">${[['flat','기본','납작하고 조용한 면'],['3d','입체','부드러운 3D 면·파스텔 타일·마스코트']].map(([k,t,d])=>`<button type="button" data-ui3d="${k}" aria-pressed="${(store.get('ui3d',true)?'3d':'flat')===k}"><span class="sw ${k==='3d'?'d3':''}"><i></i><i class="a"></i></span><b>${t}</b><small>${d}</small></button>`).join('')}</div></div>
+    <div class="field"><label>필기 도구</label><label class="small" style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="inkmouseset" ${store.get('rlinkm',false)?'checked':''}> 펜·터치가 없는 컴퓨터에서도 마우스로 필기하기 (필기 도구 버튼 보이기)</label><p class="small muted" style="margin:4px 0 0">iPad·터치 화면에서는 늘 보여요. 컴퓨터에서는 이걸 켰을 때만 오른쪽에 필기 도구가 나와요.</p></div>
     ${rstHTML()}
     <div class="field"><label for="pers">Task 2 템플릿 · 내 페르소나 (Step 4)</label>
       <textarea id="pers" rows="3" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink)">${esc((S.cfg.persona||'').trim()||PERSONA_DEF)}</textarea>
@@ -5824,7 +5826,9 @@ function rlInkBar(){const t=store.get('rlinkt','k'),touch=rlCoarse(),pw=store.ge
     <div class="inkopt"><span class="inkw" role="group" aria-label="펜 굵기"><span class="small muted">굵기</span>${[['thin','가늘게'],['mid','보통'],['bold','굵게']].map(([k,l])=>`<button type="button" class="inkt" data-inkw="${k}" aria-pressed="${pw===k}"><i style="height:${RLPENW[k]}px"></i>${l}</button>`).join('')}</span><label class="small inkm"><input type="checkbox" data-inkdbl ${store.get('rlinkdbl',true)?'checked':''}> 빈 곳 두 번 탭 = 지우개 전환</label>${touch?`<label class="small inkm"><input type="checkbox" data-inkfinger ${store.get('rlinkf',false)?'checked':''}> 노트에 손가락으로 쓰기</label>`:`<label class="small inkm"><input type="checkbox" data-inkmouse ${store.get('rlinkm',false)?'checked':''}> 마우스로 쓰기</label>`}
     <span class="small muted inkh">${touch?'점선 안 어디든 펜슬로 쓰세요 · 펜슬로 빈 곳 톡톡 두 번 = 지우개 ↔ 펜 · 손가락은 스크롤':'점선 안에 펜(태블릿)이나 마우스로 쓸 수 있어요'}</span></div></div>`}
 function inkFace(){const f=$('.inkdock .inkdk-t');if(!f)return;const t=store.get('rlinkt','k');f.innerHTML=t==='e'?'🧽':`<i style="background:${RLINKC[t]||RLINKC.k}" class="${RLINKHL.has(t)?'hl':''}"></i>✏️`}
-function inkDock(){if($('.inkdock'))return;document.body.insertAdjacentHTML('beforeend',`<div class="inkdock"><button type="button" class="inkdk-t" aria-expanded="false" aria-label="필기 도구 열기 · 끌어서 옮기기" title="필기 도구 · 끌어서 옮길 수 있어요"></button><div class="inkdk-p" hidden>${rlInkBar()}</div></div>`);
+/* 펜·터치가 있는 기기(iPad 등)에서만 필기 도구를 띄워요. 컴퓨터는 설정에서 '마우스로 필기하기'를 켰을 때만 */
+const inkCanPen=()=>('ontouchstart' in window)||(navigator.maxTouchPoints||0)>0||store.get('rlinkm',false);
+function inkDock(){if(!inkCanPen()){$('.inkdock')?.remove();document.body.classList.remove('inkshow');return}if($('.inkdock'))return;document.body.insertAdjacentHTML('beforeend',`<div class="inkdock"><button type="button" class="inkdk-t" aria-expanded="false" aria-label="필기 도구 열기 · 끌어서 옮기기" title="필기 도구 · 끌어서 옮길 수 있어요"></button><div class="inkdk-p" hidden>${rlInkBar()}</div></div>`);
   const d=$('.inkdock'),bar=$('.rlinkbar',d),tg=$('.inkdk-t',d),pn=$('.inkdk-p',d);
   const open=o=>{const fl=$('[data-inkfinger]',bar)?.closest('label');if(fl)fl.hidden=!document.querySelector('.lnotepad');pn.hidden=!o;tg.setAttribute('aria-expanded',String(o));document.body.classList.toggle('inkshow',o);store.set('rlinkopen',o);place()};
   /* 버튼을 끌어서 아무 데나 옮길 수 있어요. 짧게 누르면 열고 닫기. 자리는 기억해요. */
