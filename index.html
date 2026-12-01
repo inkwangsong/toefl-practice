@@ -2096,6 +2096,25 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border
 .vnnav{justify-content:space-between;align-items:center;margin-top:12px;max-width:980px;margin-inline:auto}
 .vntools{flex-basis:100%;margin:0}
 @media (max-width:700px){.vnote{--vrow:72px;grid-template-columns:minmax(0,9fr) minmax(0,11fr)}.vnc1 .mono{display:none}.vncue{padding:4px 4px 4px 8px;gap:4px;grid-template-columns:18px minmax(0,1fr) auto}.vnc1{font-size:15px}.vnc2{font-size:12.5px}.vnsyn{font-size:11.5px}.vnno{font-size:11px}.vnbar .rlrate{display:flex;width:100%}.vnbar .rlrate button{flex:1;padding:6px 4px;font-size:12px}}
+/* ---- 개념(교재 설명) ---- */
+.cxpage{max-width:900px;margin:0 auto}.cxbody{margin-top:12px}.cxbody .cxh{font-size:19px;margin:22px 0 10px;padding-left:12px;border-left:4px solid var(--accent)}.cxbody .cxh:first-child{margin-top:0}.cxsub{font-size:16px;margin:16px 0 6px}
+.cxp{margin:0 0 10px;line-height:1.7}.cxlist{padding-left:22px;margin:0 0 10px}.cxlist li{margin:0 0 10px;line-height:1.65}.cxlist li b{display:block;margin-bottom:2px}.cxlist li p{margin:0}.cxexl{color:var(--mute);font-size:14.5px;margin-top:4px!important}
+.cxsay{padding:2px 6px!important;font-size:13px!important;vertical-align:middle}
+.cxqs{display:grid;gap:10px;margin:0 0 10px}.cxqg b{display:block;margin-bottom:4px}.cxqg ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.cxqg li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:8px 12px;border-radius:12px;background:var(--sunken)}.cxqg li .en{font-weight:600;grid-column:1;grid-row:1}.cxqg li .ko{grid-column:1;grid-row:2;font-size:13.5px;color:var(--mute)}.cxqg li .cxsay{grid-column:2;grid-row:1/3;align-self:center}
+.cxtip{margin:10px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--warn,#f0ab3a) 14%,var(--surface));font-size:14.5px;line-height:1.6}.cxtip b{color:#9a6a00;margin-right:6px}
+.cxnote{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--sunken);font-size:14.5px;line-height:1.6}.cxnote b{display:block;margin-bottom:4px}
+.cxtable{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 12px}.cxtable th,.cxtable td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top;line-height:1.5}.cxtable th{background:var(--sunken)}
+.cxex{margin:16px 0 6px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line2);background:var(--surface)}.cxexh{display:flex;gap:8px;align-items:center;margin-bottom:8px}.cxext{line-height:1.7;margin-bottom:10px}.cxscript{font-size:14.5px;color:var(--ink2,var(--ink))}.cxexq{font-weight:700;margin:8px 0}.cxopts{margin-left:0;margin-bottom:10px}.cxopts .rlopt{text-align:left;font:inherit;color:inherit;background:var(--surface)}
+.cxexa{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line2)}.cxnoteln{margin:6px 0;line-height:1.6;font-size:14.5px}.cxn{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;margin-right:6px}.cxmodel{margin:6px 0;padding:10px 12px;border-radius:12px;background:var(--accent-soft);line-height:1.6}.cxmodel b{display:block;margin-bottom:4px}.cxko summary{cursor:pointer;color:var(--mute);font-size:14px}.cxko p{font-size:14.5px;color:var(--ink2,var(--ink));line-height:1.65}
+.cxsum{margin:12px 0;padding:14px 16px;border-radius:16px;background:linear-gradient(165deg,color-mix(in srgb,var(--accent-soft) 60%,#fff),var(--accent-soft));border:1px solid color-mix(in srgb,var(--accent) 25%,transparent)}:root[data-theme="dark"] .cxsum{background:color-mix(in srgb,var(--accent-soft) 60%,var(--surface))}
+.cxsumh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.cxsumh b{font-size:15px}.cxsumh a{margin-left:auto;font-weight:600}.cxsum ul{margin:0;padding-left:18px;line-height:1.6}.cxsum li{margin:2px 0}.cxtips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cxtips .chip{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--surface);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.cxsum.compact{margin:8px 0 12px}
+.cxfoot{margin-top:12px}
+.cxidx{margin-bottom:14px}.cxidx h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cxcnt{margin-left:auto;font-weight:800;color:var(--sc)}.cxcnt small{color:var(--mute);font-weight:600}
+.cxrow{margin:8px 0 12px}.cxlink{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--sunken);text-decoration:none;color:var(--ink)}.cxlink.read{background:color-mix(in srgb,var(--ok,#2a9d5c) 10%,var(--surface))}.cxk{font-size:11.5px;font-weight:700;color:var(--sc);background:color-mix(in srgb,var(--sc) 12%,transparent);padding:2px 7px;border-radius:6px;flex:none}.cxok{margin-left:auto;color:var(--ok,#2a9d5c);font-weight:800}
+.cxchs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0 8px}.cxch{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:600}.cxch.read{border-color:color-mix(in srgb,var(--ok,#2a9d5c) 50%,transparent);background:color-mix(in srgb,var(--ok,#2a9d5c) 8%,var(--surface))}
+.cxprep{margin-top:14px}.cxvoc{margin-top:10px}.cxvoc summary{cursor:pointer}.cxvocl{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px}.cxvocl li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:14.5px}.cxvocl li b{flex:none}.cxvocl li span{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nl.cxnl{padding-left:22px;font-weight:500;font-size:14.5px}
 /* ---- 성장 단계 창 ---- */
 .mwrap,.lnbmas,.panel.welcome .mascot{cursor:pointer}.mwrap .mascot,.lnbmas .mascot,.panel.welcome .mascot{pointer-events:auto}
 .gmodal{max-width:560px}.gmodal h2{margin:0 0 4px}.gmodal .gnow{display:flex;align-items:center;gap:14px;margin:10px 0 14px}.gmodal .gnow .mascot{width:88px;height:88px}.gmodal .gnow b{font-size:18px}.gmodal .gnow .bar{width:100%;height:10px;border-radius:99px;background:var(--sunken);overflow:hidden;margin:6px 0 4px}.gmodal .gnow .bar i{display:block;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 70%,#fff),var(--accent))}
@@ -2302,7 +2321,7 @@ function iconSVG(id, size){
   const tx=(db,st,mode,fn)=>new Promise((res,rej)=>{const t=db.transaction(st,mode);const out=fn(t.objectStore(st));t.oncomplete=()=>res(out instanceof IDBRequest?out.result:out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('저장이 취소됐어요'))});
   const getAll=db=>new Promise((res,rej)=>{const t=db.transaction('files');const st=t.objectStore('files'),out={};const c=st.openCursor();c.onsuccess=()=>{const k=c.result;if(k){out[k.key]=k.value;k.continue()}else res(out)};c.onerror=()=>rej(c.error)});
   function boot(meta,files){
-    window.SETS=meta.sets;window.MOCKS=meta.mocks;window.WDATA=meta.wdata||{sets:[],ben:{}};window.RLDATA=meta.rldata||{r:[],l:[]};window.VOCA=meta.voca||null;window.RLVX=meta.rlvx||{};window.RLART=meta.rlart||{};if(meta.gkey)window.DEFAULT_GKEY=meta.gkey;window.PLAN=meta.plan||null;window.TTSIX=meta.ttsix||null;window.BG=meta.bg||null;window.PACKURL={};window.PACKBLOB={};
+    window.SETS=meta.sets;window.MOCKS=meta.mocks;window.WDATA=meta.wdata||{sets:[],ben:{}};window.RLDATA=meta.rldata||{r:[],l:[]};window.VOCA=meta.voca||null;window.RLVX=meta.rlvx||{};window.RLART=meta.rlart||{};if(meta.gkey)window.DEFAULT_GKEY=meta.gkey;window.PLAN=meta.plan||null;window.TTSIX=meta.ttsix||null;window.BG=meta.bg||null;window.CX=meta.cx||null;window.PACKURL={};window.PACKBLOB={};
     for(const [name,blob] of Object.entries(files)){if(name.startsWith('images/'))PACKURL[name.slice(7)]=URL.createObjectURL(blob);else PACKBLOB[name]=blob}
     window.HASVOICES=Object.keys(files).some(n=>n.startsWith('tts/bf/'));
     const s=document.createElement('script');s.text=document.getElementById('appjs').textContent;document.body.appendChild(s);
@@ -2360,6 +2379,11 @@ function iconSVG(id, size){
     if(r.status===401)throw new Error('토큰이 맞지 않거나 만료됐어요');if(r.status===404&&!o.ok404)throw new Error('데이터 저장소를 찾지 못했어요 (토큰 권한 확인)');return r}
   const ghRaw=(p,o={})=>ghFetch('contents/'+p+'?ref=main',{...o,accept:'application/vnd.github.raw'});
   async function ghManifest(){const r=await ghRaw('manifest.json');if(!r.ok)throw new Error('manifest '+r.status);return r.json()}
+  /* 개념 JSON만 조용히 갱신: 저장소의 cx.stamp가 바뀌었으면 받아서 IDB(meta.cx)에 두고 바로 적용해요 */
+  async function cxRefresh(db){const man=await ghManifest();if(!man.cx)return;const cur=await tx(db,'meta','readonly',st=>st.get('cx'));if(cur&&cur.stamp===man.cx.stamp)return;
+    const r=await ghRaw(man.cx.path);if(!r.ok)throw new Error('cx '+r.status);const data=await r.json();
+    await tx(db,'meta','readwrite',st=>st.put({stamp:man.cx.stamp,data,at:Date.now()},'cx'));window.CX=data;try{dispatchEvent(new Event('cxready'))}catch(e){}try{toast('교재 개념 설명을 새로 받았어요',3000)}catch(e){}}
+  window.cxRefresh=async()=>cxRefresh(await open());
   /* 받은 조각은 따로 둔 DB에 쌓아요: 중간에 끊겨도 다음에 이어서 받아요 */
   const DLDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('toefl-dl',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
   /* 조각 하나(40MB)를 메모리로 받아요. 45초 넘게 아무것도 안 오면 끊고 다시 받아요(최대 4번). */
@@ -2546,7 +2570,10 @@ function iconSVG(id, size){
       if(!meta){ghTok()?showRemote():lock?showLogin(lock):showImport();return}
       sm('교재와 목소리를 불러오는 중…');const files=await getAll(db);sm('거의 다 됐어요…');
       if(window.PACKSTAMP&&(meta.stamp!==window.PACKSTAMP||!meta.gkey)){const go=()=>boot(meta,files);ghTok()?showRemote(go):lock?showLogin(lock,go):showImport(go);return}
+      /* 개념 데이터: 팩보다 새 것이 IDB에 있으면 그걸 써요 */
+      try{const cxm=await tx(db,'meta','readonly',st=>st.get('cx'));if(cxm&&cxm.data){meta.cx=cxm.data}}catch(e){}
       boot(meta,files);
+      if(ghTok())setTimeout(()=>cxRefresh(db).catch(()=>{}),2500);
       const pulled=(()=>{try{const v=sessionStorage.getItem('gh:pulled');sessionStorage.removeItem('gh:pulled');return v}catch(e){return null}})();
       if(pulled)setTimeout(()=>{try{toast('다른 기기에서 공부한 기록을 가져왔어요')}catch(e){}},800);
       /* 목소리 파일만 새로 나왔으면 뒤에서 조용히 받아 두고, 다음에 열 때 써요 */
@@ -3862,11 +3889,12 @@ const RSTG=[
   {k:'star',t:'단어장 ★ 저장 단어',keys:['rlvoc','rlsrs']},
   {k:'plan',t:'학습 플랜',keys:['plan','plfold']},
   {k:'bg',t:'배경지식 읽음 표시',keys:['bgseen']},
+  {k:'cx',t:'개념 읽음 표시',keys:['cxread']},
   {k:'ink',t:'필기·리스닝 노트',prefix:['ink:','pink:','lnote:']}];
 function rstKeys(g){if(g.keys)return g.keys.filter(k=>localStorage.getItem(k)!=null);if(g.prefix){const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(g.prefix.some(p=>k.startsWith(p)))o.push(k)}return o}return []}
 function rstCount(g){try{if(g.rl)return store.get('rlhist',[]).filter(h=>h.sec===g.rl).length;
   if(g.k==='s')return store.get('hist',[]).length;if(g.k==='w')return store.get('whist',[]).length;if(g.k==='v')return Object.keys(store.get('vcprog',{})).length;
-  if(g.k==='star')return Object.keys(store.get('rlvoc',{})).length;if(g.k==='plan')return store.get('plan',null)?1:0;if(g.k==='bg')return Object.keys(store.get('bgseen',{})).length;if(g.k==='ink')return rstKeys(g).length}catch(e){}return 0}
+  if(g.k==='star')return Object.keys(store.get('rlvoc',{})).length;if(g.k==='plan')return store.get('plan',null)?1:0;if(g.k==='bg')return Object.keys(store.get('bgseen',{})).length;if(g.k==='cx')return Object.keys(store.get('cxread',{})).length;if(g.k==='ink')return rstKeys(g).length}catch(e){}return 0}
 function rstHTML(){const bak=store.get('gh:bak',null),old=bak&&Date.now()-bak.at<7*864e5;
   return `<div class="field rstf"><label>학습 기록 초기화</label><div class="hint">지울 기록을 고르세요. 설정과 템플릿 페르소나는 그대로 남아요.</div>
     <div class="rstl">${RSTG.map(g=>{const n=rstCount(g);return `<label class="rsti ${n?'':'muted'}"><input type="checkbox" data-rst="${g.k}" ${n?'':'disabled'}> <span>${esc(g.t)}</span><span class="small mono muted">${n?n+'개':'0개'}</span></label>`}).join('')}</div>
@@ -5586,8 +5614,9 @@ function rlSetPage(sec,id){const set=rlSets(sec).find(s=>s.id===id);if(!set){vie
   view.innerHTML=`<div class="cathead"><div><span class="badge">${S_.name} · ${esc(set.page||'')}</span><h1>${esc(set.title)}</h1><p>${rlQs(set).length}문항 · ${set.blocks.length}개 지문/세트</p></div></div>
    <div class="rlmodes"><button class="panel ph rlmode" data-m="exam"><b>${ICON('play')} 실전 모드</b><span>${rlIsR(sec)?`제한 시간 ${Math.round(rlTime(set)/60)}분 · 문항 이동 가능 · 끝나고 한 번에 채점`:'음성은 한 번만 재생 · 다시 듣기 불가 · 끝나고 한 번에 채점'}</span></button>
    <button class="panel ph rlmode" data-m="prac"><b>${ICON('pencil')} 연습 모드</b><span>시간 제한 없음 · ${sec==='l'?'다시 듣기·속도 조절 가능 · ':''}문항마다 바로 정답·해석·해설 확인</span></button></div>
-   <section class="section"><h2>문제 유형</h2><p class="small">${Object.entries(types).map(([t,n])=>`<span class="mtag sm">${esc(t)} ${n}</span>`).join(' ')}</p></section>`;
-  $$('.rlmode').forEach(b=>b.onclick=()=>rlRun(sec,set,b.dataset.m))}
+   <section class="section"><h2>문제 유형</h2><p class="small">${Object.entries(types).map(([t,n])=>`<span class="mtag sm">${esc(t)} ${n}</span>`).join(' ')}</p></section>
+   ${typeof cxPrepHTML==='function'?cxPrepHTML(sec,set):''}`;
+  $$('.rlmode').forEach(b=>b.onclick=()=>rlRun(sec,set,b.dataset.m));try{if(typeof cxPrepWire==='function')cxPrepWire(view,sec,set)}catch(e){}}
 /* ---- runner ---- */
 /* 브라우저 기본 confirm 대신 앱 안의 대화상자로 물어요 (iPhone 홈 화면 앱에서 기본 대화상자가 안 뜨는 경우가 있어요) */
 async function rlAsk(body,yes='네',no='아니요'){return (await modal({title:'확인',body,actions:[{label:yes,value:'y',kind:'primary'},{label:no,value:'n',kind:'quiet'}]}))==='y'}
@@ -6972,6 +7001,94 @@ function bgIndex(){setCrumb(['배경지식']);const D=bgData(),seen=bgSeen();
   // add the menu link to every section menu
   const l=$('#lnb');if(l&&!$('a[href="#bg"]',l)&&bgData().length){const g=[...l.querySelectorAll('.navgrp')].pop();if(g)g.insertAdjacentHTML('beforeend','<a class="nl" href="#bg"><span class="ic" aria-hidden="true">'+ICON('book')+'</span><span>배경지식</span></a>')}};
  window.removeEventListener('hashchange',_routeH);window.addEventListener('hashchange',route)}
+
+/* ===== 개념(교재의 유형 설명·전략·예제) — window.CX = {v, books:{r,r2,l,s,w}} (비공개 데이터 저장소에서 받아요) ===== */
+const cxData=()=>window.CX&&window.CX.books?window.CX.books:null;
+const cxRead=()=>store.get('cxread',{});
+function cxAll(){const B=cxData();if(!B)return [];const out=[];for(const k of ['r','r2','l','s','w']){const b=B[k];if(!b)continue;(b.tasks||[]).forEach(t=>out.push({...t,kind:'task',sec:k,book:b.book}));(b.chapters||[]).forEach(c=>out.push({...c,kind:'ch',sec:k,book:b.book}))}return out}
+function cxGet(id){return cxAll().find(x=>x.id===id)||null}
+/* 세트 제목에서 단원 번호: 'Ch01 …' → '1', 'Sec I-1 …' → 'I-1' */
+function cxChOf(title){let m=String(title||'').match(/^Ch(\d+)/);if(m)return String(+m[1]);m=String(title||'').match(/^Sec\s*([IVX]+-\d+)/);return m?m[1]:null}
+function cxForSet(sec,set){const B=cxData();if(!B||!B[sec]||!set)return null;const ch=cxChOf(set.title);return (B[sec].chapters||[]).find(c=>c.cat===set.cat&&String(c.ch)===ch)||null}
+function cxTaskFor(sec,cat){const B=cxData();if(!B||!B[sec])return null;return (B[sec].tasks||[]).find(t=>t.id===cat||(t.cats||[]).includes(cat))||null}
+const CXSEC={r:'Reading 중급',r2:'Reading 기본',l:'Listening',s:'Speaking',w:'Writing'},CXPRE={r:'rd',r2:'rb',l:'ls'};
+/* 개념에 딸린 세트: 리딩·리스닝은 같은 단원의 세트, 스피킹·라이팅은 그 챕터 페이지 */
+function cxSetsOf(x){try{if(x.sec==='r'||x.sec==='r2'||x.sec==='l'){const ss=rlSets(x.sec).filter(s=>x.kind==='task'?s.cat===x.cat||s.cat===x.id:(s.cat===x.cat&&cxChOf(s.title)===String(x.ch)));return ss.map(s=>({t:s.title.replace(/ · Hackers .*/,''),href:`#${CXPRE[x.sec]}-s-${s.id}`}))}
+  if(x.sec==='s'){const c=CATS.find(c=>c.id===(x.catId||x.id.replace(/^s-/,'')));return c?[{t:c.label+' · '+c.sub+' 세트 '+c.sets.length+'개',href:'#'+c.id}]:[]}
+  if(x.sec==='w'){const c=WCATS.find(c=>c.id===(x.catId||x.id));return c?[{t:c.label+' · '+(c.sub||'')+' 세트 '+(c.sets||[]).length+'개',href:'#'+c.id}]:[]}}catch(e){}return []}
+function cxEsc(t){return esc(String(t||'')).replace(/\n/g,'<br>')}
+const cxSay=(text,lbl='🔊')=>`<button type="button" class="btn sm quiet cxsay" data-cxsay="${esc(text)}" data-l="${lbl}" aria-label="듣기">${lbl}</button>`;
+function cxBlock(b,i){
+  if(b.t==='h')return `<h2 class="cxh">${esc(b.text)}</h2>`;
+  if(b.t==='sub')return `<h3 class="cxsub">${esc(b.text)}</h3>`;
+  if(b.t==='p')return `<p class="cxp">${cxEsc(b.text)} ${cxSay(b.text)}</p>`;
+  if(b.t==='list')return `${b.h?`<h3 class="cxsub">${esc(b.h)}</h3>`:''}<ol class="cxlist">${(b.items||[]).map(it=>`<li>${it.h?`<b>${esc(it.h)}</b>`:''}${it.p?`<p>${cxEsc(it.p)} ${cxSay((it.h?it.h+'. ':'')+it.p)}</p>`:''}${it.ex?`<p class="cxexl">${cxEsc(it.ex)}</p>`:''}</li>`).join('')}</ol>`;
+  if(b.t==='qs')return `<div class="cxqs">${(b.groups||[]).map(g=>`<div class="cxqg">${g.h?`<b>${esc(g.h)}</b>`:''}<ul>${(g.q||[]).map(q=>`<li><span class="en">${esc(q.en)}</span>${q.ko?`<span class="ko">${esc(q.ko)}</span>`:''}${cxSay(q.en,'🔊')}</li>`).join('')}</ul></div>`).join('')}</div>`;
+  if(b.t==='tip')return `<p class="cxtip"><b>Tip</b> ${cxEsc(b.text)}</p>`;
+  if(b.t==='note')return `<div class="cxnote">${b.h?`<b>${esc(b.h)}</b>`:''}${cxEsc(b.text)}</div>`;
+  if(b.t==='table')return `<div class="hmscroll"><table class="cxtable">${b.head?`<tr>${b.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`:''}${(b.rows||[]).map(r=>`<tr>${r.map(c=>`<td>${cxEsc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  if(b.t==='ex')return `<div class="cxex" data-ex="${i}"><div class="cxexh"><span class="mtag sm">예제</span>${b.head?`<b>${esc(b.head)}</b>`:''}</div>
+    ${b.text?`<div class="cxext">${cxEsc(b.text)} ${cxSay(b.text,'🔊 지문 듣기')}</div>`:''}${b.script?`<div class="cxext cxscript">${cxEsc(b.script)}</div>`:''}
+    ${b.q?`<p class="cxexq">${cxEsc(b.q)}</p>`:''}
+    ${b.opts?`<div class="rlopts cxopts">${b.opts.map((o,k)=>`<button type="button" class="rlopt" data-k="${k}"><span class="rlL">${'ABCD'[k]}</span><span>${cxEsc(o)}</span></button>`).join('')}</div>`:''}
+    <div class="cxexa" hidden>${b.ans!=null?`<p class="okc"><b>정답 ${'ABCD'[b.ans]}</b></p>`:''}${b.model?`<div class="cxmodel"><b>모범 답안</b>${cxEsc(b.model)}</div>`:''}${(b.notes||[]).map(n=>`<p class="cxnoteln"><span class="cxn">${esc(n.n||'')}</span>${cxEsc(n.text)}</p>`).join('')}${b.ko?`<details class="cxko"><summary>해석</summary><p>${cxEsc(b.ko)}</p></details>`:''}${b.tip?`<p class="cxtip"><b>Tip</b> ${cxEsc(b.tip)}</p>`:''}</div>
+    ${b.opts?'':`<button type="button" class="btn sm cxreveal">해설 보기</button>`}</div>`;
+  return ''}
+function cxSumHTML(x,compact){if(!x||!x.sum)return '';const s=x.sum;return `<div class="cxsum ${compact?'compact':''}"><div class="cxsumh"><span class="h2coin" aria-hidden="true">📘</span><b>${compact?esc(x.title)+' · 한눈에':'한눈에 보기'}</b>${compact?`<a class="small" href="#cx-${x.id}">책 설명 전체 →</a>`:''}</div><ul>${(s.tl||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${(s.tips||[]).length?`<div class="cxtips">${s.tips.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>`:''}</div>`}
+function cxPage(id){const x=cxGet(id);if(!x){view.innerHTML='<div class="empty">아직 준비되지 않은 개념이에요.</div>';return}
+  const read=!!cxRead()[id],sets=cxSetsOf(x),all=cxAll().filter(y=>y.sec===x.sec),k=all.findIndex(y=>y.id===id),prev=all[k-1],next=all[k+1];
+  setCrumb(['개념',x.title]);
+  view.innerHTML=`<div class="cxpage"><div class="cathead"><div><a class="small" href="#cx">← 개념 전체</a><span class="badge">${esc(CXSEC[x.sec]||x.sec)} · ${x.kind==='task'?'Task 소개':'Chapter '+esc(String(x.ch))}${x.pages?' · '+esc(x.pages):''}</span><h1 style="margin-top:6px">${esc(x.title)}</h1><p class="small muted">${esc(x.book||'')}</p></div></div>
+    ${cxSumHTML(x)}
+    <div class="panel ph cxbody">${(x.blocks||[]).map(cxBlock).join('')}</div>
+    <div class="panel ph cxfoot"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><button type="button" class="btn ${read?'':'primary'}" data-cxread>${read?'✓ 읽었어요 (다시 누르면 취소)':'읽었어요 ✓'}</button>${sets.length?`<a class="btn" href="${sets[0].href}">${x.kind==='task'?'이 Task 첫 세트 풀기':'이 챕터 세트 풀기'} →</a>`:''}</div>
+      ${sets.length>1?`<p class="small muted" style="margin:10px 0 0">세트: ${sets.map(s=>`<a href="${s.href}">${esc(s.t)}</a>`).join(' · ')}</p>`:''}
+      <div class="row" style="justify-content:space-between;margin-top:12px">${prev?`<a class="btn sm quiet" href="#cx-${prev.id}">‹ ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn sm quiet" href="#cx-${next.id}">${esc(next.title)} ›</a>`:''}</div></div></div>`;
+  cxWire(view,x);
+  $('[data-cxread]',view).onclick=()=>{const R=cxRead();if(R[id])delete R[id];else R[id]=Date.now();store.set('cxread',R);cxPage(id);try{hmMsec()}catch(e){}}}
+function cxWire(host,x){
+  $$('.cxsay',host).forEach(b=>b.onclick=()=>rlSayCtl(b,b.dataset.cxsay,{ko:/[가-힣]/.test(b.dataset.cxsay),rate:1,eng:'dev'}));
+  $$('.cxex',host).forEach(ex=>{const a=$('.cxexa',ex),blk=(x.blocks||[])[+ex.dataset.ex]||{};const open=()=>{a.hidden=false;const r=$('.cxreveal',ex);if(r)r.hidden=true};
+    $$('.rlopt',ex).forEach(o=>o.onclick=()=>{if(ex.dataset.done)return;ex.dataset.done=1;$$('.rlopt',ex).forEach(p=>{if(+p.dataset.k===blk.ans)p.classList.add('ok');else if(p===o)p.classList.add('bad')});open()});
+    $('.cxreveal',ex)?.addEventListener('click',open)})}
+function cxIndex(){setCrumb(['개념']);const B=cxData()||{},R=cxRead();
+  view.innerHTML=`<div class="cathead"><div><a class="small" href="#start">← 대시보드</a><h1 style="margin-top:6px">개념 · 교재 설명</h1><p>교재의 Task 소개와 챕터별 유형 설명·공략·예제를 그대로 옮겼어요. 세트를 풀기 전에 읽고, 다 읽으면 ✓ 표시해 두세요.</p></div></div>
+    ${['r','r2','l','s','w'].map(k=>{const b=B[k];if(!b)return '';const T=b.tasks||[],C=b.chapters||[];const n=[...T,...C].filter(x=>R[x.id]).length;
+      return `<section class="panel ph cxidx" style="--sc:var(--k-${k==='r2'?'r':k})"><h2>${esc(CXSEC[k])} <span class="small muted" style="font-weight:500">${esc(b.book)}</span><span class="mono cxcnt">${n}<small> / ${T.length+C.length}</small></span></h2>
+        ${T.map(t=>`<div class="cxrow"><a class="cxlink ${R[t.id]?'read':''}" href="#cx-${t.id}"><span class="cxk">Task</span><b>${esc(t.title)}</b><span class="small muted">${esc(t.pages||'')}</span>${R[t.id]?'<span class="cxok">✓</span>':''}</a>
+          <div class="cxchs">${C.filter(c=>c.cat===t.id||(t.cats||[]).includes(c.cat)).map(c=>`<a class="cxch ${R[c.id]?'read':''}" href="#cx-${c.id}"><span class="cxk">Ch ${esc(String(c.ch))}</span>${esc(c.title)}${R[c.id]?' ✓':''}</a>`).join('')}</div></div>`).join('')}
+        ${(()=>{const rest=C.filter(c=>!T.some(t=>c.cat===t.id||(t.cats||[]).includes(c.cat)));return rest.length?`<div class="cxchs">${rest.map(c=>`<a class="cxch ${R[c.id]?'read':''}" href="#cx-${c.id}"><span class="cxk">Ch ${esc(String(c.ch))}</span>${esc(c.title)}${R[c.id]?' ✓':''}</a>`).join('')}</div>`:''})()}</section>`}).join('')||'<div class="empty">개념 데이터가 아직 없어요. 설정에서 "새 데이터 확인"을 눌러 주세요.</div>'}`}
+/* 세트 페이지 '풀기 전 준비': 이 유형 접근법 + 이 세트 단어 미리 보기 */
+function cxPrepHTML(sec,set){const ch=cxForSet(sec,set),task=cxTaskFor(sec,set.cat);const voc=[];(set.blocks||[]).forEach(b=>(b.vocab||[]).forEach(v=>{if(!voc.some(x=>x[0]===v[0]))voc.push(v)}));
+  if(!ch&&!task&&!voc.length)return '';
+  return `<section class="panel ph cxprep"><h2><span class="h2coin" aria-hidden="true">🧭</span>풀기 전 준비 <span class="small muted" style="font-weight:500">연습 모드라면 단어를 먼저 보고, 이 유형을 어떻게 접근할지 읽고 시작해요</span></h2>
+    ${ch?cxSumHTML(ch,true):task?cxSumHTML(task,true):''}
+    ${voc.length?`<details class="cxvoc" ${voc.length<=12?'open':''}><summary><b>이 세트 단어 ${voc.length}개 미리 보기</b> <span class="small muted">눌러서 펼치기 · 🔊 발음</span></summary>
+      <ul class="cxvocl">${voc.map(([w,k])=>`<li><button type="button" class="btn sm quiet cxsay" data-cxsay="${esc(w)}" data-l="🔊">🔊</button><b>${esc(w)}</b><span>${esc(k)}</span></li>`).join('')}</ul>
+      <div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-cxvoc>이 세트 단어를 카드로 외우기 →</button></div></details>`:''}</section>`}
+function cxPrepWire(host,sec,set){cxWire(host,{});const b=$('[data-cxvoc]',host);if(b)b.onclick=()=>{store.set('rlvscope:'+sec,{cat:set.cat||'all',set:set.id,blk:'all'});try{RLVT='today'}catch(e){}location.hash='#'+RLSEC[sec].pre+'-voc'}}
+/* 스피킹·라이팅 챕터 페이지 위에 개념 카드 */
+function cxCatCard(sec,catId){const B=cxData();if(!B||!B[sec])return '';const c=(B[sec].chapters||[]).find(x=>x.catId===catId||x.id===(sec==='s'?'s-'+catId:catId))||(B[sec].tasks||[]).find(t=>t.id===catId||(t.cats||[]).includes(catId));return c?cxSumHTML(c,true):''}
+/* 라우팅: #cx, #cx-<id> */
+{const _routeC=route;
+ route=function(){if(RUN.active||document.body.classList.contains('testing'))return;
+  const h=location.hash.slice(1);
+  if(h==='cx'||h.startsWith('cx-')){try{stopPlay()}catch(e){}try{rlStopAudio()}catch(e){}try{vcStop()}catch(e){}try{rlSayCtlStop()}catch(e){}
+    $('#lnb').innerHTML=`<a class="brand" href="#start"><span class="mk">iBT</span><span>TOEFL Practice<small>개념</small></span></a>${secSwitch('')}
+      <a class="nl" href="#start"><span class="ic" aria-hidden="true">${ICON('grid')}</span><span>대시보드</span></a><a class="nl" href="#cx" ${h==='cx'?'aria-current="page"':''}><span class="ic" aria-hidden="true">${ICON('book')}</span><span>개념 전체</span></a>
+      ${['r','r2','l','s','w'].map(k=>{const b=(cxData()||{})[k];if(!b)return '';return `<div class="navgrp"><div class="gh">${esc(CXSEC[k])}</div>${(b.tasks||[]).map(t=>`<a class="nl sub" href="#cx-${t.id}" ${h==='cx-'+t.id?'aria-current="page"':''}><span>${esc(t.title)}</span></a>${(b.chapters||[]).filter(c=>c.cat===t.id||(t.cats||[]).includes(c.cat)).map(c=>`<a class="nl sub cxnl" href="#cx-${c.id}" ${h==='cx-'+c.id?'aria-current="page"':''}><span>Ch ${esc(String(c.ch))} ${esc(c.title)}</span></a>`).join('')}`).join('')}</div>`}).join('')}`;
+    $$('#lnb a').forEach(a=>a.addEventListener('click',()=>toggleLnb(false)));
+    const c=$('#env');if(c){c.className='envchip';c.innerHTML='<i></i><span>개념 · 교재의 유형 설명과 전략</span>'}
+    {const t=$('.btabs');if(t)t.innerHTML=`<a href="#cx" data-tab="cx" ${h==='cx'?'aria-current="page"':''}>${ICON('book')}개념</a>`}
+    document.documentElement.dataset.sec='';
+    if(h==='cx')cxIndex();else cxPage(h.slice(3));window.scrollTo(0,0);try{hmMsec()}catch(e){}return}
+  _routeC();
+  /* 스피킹·라이팅 챕터 페이지 맨 위에 개념 카드 */
+  try{let card='';const m=h.match(/^(t[12]-[a-z0-9]+)$/);if(m)card=cxCatCard('s',m[1]);else if(/^w-t\d-[a-z0-9]+$/.test(h))card=cxCatCard('w',h);
+    if(card){const ch=$('#view .cathead');if(ch&&!$('#view .cxsum'))ch.insertAdjacentHTML('afterend',card);cxWire(view,{})}}catch(e){}
+  const l=$('#lnb');if(l&&!$('a[href="#cx"]',l)&&cxData()){const g=[...l.querySelectorAll('.navgrp')].pop();if(g)g.insertAdjacentHTML('beforeend','<a class="nl" href="#cx"><span class="ic" aria-hidden="true">'+ICON('book')+'</span><span>개념</span></a>')}};
+ window.removeEventListener('hashchange',_routeC);window.addEventListener('hashchange',route)}
+addEventListener('cxready',()=>{const h=location.hash.slice(1);if(h==='cx'||h.startsWith('cx-'))route()});
 
 /* ---------- boot ---------- */
 route();
