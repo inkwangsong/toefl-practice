@@ -5570,7 +5570,7 @@ function rlVoice(acc=rlAcc(),g){const vs=rlVoicesG(acc,g),want=store.get('rlvoic
    engine goes idle OR after a generous time limit — a stuck utterance can never freeze autoplay. */
 let RLUTT=null;
 function rlSpeakP(u){return new Promise(res=>{let done=false,started=false,poll=0,to=0;const fin=()=>{if(done)return;done=true;clearInterval(poll);clearTimeout(to);if(RLUTT===u)RLUTT=null;res()};
-  try{RLUTT=u;const n=String(u.text||'').length,lim=1800+n*95/(u.rate||1);
+  try{RLUTT=u;const n=String(u.text||'').length,lim=2500+n*(/[가-힣]/.test(u.text||'')?260:95)/(u.rate||1);
     u.onstart=()=>{started=true};u.onend=fin;u.onerror=fin;
     try{speechSynthesis.cancel()}catch(e){}
     setTimeout(()=>{if(done)return;try{speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){return fin()}
@@ -5681,7 +5681,8 @@ function rlSayE(text,eng,rate,opt={}){eng=eng||store.get('rlvceng','dev');rate=r
   // single words and sentences always use a recording: the picked voice when it has one, otherwise the default. Korean is recorded in one voice.
   {const pv=rlPV(),u=rlClipUrl(t,(opt.ko||!RLPV[pv].rec)?'af':pv);
    if(u){
-     return new Promise(res0=>{let d=false;const res=()=>{if(!d){d=true;clearTimeout(wd);res0()}},wd=setTimeout(res,3000+t.length*120/rate);const a=rlAiEl(u);RLAIA=a;a.playbackRate=rate;a.onended=()=>res();a.onerror=()=>{res()};a.onpause=()=>{if(!a.ended)setTimeout(()=>{if(a.paused)res()},200)};
+     return new Promise(res0=>{let d=false,wd=0;const res=()=>{if(!d){d=true;clearTimeout(wd);res0()}},per=/[가-힣]/.test(t)?320:150;wd=setTimeout(res,6000+t.length*per/rate);const a=rlAiEl(u);RLAIA=a;a.playbackRate=rate;
+       /* 안전 시간은 실제 음성 길이로: 한국어처럼 글자당 시간이 긴 문장도 끝까지 기다려요 */a.onloadedmetadata=()=>{if(d||!isFinite(a.duration)||!a.duration)return;clearTimeout(wd);wd=setTimeout(res,a.duration*1000/(a.playbackRate||1)+2500)};a.onended=()=>res();a.onerror=()=>{res()};a.onpause=()=>{if(!a.ended)setTimeout(()=>{if(a.paused)res()},200)};
        a.play().catch(()=>{if(seq===window.RLSAYSEQ)dev().then(res);else res()})})}}
   if(eng!=='ai'||Date.now()<(window.RLAIOFF||0))return dev();
   const fresh=!RLAIC.has((opt.ko?'KO':rlAcc())+'|'+rlAiVoice()+'|'+t);if(fresh)rlHint('⏳ AI 목소리 요청 중…');
@@ -7184,7 +7185,7 @@ function bgTopic(id){const t=bgData().find(x=>x.id===id);if(!t)return bgIndex();
     <div class="cathead"><div><a class="small" href="#bg">← 배경지식</a><h1 style="margin-top:6px"><span class="bgtic">${t.ic}</span>${esc(t.ko)} <span class="bgen">${esc(t.en)}</span></h1><p>교재 지문 ${t.ps.length}개 · 개요 → 그림 → 배경지식 노트 → 핵심 개념${BK.length?' → 배경지식 사전':''} → 어휘 → 영상 → 지문 순서로 보세요.</p></div></div>
     <div class="bgtop"><nav class="bgnav">${[['bgo','개요'],['bgd','그림'],['bgn','배경지식 노트'],['bgc','핵심 개념'],...(BK.length?[['bgk','배경지식 사전']]:[]),['bgv','어휘'],['bgm','영상'],['bgp','교재 지문']].map(([a,b])=>`<a href="javascript:void 0" data-go="${a}">${b}</a>`).join('')}</nav>
     <div class="bgplay panel" id="bgplay"><div class="bgpl1"><button type="button" class="btn primary sm" id="bgpp">▶ 전체 듣기</button><button type="button" class="btn sm quiet" id="bgprev" aria-label="이전 부분">‹</button><button type="button" class="btn sm quiet" id="bgnext" aria-label="다음 부분">›</button><span class="small bgpst" id="bgpst">개요부터 배경지식 노트, 사전까지 순서대로 읽어 드려요</span></div>
-      <div class="bgpl2"><span class="rlrate" role="group" aria-label="언어">${[['both','한글 → 영어'],['ko','한글만'],['en','영어만']].map(([k,l])=>`<button type="button" data-bgl="${k}" aria-pressed="${(store.get('bgplay:lang','both'))===k}">${l}</button>`).join('')}</span><label class="small inkm"><input type="checkbox" id="bgauto" ${store.get('bgplay:auto',false)?'checked':''}> 끝나면 다음 주제로</label></div></div></div>
+      <div class="bgpl2"><span class="rlrate" role="group" aria-label="언어">${[['both','한글 → 영어'],['ko','한글만'],['en','영어만']].map(([k,l])=>`<button type="button" data-bgl="${k}" aria-pressed="${(store.get('bgplay:lang','both'))===k}">${l}</button>`).join('')}</span><span class="rlrate" role="group" aria-label="영어 속도"><span class="small muted" style="padding:0 4px">영어 속도</span>${BGRATES.map(r=>`<button type="button" data-bgr="${r}" aria-pressed="${bgRate()===r}">${r===1?'보통':r<1?'느리게':'빠르게'}</button>`).join('')}</span><label class="small inkm"><input type="checkbox" id="bgauto" ${store.get('bgplay:auto',false)?'checked':''}> 끝나면 다음 주제로</label></div></div></div>
     <section class="panel ph" id="bgo"><h2>개요 <span class="small muted" style="font-weight:500">한글과 영어를 각각 들을 수 있어요</span></h2>${two(t.ok,t.oe)}${N.length?`<ol class="bgtoc">${N.map((n,i)=>`<li><a href="javascript:void 0" data-go="bgn${i}">${esc(n.h[0])} <em>${esc(n.h[1])}</em></a></li>`).join('')}</ol>`:''}</section>
     <section class="panel ph" id="bgd"><h2>그림으로 보기</h2>${bgFig(t.dg,t.c)}</section>
     <div id="bgn">${N.map((n,i)=>`<section class="panel ph bgnote" id="bgn${i}"><h2><span class="bgno">${i+1}</span><span>${esc(n.h[0])}<em>${esc(n.h[1])}</em></span></h2>${two(n.ko,n.en)}${n.dg?bgFig(n.dg,t.c):''}</section>`).join('')}</div>
@@ -7196,7 +7197,7 @@ function bgTopic(id){const t=bgData().find(x=>x.id===id);if(!t)return bgIndex();
   </div>`;
   $$('[data-go]',view).forEach(a=>a.onclick=()=>{const e=$('#'+a.dataset.go);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})});
   const off=b=>{if(!b)return;b.classList.remove('on');if(b.dataset.l.length>2)b.textContent=b.dataset.l};
-  $$('[data-bgsay]',view).forEach(b=>b.onclick=()=>{try{const ko=!!b.dataset.ko;rlSayCtl(b,b.dataset.bgsay,{ko,rate:ko?1:undefined,eng:typeof vcEngRL==='function'?vcEngRL():'dev'})}catch(e){}});
+  $$('[data-bgsay]',view).forEach(b=>b.onclick=()=>{try{const ko=!!b.dataset.ko;rlSayCtl(b,b.dataset.bgsay,{ko,rate:ko?1:bgRate(),eng:typeof vcEngRL==='function'?vcEngRL():'dev'})}catch(e){}});
   $$('.bgpsb',view).forEach(b=>b.onclick=()=>{const p=t.ps[+b.dataset.i];try{rlShowBlock(p.sec,p.set,p.bi,'')}catch(e){toast('지문을 열지 못했어요')}});
   bgPlayerWire(t)}
 /* ===== 주제 전체 듣기: 개요 → 노트 → 사전을 한글/영어/둘 다로 이어서 읽어요 ===== */
@@ -7207,8 +7208,10 @@ function bgStopAll(){BGP.gen++;BGP.on=false;try{if(BGP.a){BGP.a.pause();BGP.a=nu
   $$('.bgnow').forEach(e=>e.classList.remove('bgnow'))}
 /* 한 덩어리 읽기: 영어는 팩에 녹음이 있으면 그걸, 없으면 기기 음성 · 한글은 기기 음성 */
 function bgSpeak(text,ko,gen){return new Promise(res=>{if(gen!==BGP.gen)return res();
-  if(!ko){try{const u=rlClipUrl(text,rlPV());if(u){const a=rlAiEl(u);BGP.a=a;a.playbackRate=rlRate();a.onended=()=>res();a.onerror=()=>res();a.play().catch(()=>{BGP.a=null;rlSayE(text,vcEngRL(),rlRate()).then(res)});return}}catch(e){}}
-  rlSayE(text,'dev',ko?1:rlRate(),{ko}).then(res)})}
+  const R=bgRate();if(!ko){try{const u=rlClipUrl(text,rlPV());if(u){const a=rlAiEl(u);BGP.a=a;a.playbackRate=R;a.onended=()=>res();a.onerror=()=>res();a.play().catch(()=>{BGP.a=null;rlSayE(text,vcEngRL(),R).then(res)});return}}catch(e){}}
+  rlSayE(text,'dev',ko?1:R,{ko}).then(res)})}
+/* 배경지식 영어 속도: 리딩·리스닝 재생 속도와 따로. 기본 1배 */
+const BGRATES=[0.85,1,1.15];function bgRate(){const r=+store.get('bgplay:rate',1);return BGRATES.includes(r)?r:1}
 function bgPlayerWire(t){const bar=$('#bgplay');if(!bar)return;let setH=()=>{};try{const tb=$('.topbar'),bt=bar.closest('.bgtop'),R=document.documentElement.style;setH=()=>{R.setProperty('--tbh',(tb?tb.getBoundingClientRect().height:56)+'px');R.setProperty('--bgtoph',(bt&&document.body.contains(bt)?bt.getBoundingClientRect().height:0)+'px')};setH();if(!window.__tbro){window.__tbro=new ResizeObserver(setH);if(tb)window.__tbro.observe(tb)}if(bt)window.__tbro.observe(bt)}catch(e){}const segs=bgSegs(t),pp=$('#bgpp'),st=$('#bgpst');
   const lang=()=>store.get('bgplay:lang','both');
   const face=()=>{pp.textContent=BGP.on?'❚❚ 멈춤':(BGP.i>0?'▶ 이어 듣기':'▶ 전체 듣기');pp.classList.toggle('primary',!BGP.on);bar.classList.toggle('on',BGP.on);bar.closest('.bgpage')?.classList.toggle('playing',BGP.on);setH()};
@@ -7225,6 +7228,7 @@ function bgPlayerWire(t){const bar=$('#bgplay');if(!bar)return;let setH=()=>{};t
   pp.onclick=()=>{if(BGP.on){bgStopAll();face();st.textContent=`${BGP.i+1} / ${segs.length}에서 멈췄어요 · ▶ 로 이어 들어요`}else run()};
   $('#bgprev').onclick=()=>{BGP.i=Math.max(0,BGP.i-1);if(BGP.on)run();else mark(BGP.i)};
   $('#bgnext').onclick=()=>{BGP.i=Math.min(segs.length-1,BGP.i+1);if(BGP.on)run();else mark(BGP.i)};
+  $$('[data-bgr]',bar).forEach(b=>b.onclick=()=>{store.set('bgplay:rate',+b.dataset.bgr);$$('[data-bgr]',bar).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(BGP.a)try{BGP.a.playbackRate=bgRate()}catch(e){}});
   $$('[data-bgl]',bar).forEach(b=>b.onclick=()=>{store.set('bgplay:lang',b.dataset.bgl);$$('[data-bgl]',bar).forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
   $('#bgauto').onchange=e=>store.set('bgplay:auto',e.target.checked);
   bar.closest('.bgpage')?.addEventListener('click',e=>{if(e.target.closest('.bgsay')&&BGP.on){bgStopAll();face()}},true);
