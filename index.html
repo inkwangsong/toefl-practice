@@ -5512,7 +5512,7 @@ async function rlPlayer(host,id,{auto=false,once=false,onEnd}={}){
   /* 자동 재생은 미리 '열어 둔' 하나의 오디오로 해요: iPhone·iPad Safari는 탭 없이 새 오디오를 틀지 못해서, 실전에서 3초 뒤 자동 시작이 막혔어요 */
   const url=await rlAudioURL(id);let a;if(auto){a=RLPA||(RLPA=rlUnlockEl(new Audio()));try{a.pause()}catch(e){}a.onplay=a.onpause=a.onended=a.ontimeupdate=a.onerror=null;a.src=url;try{a.currentTime=0}catch(e){}}else a=new Audio(url);
   a.volume=Math.min(1,S.vol??1);rlAud=a;
-  host.innerHTML=`<div class="rlplay"><button class="btn sm" data-a="pp">▶ 재생</button>${once?'':'<button class="btn sm quiet" data-a="stop" aria-label="정지" title="정지 (처음으로)">■ 정지</button>'}<div class="rlbar"><i></i></div><span class="small muted" data-a="tm">0:00</span>${once?'':'<button class="btn sm quiet" data-a="back">↺ 5초</button>'}<span class="rlrate" role="group" aria-label="재생 속도">${RLRATES.map(r=>`<button type="button" data-r="${r}" aria-pressed="${r===rlRate()}">${r.toFixed(1)}×</button>`).join('')}</span></div>`;
+  host.innerHTML=`<div class="rlplay"><button class="btn sm" data-a="pp">▶ 재생</button><div class="rlbar"><i></i></div><span class="small muted" data-a="tm">0:00</span>${once?'':'<button class="btn sm quiet" data-a="back">↺ 5초</button>'}<span class="rlrate" role="group" aria-label="재생 속도">${RLRATES.map(r=>`<button type="button" data-r="${r}" aria-pressed="${r===rlRate()}">${r.toFixed(1)}×</button>`).join('')}</span></div>`;
   const pp=$('[data-a=pp]',host),bar=$('.rlbar i',host),tm=$('[data-a=tm]',host),f=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
   a.ontimeupdate=()=>{if(a.duration){bar.style.width=(a.currentTime/a.duration*100)+'%';tm.textContent=f(a.currentTime)+' / '+f(a.duration)}};
   a.onplay=()=>pp.textContent=once?'재생 중…':'❚❚ 일시정지';a.onpause=()=>pp.textContent='▶ 재생';
@@ -5534,10 +5534,10 @@ async function rlPlayer(host,id,{auto=false,once=false,onEnd}={}){
 const RLSC={b:null,a:null,paused:false,reset:null};
 function rlSayCtlStop(){const b=RLSC.b;RLSC.b=null;RLSC.paused=false;try{if(RLSC.a){RLSC.a.pause();RLSC.a=null}window.RLSAYSEQ=(window.RLSAYSEQ||0)+1;speechSynthesis.cancel()}catch(e){}if(b&&RLSC.reset)RLSC.reset(b)}
 function rlSayCtl(b,text,opt={}){const lab=b.dataset.l||b.textContent,short=[...lab].length<=2;b.dataset.l=lab;
-  let st=b.nextElementSibling&&b.nextElementSibling.classList.contains('sayst')?b.nextElementSibling:null;
-  if(!st){b.insertAdjacentHTML('afterend',`<button type="button" class="${b.className.replace(/\bon\b/,'')} sayst" hidden aria-label="정지" title="정지">${short?'■':'■ 정지'}</button>`);st=b.nextElementSibling;st.onclick=e=>{e.stopPropagation();if(RLSC.b===b)rlSayCtlStop()}}
-  const show=()=>{const on=RLSC.b===b;b.classList.toggle('on',on);st.hidden=!on;b.textContent=!on?lab:RLSC.paused?(short?'▶':'▶ 이어 듣기'):(short?'❚❚':'❚❚ 일시정지')};
-  RLSC.reset=x=>{x.classList.remove('on');x.textContent=x.dataset.l;const s=x.nextElementSibling;if(s&&s.classList.contains('sayst'))s.hidden=true};
+  /* 버튼 하나로: 듣기 → ❚❚ 일시정지 ↔ ▶ 이어 듣기 (정지 버튼은 따로 두지 않아요) */
+  b.nextElementSibling&&b.nextElementSibling.classList.contains('sayst')&&b.nextElementSibling.remove();
+  const show=()=>{const on=RLSC.b===b;b.classList.toggle('on',on);b.textContent=!on?lab:RLSC.paused?(short?'▶':'▶ 이어 듣기'):(short?'❚❚':'❚❚ 일시정지')};
+  RLSC.reset=x=>{x.classList.remove('on');x.textContent=x.dataset.l};
   const done=()=>{if(RLSC.b===b){RLSC.b=null;RLSC.a=null;RLSC.paused=false;show()}};
   const start=()=>{const pv=rlPV(),u=rlClipUrl(text,(opt.ko||!RLPV[pv].rec)?'af':pv);RLSC.b=b;RLSC.paused=false;
     if(u){const a=rlAiEl(u);RLSC.a=a;RLAIA=a;a.playbackRate=opt.rate||rlRate();a.onended=done;a.onerror=done;a.play().catch(()=>{RLSC.a=null;rlSayE(text,opt.eng,opt.rate,opt).then(()=>{if(!RLSC.paused)done()})})}
@@ -5577,7 +5577,7 @@ function rlSpeakP(u){return new Promise(res=>{let done=false,started=false,poll=
       poll=setInterval(()=>{const sp=speechSynthesis.speaking||speechSynthesis.pending;if(sp)started=true;else if(started)fin()},300);
       setTimeout(()=>{if(done||started||speechSynthesis.speaking||speechSynthesis.pending)return;try{speechSynthesis.cancel();speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){}setTimeout(()=>{if(!started&&!speechSynthesis.speaking&&!speechSynthesis.pending)fin()},1600)},1100);to=setTimeout(fin,lim)},80)}catch(e){fin()}})}
 function rlSpeakU(t,rate){const p=RLPV[rlPV()],acc=p.acc,u=new SpeechSynthesisUtterance(t);u.lang=RLACC[acc].lang;const v=rlVoice(acc,p.g);if(v){u.voice=v;u.lang=v.lang}u.rate=rate;return u}
-function rlTtsBar(lbl='지문 듣기'){return `<div class="rltts"><button type="button" class="btn sm" data-t="pp">🔊 ${lbl}</button><button type="button" class="btn sm quiet" data-t="st" hidden aria-label="처음으로 정지">■ 정지</button><span class="rlrate" role="group" aria-label="읽기 속도">${RLRATES.map(r=>`<button type="button" data-r="${r}" aria-pressed="${r===rlRate()}">${r.toFixed(1)}×</button>`).join('')}</span>
+function rlTtsBar(lbl='지문 듣기'){return `<div class="rltts"><button type="button" class="btn sm" data-t="pp">🔊 ${lbl}</button><span class="rlrate" role="group" aria-label="읽기 속도">${RLRATES.map(r=>`<button type="button" data-r="${r}" aria-pressed="${r===rlRate()}">${r.toFixed(1)}×</button>`).join('')}</span>
   <label class="rlpvsel"><span class="small muted">목소리</span><select data-pvs aria-label="읽어 주는 목소리">${Object.entries(RLPV).map(([k,v])=>`<option value="${k}" ${k===rlPV()?'selected':''}>${v.f} ${v.k}</option>`).join('')}</select></label>
   <p class="rlvhint small muted" hidden></p></div>`}
 /* the hint only appears when something is missing, so the bar stays small */
@@ -5654,7 +5654,7 @@ function rlClipUrl(t,v){if(!window.PACKBLOB||!window.TTSIX)return null;
 function rlTtsWire(host,getParas){const bar=$('.rltts',host);if(!bar)return;
   const pb=$('[data-t=pp]',bar);pb.dataset.l=pb.textContent.replace(/^🔊 /,'');rlPvUI(bar);
   /* 듣기 · 일시정지 · 이어 듣기 · 정지. 녹음은 멈춘 자리에서, 기기 음성은 그 문단 처음부터 이어서 읽어요. */
-  const sb=$('[data-t=st]',bar),lbl=()=>{pb.textContent=!RLTTS.on?'🔊 '+pb.dataset.l:RLTTS.paused?'▶ 이어 듣기':'❚❚ 일시정지';if(sb)sb.hidden=!RLTTS.on};
+  const sb=$('[data-t=st]',bar),lbl=()=>{pb.textContent=!RLTTS.on?'🔊 '+pb.dataset.l:RLTTS.paused?'▶ 이어 듣기':'❚❚ 일시정지';if(sb)sb.hidden=true};
   let ps=[],i=0,cur=0,clip=null;
   const next=()=>{ps.forEach(p=>p.classList.remove('speaking'));if(!RLTTS.on||RLTTS.paused)return;if(i>=ps.length){rlTtsStop();return}
     cur=i;const p=ps[i++],t=rlParaTx(p);if(!t){next();return}p.classList.add('speaking');clip=null;
@@ -6699,7 +6699,7 @@ function vcCards(host,ws,{scope,pos}){let filt=store.get('vcfilt','all');const P
       $('#vcagain').onclick=()=>{deck=deck.filter(w=>vcSt(w)==='learning'||vcSt(w)==='unsure');i=0;okN=noN=mehN=0;draw()};$('#vcall').onclick=()=>{deck=deckOf();i=0;okN=noN=mehN=0;draw()};return}
     const w=deck[i];{const k=PK();if(k){if(i>0)store.set(k,{i,n:deck.length});else localStorage.removeItem(k)}}
     host.innerHTML=`${scope==='day'?vcFiltHTML(filt):''}${resumed?vcResumeHTML(i,deck.length):''}<div class="vcprog"><div class="bar"><i style="width:${i/deck.length*100}%"></i></div><span class="small mono">${i+1} / ${deck.length}</span></div>
-      <div class="vctools"><button type="button" class="vcchip" id="vcauto" aria-pressed="${auto}">${auto?'❚❚ 일시정지':'▶ 자동 재생'}</button><button type="button" class="vcchip vcstop" id="vcstopb" ${auto?'':'hidden'}>■ 정지</button><button type="button" class="vcchip" id="vcapb" aria-expanded="${apOpen}">⚙ 소리·보기 설정</button></div>
+      <div class="vctools"><button type="button" class="vcchip" id="vcauto" aria-pressed="${auto}">${auto?'❚❚ 일시정지':'▶ 자동 재생'}</button><button type="button" class="vcchip" id="vcapb" aria-expanded="${apOpen}">⚙ 소리·보기 설정</button></div>
       <div class="panel vcap" id="vcap" ${apOpen?'':'hidden'}>${vcBasicHTML()}${vcApHTML()}</div>
       <div class="vcstage">${vcCardHTML(w)}
       <div class="vcbtns"><button class="btn" data-say="w">🔊 단어</button><button class="btn" data-say="k">🔊 뜻</button>${(w.senses||[]).filter(s=>s.ex).length>1?`<button class="btn" data-sayall>🔊 예문 전부</button>`:''}</div>
@@ -6714,7 +6714,7 @@ function vcCards(host,ws,{scope,pos}){let filt=store.get('vcfilt','all');const P
     $('#vcyes').onclick=()=>mark(true);$('#vcno').onclick=()=>mark(false);$('#vcmeh').onclick=()=>mark('meh');
     $('[data-peek]',host)?.addEventListener('click',e=>{e.stopPropagation();e.currentTarget.outerHTML=`<p class="vcfkr">${esc(vcKr(w))}</p>`});
     $('#vcnext').onclick=()=>{i++;draw()};$('#vcprev').onclick=()=>{if(i){i--;draw()}};
-    /* 자동 재생: ▶ 자동 재생 → ❚❚ 일시정지 ↔ ▶ 이어 재생, 옆의 ■ 정지로 완전히 멈춰요 */
+    /* 자동 재생: ▶ 자동 재생 → ❚❚ 일시정지 ↔ ▶ 이어 재생 */
     const chip=()=>{const b=$('#vcauto',host),s=$('#vcstopb',host);if(!b)return;b.setAttribute('aria-pressed',String(auto&&!held));b.textContent=!auto?'▶ 자동 재생':held?'▶ 이어 재생':'❚❚ 일시정지';if(s)s.hidden=!auto};
     /* a sound or passage tapped by hand during auto-play pauses the chain, so the tapped clip is heard instead of being cut off */
     var hold=(by='tap')=>{if(!auto||held)return;held=by;VCGEN++;chip()};
