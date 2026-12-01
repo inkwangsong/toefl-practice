@@ -866,6 +866,7 @@ main{margin-inline:auto}
 .inkdock{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);bottom:auto;z-index:45;display:flex;flex-direction:row-reverse;align-items:center;gap:8px}
 .inkdock.moved{transform:none}.inkdock:not(.moved) .inkdk-p .rlinkbar{max-height:calc(100vh - 140px);overflow-y:auto}
 .inkdock.moved{right:auto;bottom:auto;top:auto;left:auto}.inkdock.moved.below{flex-direction:column}.inkdock.moved.left{align-items:flex-start}
+.inkdock.vvz{right:auto!important;bottom:auto!important;flex-direction:row-reverse!important;align-items:center!important}
 .inkdock.dragging .inkdk-t{cursor:grabbing;transform:scale(1.06);box-shadow:0 12px 28px rgba(0,0,0,.22)}
 .inkdk-t{cursor:grab;-webkit-user-select:none;user-select:none}
 /* 기본 펜은 밝은 화면에선 검정, 어두운 화면에선 흰색으로 그려져요 — 색 견본도 그에 맞춰요 */
@@ -2073,6 +2074,28 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border
 .cell:hover{transform:translateY(-1px);box-shadow:inset 0 0 0 1px var(--sc)}
 .cell.on{background:var(--sc);color:#fff;box-shadow:inset 0 -2px 0 rgba(0,0,0,.14)}
 .cell.half{background:linear-gradient(to top,var(--sc) var(--p),color-mix(in srgb,var(--sc) 9%,var(--surface)) 0);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc) 45%,transparent)}
+.ntfil{display:flex;gap:8px;flex-wrap:wrap}.ntfil .chip{cursor:pointer;font:inherit;border:1px solid var(--line);background:var(--surface);padding:6px 12px;border-radius:999px}.ntfil .chip[aria-selected="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));font-weight:700}
+.ntlist{display:grid;gap:10px}.ntcard{padding:14px 16px;display:grid;gap:10px}.ntcard.star{border-color:color-mix(in srgb,#f59e0b 55%,var(--line))}
+.nth{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ntt{font-weight:700;font-size:15.5px;color:var(--ink);text-decoration:none;flex:1;min-width:200px}
+.ntstar{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:#f59e0b;padding:2px 4px}
+.ntsum{display:grid;gap:4px;flex:1;min-width:0}.ntsum input{width:100%;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.ntf{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.chip.due{background:color-mix(in srgb,#f59e0b 18%,transparent);color:#b45309;font-weight:700}
+.ntstrip{display:flex;align-items:center;gap:8px;padding:8px 12px;margin-bottom:12px;flex-wrap:wrap;border-color:color-mix(in srgb,#f59e0b 40%,var(--line))}.ntstrip .ntic{font-size:18px}.ntstrip .ntsum{min-width:220px}
+.hmboard .bpane{grid-template-columns:1fr}.hmboard .bpane .bsub{padding:10px 12px 12px}
+.hbtabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hbtab{position:relative;display:inline-flex;align-items:center;gap:7px;padding:8px 12px 10px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;overflow:hidden}
+.hbtab .hmic{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 14%,transparent);color:var(--sc)}.hbtab .hmic .i{width:14px;height:14px}
+.hbtab b{font-size:14px}.hbtab .mono{font-weight:800;color:var(--sc)}.hbtab .mono small{color:var(--mute);font-weight:600}
+.hbtab .btbar{position:absolute;left:0;bottom:0;height:3px;width:var(--bp);background:var(--sc);border-radius:0 3px 3px 0}
+.hbtab[aria-selected="true"]{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 9%,var(--surface));box-shadow:0 0 0 2px color-mix(in srgb,var(--sc) 25%,transparent)}
+.bbook{padding:12px 16px}.bbook>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;flex-wrap:wrap}.bbook>summary::-webkit-details-marker{display:none}
+.bbook>summary .hmic{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 14%,transparent);color:var(--sc)}.bbook>summary .hmic .i{width:15px;height:15px}
+.bbook>summary .mono{font-weight:800;color:var(--sc)}.bbook>summary .mono small{color:var(--mute);font-weight:600}
+.bchips{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:0}
+.bchip{font-size:11.5px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 20%,transparent) var(--bp),transparent var(--bp));color:var(--ink2,var(--ink));white-space:nowrap}
+.bchip.full{background:color-mix(in srgb,var(--sc) 85%,transparent);color:#fff;border-color:transparent}
+.bbook .bmore::after{content:' ▾'}.bbook[open] .bmore{font-size:0}.bbook[open] .bmore::after{font-size:12px;content:'접기 ▴'}
+.bbook .board{grid-template-columns:1fr}
 @media (max-width:700px){.board{grid-template-columns:1fr}.brow{grid-template-columns:96px minmax(0,1fr)}.cell{min-width:27px;height:24px;font-size:10.5px}}
 /* ---- 깜지 ---- */
 .kamji{max-width:860px;margin:0 auto}.vcart.kjart{width:84px;height:84px;border-radius:18px;margin:0}.vcart.kjart .art-box{transform:none}@media (max-width:720px){.vcart.kjart{width:72px;height:72px}.vcart.kjart .art-box{transform:none}}.kjhead{display:flex;gap:14px;align-items:center;margin-bottom:10px}.kjart{flex:none}.kjinfo{flex:1;min-width:0}.kjword{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:6px}.kjkr{margin:2px 0 0;font-size:16px}.kjkr b{font-weight:600}
@@ -5748,10 +5771,16 @@ function rlInkBar(){const t=store.get('rlinkt','k'),touch=rlCoarse(),pw=store.ge
 function inkFace(){const f=$('.inkdock .inkdk-t');if(!f)return;const t=store.get('rlinkt','k');f.innerHTML=t==='e'?'🧽':`<i style="background:${RLINKC[t]||RLINKC.k}" class="${RLINKHL.has(t)?'hl':''}"></i>✏️`}
 function inkDock(){if($('.inkdock'))return;document.body.insertAdjacentHTML('beforeend',`<div class="inkdock"><button type="button" class="inkdk-t" aria-expanded="false" aria-label="필기 도구 열기 · 끌어서 옮기기" title="필기 도구 · 끌어서 옮길 수 있어요"></button><div class="inkdk-p" hidden>${rlInkBar()}</div></div>`);
   const d=$('.inkdock'),bar=$('.rlinkbar',d),tg=$('.inkdk-t',d),pn=$('.inkdk-p',d);
-  const open=o=>{const fl=$('[data-inkfinger]',bar)?.closest('label');if(fl)fl.hidden=!document.querySelector('.lnotepad');pn.hidden=!o;tg.setAttribute('aria-expanded',String(o));document.body.classList.toggle('inkshow',o);store.set('rlinkopen',o)};
+  const open=o=>{const fl=$('[data-inkfinger]',bar)?.closest('label');if(fl)fl.hidden=!document.querySelector('.lnotepad');pn.hidden=!o;tg.setAttribute('aria-expanded',String(o));document.body.classList.toggle('inkshow',o);store.set('rlinkopen',o);place()};
   /* 버튼을 끌어서 아무 데나 옮길 수 있어요. 짧게 누르면 열고 닫기. 자리는 기억해요. */
   /* 버튼 자리를 기준으로 붙여요: 도구가 위로 펼쳐지면 아래쪽(bottom)을, 왼쪽으로 펼쳐지면 오른쪽(right)을 고정해서, 펼쳐도 버튼이 밀려나지 않아요 */
-  const place=()=>{const pos=store.get('rlinkpos',null),bw=tg.offsetWidth||64,bh=tg.offsetHeight||48,W=innerWidth,H=innerHeight;
+  /* 화면을 손가락으로 확대(핀치 줌)해도 도구는 보이는 화면의 오른쪽 가장자리 가운데에 붙어 있고, 크기도 그대로예요 */
+  const vz=()=>{const v=window.visualViewport;return v&&v.scale>1.03?v:null};
+  const vvFix=v=>{d.classList.add('vvz');for(const k of ['right','bottom'])d.style[k]='';const s=v.scale,w=d.offsetWidth,h=d.offsetHeight;
+    d.style.transformOrigin='0 0';d.style.transform=`scale(${(1/s).toFixed(4)})`;d.style.left=(v.offsetLeft+v.width-(w+12)/s).toFixed(1)+'px';d.style.top=Math.max(v.offsetTop+4/s,v.offsetTop+v.height/2-h/(2*s)).toFixed(1)+'px';
+    const bar0=$('.rlinkbar',pn);if(bar0){bar0.style.maxWidth=Math.min(600,Math.max(240,innerWidth-90))+'px';bar0.style.maxHeight=Math.max(160,innerHeight-60)+'px';bar0.style.overflowY='auto'}};
+  const place=()=>{const v=vz();if(v)return vvFix(v);if(d.classList.contains('vvz')){d.classList.remove('vvz');d.style.transform='';d.style.transformOrigin='';d.style.left='';d.style.top=''}
+    const pos=store.get('rlinkpos',null),bw=tg.offsetWidth||64,bh=tg.offsetHeight||48,W=innerWidth,H=innerHeight;
     for(const k of ['left','top','right','bottom'])d.style[k]='';
     if(!pos){d.classList.remove('moved','below','left');return}
     const x=Math.min(Math.max(8,pos.x*W),W-bw-8),y=Math.min(Math.max(8,pos.y*H),H-bh-8),below=y<H*.45,left=x+bw/2<W/2;
@@ -5766,7 +5795,11 @@ function inkDock(){if($('.inkdock'))return;document.body.insertAdjacentHTML('bef
   const up=e=>{if(!drag||e.pointerId!==drag.id)return;const m=drag.moved;drag=null;d.classList.remove('dragging');if(!m)open(pn.hidden)};
   tg.addEventListener('pointerup',up);tg.addEventListener('pointercancel',()=>{drag=null;d.classList.remove('dragging')});
   tg.addEventListener('dblclick',e=>{e.preventDefault()});
-  addEventListener('resize',place);place();
+  addEventListener('resize',place);let vraf=0;const vq=()=>{cancelAnimationFrame(vraf);vraf=requestAnimationFrame(place)};
+  if(window.visualViewport&&!INK.vvw){INK.vvw=1;visualViewport.addEventListener('resize',()=>INK.vvq&&INK.vvq());visualViewport.addEventListener('scroll',()=>INK.vvq&&INK.vvq())}INK.vvq=vq;place();
+  /* 도구를 펼친 채로 필기를 시작하면(도구 밖을 누르면) 자동으로 접혀요 */
+  if(!INK.acw){INK.acw=1;document.addEventListener('pointerdown',e=>{const dd=$('.inkdock'),p=dd&&$('.inkdk-p',dd);if(!p||p.hidden||e.target.closest?.('.inkdock'))return;INK.close&&INK.close()},true)}
+  INK.close=()=>open(false);
   open(store.get('rlinkopen',false));inkFace();
   $$('[data-ink]',bar).forEach(b=>b.onclick=()=>inkTool(b.dataset.ink));
   $('[data-inkundo]',bar).onclick=()=>{const f=INK.undo.pop();if(f)f();else toast('되돌릴 필기가 없어요',1200)};
@@ -5782,14 +5815,14 @@ addEventListener('hashchange',()=>{INK.undo=[];inkDockSync()});
 function rlNoteHTML(){const touch=rlCoarse();return `<div class="lnote"><div class="lnoteh"><b>노트</b><span class="small muted">${touch?'펜슬로 바로 쓰세요. 펜슬이 없으면 ✏️ 도구에서 손가락으로 쓰기를 켜세요.':'마우스·펜으로 쓰거나 아래 칸에 타자로 적어도 돼요.'}</span></div><div class="lnotepad"></div>${touch?'':'<textarea class="lnotetx" rows="3" placeholder="⌨️ 타자로 메모"></textarea>'}</div>`}
 function rlNoteAttach(host,key,fresh){host.insertAdjacentHTML('beforeend',rlNoteHTML());const n=host.lastElementChild;
   if(fresh){try{localStorage.removeItem(key);localStorage.removeItem(key+':t')}catch(e){}}
-  const ta=$('.lnotetx',n);if(ta){ta.value=store.get(key+':t','');ta.oninput=()=>store.set(key+':t',ta.value)}
+  const ta=$('.lnotetx',n);if(ta){ta.value=store.get(key+':t','');ta.oninput=()=>store.set(key+':t',ta.value);ta.onchange=()=>window.inkMetaTouch&&inkMetaTouch(key)}
   rlInk(null,$('.lnotepad',n),key,{pad:true})}
 function rlInk(bar,box,key,opt={}){if(!box)return;box.classList.add('inkbox');
   /* 두 장: 아래(cv)는 저장된 획, 위(lv)는 지금 긋는 획과 지우개 동그라미 — 긋는 동안 전체를 다시 그리지 않아서 빨라요 */
   const cv=document.createElement('canvas'),lv=document.createElement('canvas');cv.className='inkcv';lv.className='inkcv';box.append(cv,lv);const ctx=cv.getContext('2d'),lx=lv.getContext('2d');
   let strokes=store.get(key,[]),cur=null,erasing=false,eraser=null,esnap=null;const W=()=>box.clientWidth||1,ER=13;
   INK.areas.add({key,alive:()=>document.body.contains(box),get:()=>strokes.slice(),set:v=>{strokes=v;save();redraw()},redraw:()=>redraw()});inkDock();
-  const save=()=>{strokes.length?store.set(key,strokes):localStorage.removeItem(key)};
+  const save=()=>{strokes.length?store.set(key,strokes):localStorage.removeItem(key);window.inkMetaTouch&&inkMetaTouch(key)};
   const path=(c,s,w)=>{const p=s.p;c.beginPath();c.moveTo(p[0]*w,p[1]*w);if(p.length===2){c.lineTo(p[0]*w+.1,p[1]*w)}for(let i=2;i<p.length-2;i+=2){const mx=(p[i]+p[i+2])/2*w,my=(p[i+1]+p[i+3])/2*w;c.quadraticCurveTo(p[i]*w,p[i+1]*w,mx,my)}if(p.length>2)c.lineTo(p[p.length-2]*w,p[p.length-1]*w);c.stroke()};
   const dark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||((!t||t==='auto'||t==='system')&&matchMedia('(prefers-color-scheme: dark)').matches)};
   const drawS=(c,s,w)=>{c.save();c.lineCap=c.lineJoin='round';const pad=opt.pad&&!dark();
@@ -5847,7 +5880,7 @@ function inkPage(key){const v=pinkView();if(!v)return;PINK.key=key||null;PINK.ha
   inkDock();if(!PINK.area){PINK.area={alive:()=>!!PINK.key,get:()=>PINK.strokes.slice(),set:v=>{PINK.strokes=v;pinkSave();pinkRedraw()},redraw:pinkRedraw};INK.areas.add(PINK.area)}
   if(!PINK.wired){PINK.wired=true;pinkWire()}
   pinkRedraw()}
-const pinkSave=()=>{if(!PINK.key)return;PINK.strokes.length?store.set(PINK.key,PINK.strokes):localStorage.removeItem(PINK.key)};
+const pinkSave=()=>{if(!PINK.key)return;PINK.strokes.length?store.set(PINK.key,PINK.strokes):localStorage.removeItem(PINK.key);window.inkMetaTouch&&inkMetaTouch(PINK.key)};
 function pinkGeo(s){const el=pinkAt(s.a);if(!el||el.offsetParent===null&&el!==pinkView())return null;if(s.h&&pinkHash(el)!==s.h)return null;const r=el.getBoundingClientRect(),vr=pinkView().getBoundingClientRect();if(!r.width)return null;let clip=null;for(let a=el.parentElement;a&&a!==pinkView();a=a.parentElement){if(/(auto|scroll)/.test(getComputedStyle(a).overflowY)&&a.scrollHeight>a.clientHeight){const q=a.getBoundingClientRect();clip=[q.left-vr.left,q.top-vr.top,q.width,q.height];break}}return {x:r.left-vr.left,y:r.top-vr.top,w:r.width,clip}}
 function pinkPts(s,g){const o=[];for(let i=0;i<s.p.length;i+=2)o.push(g.x+s.p[i]*g.w,g.y+s.p[i+1]*g.w);return o}
 function pinkStroke(c,s,g,dark){const p=pinkPts(s,g);c.save();if(g.clip){c.beginPath();c.rect(g.clip[0],g.clip[1],g.clip[2],g.clip[3]);c.clip()}c.lineCap=c.lineJoin='round';
@@ -6727,11 +6760,27 @@ function hmBoard(k){try{
   if(k==='w')return WCATS.filter(c=>c.sets&&c.sets.length).map(c=>({label:(c.task?'T'+c.task+' ':'')+c.label,items:c.sets.map((s,i)=>({t:(c.label+' · '+(s.title||s.label||'')).trim(),sh:String(i+1),p:W.best[s.id]?1:0,href:'#'+c.id}))}));
   if(k==='v'){const days=[...new Set(VC.data.map(w=>w.day).filter(Boolean))].sort((a,b)=>a-b),G=[];for(let a=0;a<days.length;a+=10)G.push({label:`Day ${days[a]}–${days[Math.min(a+9,days.length-1)]}`,items:days.slice(a,a+10).map(d=>{const ws=vcDay(d),kn=ws.filter(w=>vcSt(w)==='known').length;return {t:`Day ${d} · 외움 ${kn}/${ws.length}`,sh:String(d),p:ws.length?kn/ws.length:0,href:`#vc-d-${d}`}})});return G}
   }catch(e){}return []}
+/* 진도표 한 과목 분량: 단원 줄마다 세트 칸 */
+function hmBoardRows(G){return G.map(g=>{const gd=g.items.filter(x=>x.p>=.999).length;return `<div class="brow ${gd===g.items.length?'full':''}"><span class="bl" title="${esc(g.label)}">${esc(g.label)}<small>${gd}/${g.items.length}</small></span><span class="cells">${g.items.map(x=>{const pct=Math.round(x.p*100);return `<a class="cell ${x.p>=.999?'on':x.p>0?'half':''}" href="${x.href}" style="--p:${pct}%" title="${esc(x.t)}${x.p>=.999?' · 완료':x.p>0?' · '+pct+'%':''}">${esc(x.sh)}</a>`}).join('')}</span></div>`}).join('')}
+const HM_BLEG='칸을 누르면 그 세트로 · P 연습 · T 테스트 · 예 예제 · A 실전';
+/* 홈: 과목 탭. 처음엔 접혀 있고, 탭을 누르면 그 과목 진도표만 펼쳐져요. 같은 탭을 다시 누르면 접혀요 */
 function hmGrapesHTML(){const subj=HM_SUBJ.map(s=>[s,hmBoard(s.k)]).filter(([,g])=>g.length);if(!subj.length)return '';
-  return `<section class="panel ph hmboard"><div class="plhead" style="margin-bottom:4px"><h2 style="flex:1">진도표 <span class="small muted" style="font-weight:500">단원마다 세트 칸 · 끝내면 색이 차요 · 칸을 누르면 그 세트로 · P 연습 · T 테스트 · 예 예제 · A 실전</span></h2></div>
-    <div class="board">${subj.map(([s,G])=>{const all=G.flatMap(g=>g.items),done=all.filter(x=>x.p>=.999).length;
-      return `<div class="bsub" style="--sc:${s.c}"><div class="bh"><span class="hmic">${ICON(s.ic)}</span><b>${s.name}</b><span class="mono">${done}<small> / ${all.length}</small></span></div>
-        ${G.map(g=>{const gd=g.items.filter(x=>x.p>=.999).length;return `<div class="brow ${gd===g.items.length?'full':''}"><span class="bl" title="${esc(g.label)}">${esc(g.label)}<small>${gd}/${g.items.length}</small></span><span class="cells">${g.items.map(x=>{const pct=Math.round(x.p*100);return `<a class="cell ${x.p>=.999?'on':x.p>0?'half':''}" href="${x.href}" style="--p:${pct}%" title="${esc(x.t)}${x.p>=.999?' · 완료':x.p>0?' · '+pct+'%':''}">${esc(x.sh)}</a>`}).join('')}</span></div>`}).join('')}</div>`}).join('')}</div></section>`}
+  let cur=store.get('hmbtab','');if(cur&&!subj.some(([s])=>s.k===cur))cur='';
+  return `<section class="panel ph hmboard"><div class="plhead" style="margin-bottom:0"><h2 style="flex:1">진도표 <span class="small muted" style="font-weight:500">과목을 누르면 단원별 칸이 펼쳐져요</span></h2></div>
+    <div class="hbtabs" role="tablist">${subj.map(([s,G])=>{const all=G.flatMap(g=>g.items),done=all.filter(x=>x.p>=.999).length,p=all.length?done/all.length:0;
+      return `<button type="button" role="tab" class="hbtab" data-bt="${s.k}" aria-selected="${cur===s.k}" style="--sc:${s.c};--bp:${Math.round(p*100)}%"><span class="hmic">${ICON(s.ic)}</span><b>${s.name}</b><span class="mono">${done}<small>/${all.length}</small></span><i class="btbar"></i></button>`}).join('')}</div>
+    ${subj.map(([s,G])=>`<div class="board bpane" data-bp="${s.k}" style="--sc:${s.c}" ${cur===s.k?'':'hidden'}><div class="bsub" style="--sc:${s.c}"><div class="small muted" style="margin:2px 0 6px">${HM_BLEG}</div>${hmBoardRows(G)}</div></div>`).join('')}</section>`}
+function hmBoardWire(root){$$('.hbtab',root).forEach(b=>b.onclick=()=>{const k=b.dataset.bt,cur=store.get('hmbtab','')===k?'':k;store.set('hmbtab',cur);
+  $$('.hbtab',root).forEach(x=>x.setAttribute('aria-selected',String(x.dataset.bt===cur)));$$('.bpane',root).forEach(x=>x.hidden=x.dataset.bp!==cur)})}
+/* 교재 메인: 그 과목 진도표를 접어서. 단원 요약만 보이고, 펼치면 세트 칸 */
+function hmBookBoard(k){const s=HM_SUBJ.find(x=>x.k===k),G=hmBoard(k);if(!s||!G.length)return '';const all=G.flatMap(g=>g.items),done=all.filter(x=>x.p>=.999).length,open=store.get('hmbopen:'+k,false);
+  return `<details class="panel c12 hmboard bbook" style="--sc:${s.c}" data-bk="${k}" ${open?'open':''}><summary><span class="hmic">${ICON(s.ic)}</span><b>진도표</b><span class="mono">${done}<small>/${all.length}</small></span>
+    <span class="bchips">${G.map(g=>{const gd=g.items.filter(x=>x.p>=.999).length,p=g.items.length?gd/g.items.length:0;return `<span class="bchip ${p>=1?'full':''}" style="--bp:${Math.round(p*100)}%" title="${esc(g.label)} ${gd}/${g.items.length}">${esc(g.label.length>24?g.label.slice(0,23)+'…':g.label)}</span>`}).join('')}</span><span class="bmore small muted">펼치기</span></summary>
+    <div class="board"><div class="bsub" style="--sc:${s.c}"><div class="small muted" style="margin:2px 0 6px">${HM_BLEG}</div>${hmBoardRows(G)}</div></div></details>`}
+function hmBookBoardAdd(k){try{const d=$('#view .dash');if(!d||$('.bbook',d))return;const html=hmBookBoard(k);if(!html)return;const at=$('.kpis',d)||$('.welcome',d);if(at)at.insertAdjacentHTML('afterend',html);else d.insertAdjacentHTML('afterbegin',html);
+  const el=$('.bbook',d);el.addEventListener('toggle',()=>store.set('hmbopen:'+k,el.open))}catch(e){}}
+(function(){const W=(n,k)=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(...a){const r=f.apply(this,a);hmBookBoardAdd(typeof k==='function'?k(...a):k);return r}};
+  W('rlDash',sec=>sec);W('renderWDash','w');W('renderDash','s');W('vcDash','v')})();
 function hmStat(k){
   const sp=(vals)=>vals.filter(v=>v!=null).slice(-12);
   if(k==='r'||k==='r2'||k==='l'){const H=RLH.hist.filter(x=>x.sec===k),sets=rlSets(k),P=RLSEC[k].pre,
@@ -6849,6 +6898,7 @@ function renderHome(){
     </section>
     ${hmPlanHTML()}
     ${Array.isArray(window.BG)&&BG.length?`<a class="panel hmbg" href="#bg"><span class="hmbgic">${ICON('book')}</span><span><b>배경지식</b><small>리딩·리스닝 학술 지문 ${BG.reduce((a,t)=>a+t.ps.length,0)}개를 ${BG.length}개 주제로 정리 · 개요·그림·영상</small></span><span class="hmbgt">${BG.length}개 주제</span><span class="hmgo">→</span></a>`:''}
+    ${ntHomeCard()}
     <section class="hmgrid">${HM_SUBJ.map(s=>{const t=ST[s.k];if(!t)return '';const p=t.total?t.done/t.total:0;
       const kp=t.vocab?`<div><b class="mono">${t.due}</b><span>복습 대기</span></div><div><b class="mono">${t.streak}<small>일</small></b><span>연속</span></div>`
         :`<div><b class="mono">${t.recent!=null?t.recent.toFixed(1):'–'}</b><span>최근 밴드</span></div><div><b class="mono">${t.best!=null?t.best.toFixed(1):'–'}</b><span>최고 밴드</span></div>`;
@@ -6867,7 +6917,7 @@ function renderHome(){
       </div></div></section>
   </div>`;
   const a=$('.hmact .hmscroll'),tc=a&&$('.hmhead .hmtd',a);if(a&&tc)a.scrollLeft=Math.max(0,tc.offsetLeft-a.clientWidth*.6);
-  hmPlanWire();
+  hmPlanWire();hmBoardWire($('.hmboard'));
   const hfi=$('#hmfrom');if(hfi)hfi.onchange=()=>{if(hfi.value){store.set('hmfrom',hfi.value);const y=scrollY;renderHome();scrollTo(0,y)}};
 }
 /* landing route: empty hash or #start; the brand logo in every menu goes here */
@@ -6890,6 +6940,49 @@ function renderHome(){
 function hmMsec(){const h=location.hash.slice(1);if(h===''||h==='start'||h==='bg'||h.startsWith('bg-'))$$('#msecsw a').forEach(a=>a.setAttribute('aria-selected','false'))}
 /* a home button in the top bar */
 try{const tb=$('#crumb');if(tb&&!$('#hmbtn'))tb.insertAdjacentHTML('beforebegin','<a id="hmbtn" class="hmbtn" href="#start" aria-label="대시보드로" title="대시보드 (5과목 한눈에 보기)">'+ICON('grid')+'<span class="hmbtn-t">대시보드</span></a>')}catch(e){}
+
+/* ===== 내 필기: 문제 풀고 인강 들으며 쓴 필기를 모아 보고, 간격 반복으로 다시 보게 해요 =====
+   필기가 저장되면 그 페이지(주소)마다 한 항목. ★ 중요 · '꼭 기억할 것' 한 줄 · 1→3→7→14→30일 뒤 다시 보기 */
+const NT_IV=[1,3,7,14,30];
+function ntAll(){return store.get('inkmeta',{})}
+function inkMetaTouch(key){try{if(!key||/^lnote:x:/.test(key))return;const h=location.hash||'#home';if(h==='#notes')return;const M=ntAll();
+  const e=M[h]||(M[h]={c:Date.now(),keys:[],star:false,sum:'',rv:0,due:0});if(!e.keys.includes(key))e.keys.push(key);
+  const cr=$('#crumb');e.t=((cr&&cr.innerText)||document.title||h).replace(/\s+/g,' ').trim();e.u=Date.now();
+  e.n=e.keys.reduce((a,k)=>{const v=store.get(k,[]);return a+(Array.isArray(v)?v.length:0)},0);const tx=e.keys.some(k=>String(store.get(k+':t','')).trim());
+  if(!e.n&&!tx&&!e.sum&&!e.star)delete M[h];else if(!e.due)e.due=Date.now()+NT_IV[0]*864e5;store.set('inkmeta',M);ntStrip()}catch(_){}}
+window.inkMetaTouch=inkMetaTouch;
+function ntDue(){const now=Date.now();return Object.entries(ntAll()).filter(([,e])=>e.due&&e.due<=now)}
+function ntSet(h,f){const M=ntAll();if(!M[h])return;f(M[h]);store.set('inkmeta',M)}
+function ntReviewed(h){ntSet(h,e=>{e.rv=Math.min((e.rv||0)+1,NT_IV.length-1);e.due=Date.now()+NT_IV[e.rv]*864e5;e.last=Date.now()})}
+const ntD=ts=>ts?new Date(ts).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}):'–';
+function ntNext(e){if(!e.due)return '';const d=Math.ceil((e.due-Date.now())/864e5);return d<=0?'오늘 다시 볼 차례':d===1?'내일 다시 보기':d+'일 뒤 다시 보기'}
+function ntCard(h,e){return `<article class="panel ntcard ${e.star?'star':''}" data-h="${esc(h)}">
+  <div class="nth"><button type="button" class="ntstar" aria-pressed="${!!e.star}" title="중요 표시">${e.star?'★':'☆'}</button><a class="ntt" href="${esc(h)}">${esc(e.t||h)}</a><span class="small muted">${ntD(e.c)} 처음 · ${ntD(e.u)} 마지막 · 획 ${e.n||0}</span></div>
+  <label class="ntsum"><span class="small muted">꼭 기억할 것 한 줄</span><input type="text" maxlength="140" value="${esc(e.sum||'')}" placeholder="예: Inference 오답 = 일부만 맞는 보기 조심"></label>
+  <div class="ntf"><span class="chip ${e.due&&e.due<=Date.now()?'due':''}">${ntNext(e)}</span><span class="small muted">복습 ${e.rv||0}회</span><span style="flex:1"></span><a class="btn sm" href="${esc(h)}">필기 다시 보기</a><button type="button" class="btn sm ghost ntok">다시 봤어요 ✓</button><button type="button" class="btn sm quiet ntdel" title="목록에서 빼기(필기는 그대로)">빼기</button></div></article>`}
+function ntPage(){setCrumb(['내 필기']);const M=ntAll(),f=store.get('ntf','due'),all=Object.entries(M).sort((a,b)=>(b[1].u||0)-(a[1].u||0));
+  const due=all.filter(([,e])=>e.due&&e.due<=Date.now()),star=all.filter(([,e])=>e.star),L=f==='star'?star:f==='due'?due:all;
+  view.innerHTML=`<div class="dash"><div class="panel welcome c12"><div><h1>내 필기</h1><p>문제를 풀고 인강을 들으며 쓴 필기를 모았어요. 필기한 날 다음 날 → 3일 → 7일 → 14일 → 30일 뒤에 다시 보라고 알려 드려요. ‘꼭 기억할 것 한 줄’을 적어 두면 필기한 세트를 열 때 맨 위에 보여요.</p></div></div>
+    <div class="c12 ntfil" role="tablist">${[['due','오늘 다시 볼 것',due.length],['star','★ 중요',star.length],['all','전체',all.length]].map(([k,l,n])=>`<button type="button" role="tab" class="chip" data-f="${k}" aria-selected="${f===k}">${l} <b>${n}</b></button>`).join('')}</div>
+    <div class="c12 ntlist">${L.length?L.map(([h,e])=>ntCard(h,e)).join(''):`<div class="panel ph"><p class="muted">${f==='due'?'오늘 다시 볼 필기가 없어요. 잘하고 있어요!':f==='star'?'☆을 눌러 중요한 필기를 표시해 보세요.':'아직 필기가 없어요. 연습 모드에서 펜(Apple Pencil)으로 지문 위에 바로 쓰면 여기에 모여요.'}</p></div>`}</div></div>`;
+  $$('.ntfil [data-f]').forEach(b=>b.onclick=()=>{store.set('ntf',b.dataset.f);ntPage()});ntWire(view,()=>ntPage())}
+function ntWire(root,re){$$('.ntcard,.ntstrip',root).forEach(c=>{const h=c.dataset.h;
+  const st=$('.ntstar',c);if(st)st.onclick=()=>{ntSet(h,e=>e.star=!e.star);re()};
+  const i=$('.ntsum input',c);if(i)i.onchange=()=>ntSet(h,e=>e.sum=i.value.trim());
+  const ok=$('.ntok',c);if(ok)ok.onclick=()=>{ntReviewed(h);toast('좋아요! '+ntNext(ntAll()[h]||{}),1600);re()};
+  const dl=$('.ntdel',c);if(dl)dl.onclick=()=>{const M=ntAll();delete M[h];store.set('inkmeta',M);re()}})}
+/* 필기가 있는 페이지를 열면 맨 위에 한 줄: ★ · 꼭 기억할 것 · 다시 봤어요 */
+function ntStrip(){try{const h=location.hash,e=ntAll()[h],v=$('#view');if(!v)return;const old=$('.ntstrip',v);if(!e||h==='#notes'){old&&old.remove();return}
+  const html=`<div class="ntstrip panel" data-h="${esc(h)}"><span class="ntic">📝</span><button type="button" class="ntstar" aria-pressed="${!!e.star}" title="중요 표시">${e.star?'★':'☆'}</button><label class="ntsum"><input type="text" maxlength="140" value="${esc(e.sum||'')}" placeholder="이 필기에서 꼭 기억할 것 한 줄"></label><span class="chip ${e.due&&e.due<=Date.now()?'due':''}">${ntNext(e)}</span>${e.due&&e.due<=Date.now()?'<button type="button" class="btn sm ghost ntok">다시 봤어요 ✓</button>':''}<a class="small" href="#notes">내 필기 →</a></div>`;
+  if(old){old.outerHTML=html}else v.insertAdjacentHTML('afterbegin',html);ntWire(v,ntStrip)}catch(_){}}
+{const _rN=route;route=function(){const h=location.hash.slice(1);if(h==='notes'){if(RUN.active||document.body.classList.contains('testing'))return;try{stopPlay()}catch(e){}ntPage();window.scrollTo(0,0);return}_rN();setTimeout(ntStrip,60)};
+  window.removeEventListener('hashchange',_rN);window.addEventListener('hashchange',route)}
+/* 왼쪽 메뉴에 '내 필기'(다시 볼 개수) */
+function ntLnb(){const l=$('#lnb');if(!l)return;const n=ntDue().length,a=$('a[href="#notes"]',l),inner=`<span class="ic" aria-hidden="true">${ICON('pencil')}</span><span>내 필기</span>${n?`<span class="cnt">${n}</span>`:''}`;
+  if(a){a.innerHTML=inner;return}const g=[...l.querySelectorAll('.navgrp')].pop();if(g)g.insertAdjacentHTML('beforeend',`<a class="nl" href="#notes">${inner}</a>`)}
+addEventListener('hashchange',()=>setTimeout(ntLnb,80));setTimeout(ntLnb,800);
+function ntHomeCard(){const M=ntAll(),n=Object.keys(M).length;if(!n)return '';const d=ntDue().length,st=Object.values(M).filter(e=>e.star).length;
+  return `<a class="panel hmbg hmnt" href="#notes"><span class="hmbgic">${ICON('pencil')}</span><span><b>내 필기${d?` · 오늘 다시 볼 것 ${d}개`:''}</b><small>인강 들으며 쓴 필기 ${n}곳${st?` · ★ 중요 ${st}`:''} · 1·3·7·14·30일 간격으로 다시 보기</small></span><span class="hmbgt">${d?d+'개 대기':'모두 확인'}</span><span class="hmgo">→</span></a>`}
 
 /* ---------- 배경지식 (background knowledge for the Reading/Listening academic passages) ---------- */
 /* data: window.BG (from the private pack) — topics with overview (ko/en), concepts, vocab, a diagram spec, videos and passage refs */
