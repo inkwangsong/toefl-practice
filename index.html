@@ -2185,6 +2185,18 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border
 .gstage .mascot .mb,.gstage .mascot .msh{animation-duration:4.4s}.gstage.lock .mascot .mb,.gstage.lock .mascot .msh,.gstage.lock .mascot .me{animation:none}
 .mascot.hop .mb{animation:tphop .7s ease-out 1,tpbob 3.6s ease-in-out .7s infinite}
 @media (prefers-reduced-motion:reduce){.mascot .mb,.mascot .msh,.mascot .me{animation:none!important}}
+
+.rp2{display:grid;gap:6px;margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,var(--surface));border:1px solid var(--line)}
+.rp2row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;align-items:baseline}.rp2row p{margin:0;font-size:16px;line-height:1.75}
+.rp2l{font-size:12px;font-weight:700;color:var(--mute)}
+.rp2 mark,.rp2fix mark,.rp-legend mark{padding:1px 4px;border-radius:5px;font-weight:700}
+mark.rp2-ref{background:color-mix(in srgb,#16a34a 16%,transparent);color:color-mix(in srgb,#16a34a 85%,var(--ink))}
+mark.rp2-bad{background:color-mix(in srgb,#e11d48 14%,transparent);color:color-mix(in srgb,#e11d48 85%,var(--ink))}
+mark.rp2-miss{background:transparent;color:#d97706;border:1.5px dashed #f59e0b}
+mark.rp2-ext{background:transparent;color:var(--mute);text-decoration:line-through;font-weight:500}
+.rp2fix{list-style:none;margin:4px 0 10px;padding:0;display:grid;gap:6px}.rp2fix li{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px}
+.rp2k{font-size:11.5px;color:var(--mute)}.rp2arr{color:var(--mute)}.rp2why{font-size:12px;color:var(--mute)}
+.rp-legend mark{margin-right:4px;font-size:12px}
 </style>
 </head>
 <body>
@@ -4243,6 +4255,16 @@ async function openSaved(id){try{
 }catch(e){console.error(e);view.innerHTML=`<div class="empty">결과를 여는 중 문제가 생겼어요.<br><span class="small muted">${esc(e.message)}</span></div>`}}
 
 /* ---------- red-pen helpers ---------- */
+/* 원문과 내 발화를 두 줄로 맞대어 보여 주고, 틀린 덩어리만 따로 모아요 */
+function redpen2(ops){const R=[],H=[],fix=[];let run=null;const flush=()=>{if(run){fix.push(run);run=null}};
+  (ops||[]).forEach(o=>{if(o[0]==='ok'){flush();R.push(esc(o[1]));H.push(esc(o[1]))}else{run=run||{r:[],h:[],k:new Set()};run.k.add(o[0]);
+    if(o[0]==='miss'){run.r.push(o[1]);R.push(`<mark class="rp2-miss">${esc(o[1])}</mark>`)}
+    else if(o[0]==='sub'){run.r.push(o[1]);run.h.push(o[2]);R.push(`<mark class="rp2-ref">${esc(o[1])}</mark>`);H.push(`<mark class="rp2-bad">${esc(o[2])}</mark>`)}
+    else{run.h.push(o[2]);H.push(`<mark class="rp2-ext">${esc(o[2])}</mark>`)}}});flush();
+  const li=f=>{const r=f.r.join(' '),h=f.h.join(' ');if(!h)return `<li><mark class="rp2-miss">${esc(r)}</mark><span class="rp2why">빠뜨림</span></li>`;if(!r)return `<li><mark class="rp2-ext">${esc(h)}</mark><span class="rp2why">덧붙임</span></li>`;
+    return `<li><span class="rp2k">원문</span><mark class="rp2-ref">${esc(r)}</mark><span class="rp2arr">←</span><span class="rp2k">내 발화</span><mark class="rp2-bad">${esc(h)}</mark></li>`};
+  return `<div class="rp2"><div class="rp2row"><span class="rp2l">원문</span><p>${R.join(' ')}</p></div><div class="rp2row"><span class="rp2l">내 발화</span><p>${H.length?H.join(' '):'<span class="muted">(인식된 말 없음)</span>'}</p></div></div>
+    ${fix.length?`<div class="lab">고칠 부분 ${fix.length}곳</div><ul class="rp2fix">${fix.map(li).join('')}</ul>`:'<p class="small" style="color:var(--ok,#16a34a);font-weight:700">원문과 똑같이 말했어요 👍</p>'}`}
 function redpen(ops){   // reference-centred correction marks
   return ops.map(o=>o[0]==='ok'?esc(o[1]):o[0]==='miss'?`<ins class="rp-add" title="빠뜨림">${esc(o[1])}</ins>`:o[0]==='sub'?`<span class="rp-sub"><s>${esc(o[2])}</s><ins>${esc(o[1])}</ins></span>`:`<s class="rp-del" title="덧붙임">${esc(o[2])}</s>`).join(' ');
 }
@@ -4406,11 +4428,11 @@ The candidate's spoken response is attached as AUDIO. Judge Delivery (pronunciat
       const s=x.sc?x.sc.score:null,j=x.sc||{},qn=resTab==='t1'?i+1:t1.length+i+1;
       const summary=resTab==='t1'?esc(x.ref):esc(x.q.text);
       const it=el(`<details class="aitem" ${s!=null&&s<4||x.sc&&x.sc.fail?'open':''}><summary><span class="sbadge sm ${s==null?'pending':''}" data-s="${s??''}">${s??'?'}</span><span class="aq"><span class="small muted">Q${pad2(qn)} ${srcTag(x.sc)}</span><span class="atx">${summary}</span></span></summary><div class="abody">
-        ${resTab==='t1'?`<div class="lab">원문 대비 내 발화</div><p class="rp-sent">${x.r.text||x.sc.ops?.some(o=>o[0]!=='miss')?redpen(x.sc.ops||[]):'<span class="muted">(인식된 말 없음)</span>'}</p>
-          <div class="lab">내가 한 말</div><p class="small">${esc(x.r.text||'(인식된 말 없음)')}</p>
+        ${resTab==='t1'?`<div class="lab">원문과 내 발화 비교</div>${x.r.text||x.sc.ops?.some(o=>o[0]!=='miss')?redpen2(x.sc.ops||[]):'<p class="muted">(인식된 말 없음)</p>'}
+          ${x.r.text?`<details class="rp2raw"><summary class="small muted">인식된 문장 그대로 보기</summary><p class="small">${esc(x.r.text)}</p></details>`:''}
           ${s!=null&&s<5||x.sc.aiNote?`<p class="rp-tip">${esc(itemTip(x))}</p>`:''}
           ${(x.sc.notes||[]).length&&s!=null&&s<5?`<ul class="notes">${x.sc.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
-          ${s!=null&&s<5?'<p class="rp-legend small muted"><ins class="rp-add">빠뜨린 말</ins> <span class="rp-sub"><s>내가 한 말</s><ins>원래 말</ins></span> <s class="rp-del">덧붙인 말</s></p>':''}
+          ${s!=null&&s<5?'<p class="rp-legend small muted"><mark class="rp2-ref">원문에서 다르게 말한 말</mark> <mark class="rp2-bad">내가 대신 한 말</mark> <mark class="rp2-miss">빠뜨린 말</mark> <mark class="rp2-ext">덧붙인 말</mark></p>':''}
           <div class="acts"><button class="btn sm" data-a="ref">▶ 원문 듣기</button>${audioOf(x)}</div>`
         :`<div class="lab">내 답변 · ${norm(x.r.text).length}단어</div><p>${esc(x.r.text||'(인식된 말 없음)')}</p>
           <div class="acts"><button class="btn sm" data-a="q">▶ 질문 듣기</button>${audioOf(x)}</div>
