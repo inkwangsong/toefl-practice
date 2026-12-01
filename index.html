@@ -2161,6 +2161,30 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border
 .uistyle .sw i{display:block;width:34px;height:20px;border-radius:6px;background:var(--surface);border:1px solid var(--line2)}.uistyle .sw i.a{background:var(--accent);border-color:transparent}
 .uistyle .sw.d3 i{box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(60,70,110,.08),0 3px 6px -3px rgba(60,70,110,.4)}.uistyle .sw.d3 i.a{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.18),0 4px 8px -4px var(--accent)}
 @media (prefers-reduced-motion:reduce){:root[data-ui="3d"] .btn,:root[data-ui="3d"] .rlopt,:root[data-ui="3d"] .tile,:root[data-ui="3d"] .hmcard{transition:none}}
+
+/* 토피 성장 창: 어떤 화면(시험 화면 포함)에서 열어도 테마 색을 그대로 써서 글자가 잘 보이게 */
+.scrim .modal.gmodal{background:var(--surface)!important;color:var(--ink)!important;max-width:600px;max-height:calc(100dvh - 32px);overflow:auto;padding:24px 24px 20px}
+.gmodal h2{color:var(--ink)}.gmodal .small.muted,.gmodal .muted{color:var(--mute)!important}
+.gstage{background:color-mix(in srgb,var(--ink) 6%,var(--surface))!important;border:1px solid var(--line);padding:10px 6px 12px!important;gap:3px!important}
+.gstage b{color:var(--ink)!important;font-size:13.5px!important}.gstage span{color:var(--mute)}
+.gstage.cur{background:color-mix(in srgb,var(--accent) 16%,var(--surface))!important;outline:2px solid var(--accent)!important;border-color:transparent}
+.gstage.cur b{color:var(--accent)!important}
+.gstage.lock{opacity:1!important}.gstage.lock .mascot{filter:grayscale(.85) opacity(.55)!important}.gstage.lock b,.gstage.lock span{color:color-mix(in srgb,var(--mute) 80%,var(--surface))!important}
+.gmodal .ghow{display:grid;gap:8px;margin:16px 0 18px!important;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,var(--surface));font-size:13px;line-height:1.4}
+.gmodal .ghow>div{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}.gmodal .ghow b{color:var(--ink)!important;min-width:64px}.gmodal .ghow span{color:var(--mute)}.gmodal .ghow em{font-style:normal;font-weight:800;color:var(--accent)}
+.gmodal .acts{margin-top:0}
+@media (max-width:520px){.gstages{grid-template-columns:repeat(2,1fr)!important}}
+/* 토피가 살아 움직여요: 둥실둥실 · 가끔 눈 깜빡 · 그림자도 같이 */
+@keyframes tpbob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-3px) rotate(-2deg)}50%{transform:translateY(-5px) rotate(0)}75%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes tpsh{0%,100%{transform:scaleX(1);opacity:.12}50%{transform:scaleX(.86);opacity:.08}}
+@keyframes tpblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes tphop{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-14px) scale(1.04,.96)}55%{transform:translateY(0) scale(1.06,.92)}75%{transform:translateY(-4px) scale(.98,1.03)}100%{transform:translateY(0) scale(1)}}
+.mascot .mb{transform-box:view-box;transform-origin:60px 106px;animation:tpbob 3.6s ease-in-out infinite}
+.mascot .msh{transform-box:view-box;transform-origin:60px 110px;animation:tpsh 3.6s ease-in-out infinite}
+.mascot .me{transform-box:view-box;transform-origin:60px 64px;animation:tpblink 4.8s infinite}
+.gstage .mascot .mb,.gstage .mascot .msh{animation-duration:4.4s}.gstage.lock .mascot .mb,.gstage.lock .mascot .msh,.gstage.lock .mascot .me{animation:none}
+.mascot.hop .mb{animation:tphop .7s ease-out 1,tpbob 3.6s ease-in-out .7s infinite}
+@media (prefers-reduced-motion:reduce){.mascot .mb,.mascot .msh,.mascot .me{animation:none!important}}
 </style>
 </head>
 <body>
@@ -2673,25 +2697,26 @@ function mascotSVG(kind='home',cls='',lv){lv=lv||(window.hmGrowth?hmGrowth().lv:
   return `<svg class="mascot ${cls}" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><defs>
     <radialGradient id="${id}b" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="${lv>=8?'#ffe9a8':'color-mix(in srgb,var(--accent) 34%,#fff)'}"/><stop offset="1" stop-color="${lv>=8?'#e3a61b':'color-mix(in srgb,var(--accent) 62%,#8a94b8)'}"/></radialGradient>
     <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>
-    <ellipse cx="60" cy="110" rx="34" ry="6" fill="#2f3446" opacity=".12"/>
-    ${mascotLvDeco(lv)}
+    <ellipse class="msh" cx="60" cy="110" rx="34" ry="6" fill="#2f3446" opacity=".12"/>
+    <g class="mb">${mascotLvDeco(lv)}
     <rect x="20" y="24" width="80" height="82" rx="38" fill="url(#${id}b)"/>
     <rect x="20" y="24" width="80" height="82" rx="38" fill="url(#${id}s)"/>
     <ellipse cx="44" cy="40" rx="12" ry="7" fill="#fff" opacity=".55"/>
-    <ellipse cx="47" cy="64" rx="5" ry="6.5" fill="#2f3446"/><ellipse cx="73" cy="64" rx="5" ry="6.5" fill="#2f3446"/>
-    <circle cx="49" cy="61.5" r="1.9" fill="#fff"/><circle cx="75" cy="61.5" r="1.9" fill="#fff"/>
+    <g class="me"><ellipse cx="47" cy="64" rx="5" ry="6.5" fill="#2f3446"/><ellipse cx="73" cy="64" rx="5" ry="6.5" fill="#2f3446"/>
+    <circle cx="49" cy="61.5" r="1.9" fill="#fff"/><circle cx="75" cy="61.5" r="1.9" fill="#fff"/></g>
     <circle cx="38" cy="76" r="5" fill="#ff8fa3" opacity=".55"/><circle cx="82" cy="76" r="5" fill="#ff8fa3" opacity=".55"/>
     <path d="M52 78c3 4 13 4 16 0" fill="none" stroke="#2f3446" stroke-width="2.6" stroke-linecap="round"/>
-    ${P}${mascotLvFront(lv)}</svg>`}
+    ${P}${mascotLvFront(lv)}</g></svg>`}
 function growthModal(){const g=window.hmGrowth?hmGrowth():{lv:1,name:'새싹',xp:0,cur:0,next:30,pct:0,days:0,sets:0,words:0,streak:0};const LV=window.HM_LV||[0,30,80,160,280,450,700,1000],NM=window.HM_LVN||['새싹','떡잎','꽃봉오리','활짝','반짝','별빛','달빛','전설'];
   const DESC=['이제 막 시작','머리에 새싹이 났어요','리본을 맸어요','꽃이 활짝','빛무리가 생겨요','왕관을 썼어요','날개가 돋았어요','황금빛 전설'];
   const m=el(`<div class="scrim" role="dialog" aria-modal="true"><div class="modal gmodal"><h2>토피의 성장</h2><p class="small muted" style="margin:0">공부할수록 토피가 자라요. 마스코트를 누르면 언제든 볼 수 있어요.</p>
     <div class="gnow">${mascotSVG('home','',g.lv)}<div style="flex:1;min-width:0"><b>Lv.${g.lv} ${g.name}</b> <span class="small muted">· ${g.xp} XP</span><span class="bar"><i style="width:${g.pct}%"></i></span><span class="small muted">${g.next?`다음 레벨(${NM[g.lv]})까지 ${g.next-g.xp} XP`:'최고 레벨이에요!'}</span></div></div>
     <div class="gstages">${LV.map((th,i)=>`<div class="gstage ${i+1===g.lv?'cur':i+1<g.lv?'':'lock'}">${mascotSVG('home','',i+1)}<b>Lv.${i+1} ${NM[i]}</b><span>${th} XP</span><span>${DESC[i]}</span></div>`).join('')}</div>
-    <p class="ghow"><b>XP 쌓는 법</b> · 공부한 날 하루 <b>10</b> · 세트 하나 완료 <b>6</b> · 단어 4개 외움 <b>1</b> · 연속 학습일 하루마다 <b>3</b><br>지금까지 학습일 ${g.days}일 · 완료 세트 ${g.sets}개 · 외운 단어 ${g.words}개 · 연속 ${g.streak}일</p>
+    <div class="ghow"><div><b>XP 쌓는 법</b><span>공부한 날 하루 <em>+10</em></span><span>세트 하나 완료 <em>+6</em></span><span>단어 4개 외움 <em>+1</em></span><span>연속 학습일 하루마다 <em>+3</em></span></div><div><b>지금까지</b><span>학습일 <em>${g.days}일</em></span><span>완료 세트 <em>${g.sets}개</em></span><span>외운 단어 <em>${g.words}개</em></span><span>연속 <em>${g.streak}일</em></span></div></div>
     <div class="acts"><button class="btn primary" data-close>닫기</button></div></div></div>`);
   const close=()=>{m.remove();document.removeEventListener('keydown',kd,true)},kd=e=>{if(e.key==='Escape'){e.preventDefault();close()}};
   m.querySelector('[data-close]').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});document.addEventListener('keydown',kd,true);document.body.appendChild(m)}
+document.addEventListener('pointerdown',e=>{const m=e.target.closest&&e.target.closest('.mwrap,.lnbmas,.panel.welcome,.gnow,.gstage');const sv=m&&m.querySelector('svg.mascot');if(sv){sv.classList.remove('hop');void sv.getBoundingClientRect();sv.classList.add('hop');setTimeout(()=>sv.classList.remove('hop'),760)}},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mwrap,.lnbmas,.panel.welcome .mascot');if(t&&document.documentElement.dataset.ui==='3d'){e.preventDefault();growthModal()}});
 function growthHTML(g){return `<div class="mgrow" title="XP = 학습일×10 + 완료 세트×6 + 외운 단어÷4 + 연속일×3"><b>Lv.${g.lv} ${g.name}</b><span class="bar"><i style="width:${g.pct}%"></i></span><small>${g.next?`다음 레벨까지 ${g.next-g.xp} XP`:'최고 레벨!'}</small></div>`}
 function clayDecor(){if(document.documentElement.dataset.ui!=='3d')return;
@@ -3330,7 +3355,7 @@ function envState(){
 /* ---------- LNB ---------- */
 function renderLnb(cur){
   const link=(href,ic,label,extra='')=>`<a class="nl" href="#${href}" ${cur===href?'aria-current="page"':''}><span class="ic" aria-hidden="true">${NAVIC(ic)}</span><span>${label}</span>${extra}</a>`;
-  const catLink=c=>{const d=doneCount(c),n=c.sets.length;return `<a class="nl sub" href="#${c.id}" ${cur===c.id?'aria-current="page"':''}><span>${esc(c.label)}<span class="sl">${esc(c.sub)}</span></span><span class="cnt ${d===n?'full':''}">${d}/${n}</span></a>`};
+  const catLink=c=>{const d=doneCount(c),n=c.sets.length;return `<a class="nl sub" href="#${c.id}" ${cur===c.id?'aria-current="page"':''}><span>${esc(c.label)}<span class="sl">${esc(c.sub)}${catPages(c)?' · '+catPages(c):''}</span></span><span class="cnt ${d===n?'full':''}">${d}/${n}</span></a>`};
   $('#lnb').innerHTML=`<a class="brand" href="#home"><span class="mk">iBT</span><span>TOEFL Practice<small>Speaking · Hackers Intermediate</small></span></a>
     ${link('home','◧','메인')}${link('mock','▶','실전 모의고사',`<span class="cnt">${MOCKS.length+1}</span>`)}
     <div class="navgrp"><div class="gh">Task 1 · Listen and Repeat</div>${CATS.filter(c=>c.task===1).map(catLink).join('')}</div>
@@ -3496,13 +3521,16 @@ function histTable(rows){
 
 /* ---------- category (master-detail) ---------- */
 const SEL=store.get('sel',{});
+/* 단원(카테고리)의 교재 페이지 범위: 세트들의 'p.20–21', 'p.34' 같은 값에서 처음~끝 페이지 */
+function catPages(c){const ns=[];for(const x of (c&&c.sets)||[]){const m=String(x.page||'').match(/\d+/g);if(m)m.forEach(v=>ns.push(+v))}if(!ns.length)return '';const a=Math.min(...ns),b=Math.max(...ns);return a===b?'p.'+a:'p.'+a+'~'+b}
+window.catPages=catPages;
 function renderCat(c){
   setCrumb([`Task ${c.task} · ${TASKNAME[c.task]}`,c.label]);
   let cur=c.sets.find(s=>s.id===SEL[c.id])||c.sets.find(s=>!S.best[s.id])||c.sets[0];
   const d=doneCount(c);
   view.innerHTML=`<div class="cathead"><div><span class="badge">Task ${c.task} · ${TASKNAME[c.task]}</span>
       <h1>${esc(c.label)} · ${esc(c.sub)}${c.en?` <span class="muted" style="font-weight:500;font-size:16px">${esc(c.en)}</span>`:''}</h1>
-      <p>${TASKDESC[c.task]} 완료 ${d}/${c.sets.length}세트.</p></div></div>
+      <p>${catPages(c)?`<span class="badge">교재 ${catPages(c)}</span> `:''}${TASKDESC[c.task]} 완료 ${d}/${c.sets.length}세트.</p></div></div>
     <div class="md"><div class="panel list" role="listbox" aria-label="세트 목록" id="list"></div><div class="panel detail" id="detail"></div></div>`;
   const list=$('#list');
   c.sets.forEach((s,i)=>{
@@ -4474,7 +4502,7 @@ const isW=h=>h==='w'||h.startsWith('w-');
 function secSwitch(w){return `<div class="secsw" role="tablist" aria-label="영역 선택"><a href="#home" role="tab" aria-selected="${!w}">Speaking</a><a href="#w" role="tab" aria-selected="${!!w}">Writing</a></div>`}
 function renderWLnb(cur){
   const link=(href,ic,label,extra='')=>`<a class="nl" href="#${href}" ${cur===href?'aria-current="page"':''}><span class="ic" aria-hidden="true">${NAVIC(ic)}</span><span>${label}</span>${extra}</a>`;
-  const catLink=c=>{const d=wdone(c),n=c.sets.length;return `<a class="nl sub" href="#${c.id}" ${cur===c.id?'aria-current="page"':''}><span>${esc(c.label)}<span class="sl">${esc(c.sub)}</span></span><span class="cnt ${n&&d===n?'full':''}">${d}/${n}</span></a>`};
+  const catLink=c=>{const d=wdone(c),n=c.sets.length;return `<a class="nl sub" href="#${c.id}" ${cur===c.id?'aria-current="page"':''}><span>${esc(c.label)}<span class="sl">${esc(c.sub)}${catPages(c)?' · '+catPages(c):''}</span></span><span class="cnt ${n&&d===n?'full':''}">${d}/${n}</span></a>`};
   $('#lnb').innerHTML=`<a class="brand" href="#w"><span class="mk">iBT</span><span>TOEFL Practice<small>Writing · Hackers Intermediate</small></span></a>${secSwitch(true)}
     ${link('w','◧','메인')}${link('w-mock','▶','실전 모의고사',`<span class="cnt">${WCATS.filter(c=>c.kind==='full').reduce((n,c)=>n+c.sets.length,0)+1}</span>`)}
     ${[1,2,3].map(t=>`<div class="navgrp"><div class="gh">Task ${t} · ${WTASK[t]}</div>${t===2?link('w-tpl2','✎','이메일 템플릿 연습')+link('w-type','⌨','따라 쓰기 (템플릿 필사)'):t===3?link('w-tpl3','✎','토론 템플릿 연습')+link('w-type','⌨','따라 쓰기 (템플릿 필사)'):''}${WCATS.filter(c=>c.task===t).map(catLink).join('')}</div>`).join('')}
@@ -4605,7 +4633,7 @@ function wSetDesc(s){
 }
 function renderWCat(c){
   setCrumb(['Writing',c.task?`Task ${c.task}`:c.sub,c.label]);
-  view.innerHTML=`<div class="cathead"><div><span class="badge">${c.task?`Task ${c.task} · ${WTASK[c.task]}`:'Writing 전체'}</span><h1>${esc(c.label)} <span class="muted" style="font-weight:500">${esc(c.sub)}</span></h1>
+  view.innerHTML=`<div class="cathead"><div><span class="badge">${c.task?`Task ${c.task} · ${WTASK[c.task]}`:'Writing 전체'}</span><h1>${esc(c.label)} <span class="muted" style="font-weight:500">${esc(c.sub)}</span></h1>${catPages(c)?`<p style="margin:4px 0 0"><span class="badge">교재 ${catPages(c)}</span></p>`:''}
     <p>${c.task?WTASKDESC[c.task]:'Task 1·2·3을 실제 시험 순서와 시간 그대로 풀어요. 약 23분.'}</p></div></div><div class="panel list" id="wl"></div>`;
   const l=$('#wl');c.sets.forEach(s=>l.appendChild(wSetRow(s)));
   if(!c.sets.length)l.innerHTML='<div class="empty">이 챕터의 문제가 아직 없어요.</div>';
@@ -6788,14 +6816,15 @@ window.hmGrowth=hmGrowth;
 function hmShortRL(t){const suf=/예제/.test(t)?'예':/Practice/.test(t)?'P':/Test/.test(t)?'T':'';let m=t.match(/^Ch(\d+)/);if(m)return +m[1]+suf;m=t.match(/^Sec\s*([IVX]+)-(\d+)/);if(m)return m[1]+'-'+m[2]+suf;
   m=t.match(/^Actual Test (\d+)(?: · Module (\d+))?/);if(m)return 'A'+m[1]+(m[2]?'·'+m[2]:'');if(/^Diagnostic/.test(t))return 'DT';return t.slice(0,3)}
 function hmBoard(k){try{
-  if(k==='r'||k==='r2'||k==='l'){const H=RLH.hist,P=RLSEC[k].pre,G=new Map();rlSets(k).forEach(s=>{const key=s.cat||'etc';if(!G.has(key))G.set(key,[]);const t=s.title.replace(/ · Hackers .*/,'');G.get(key).push({t,sh:hmShortRL(s.title),p:H.some(x=>x.sec===k&&x.set===s.id)?1:0,href:`#${P}-s-${s.id}`})});
-    return [...G].map(([c,items])=>({label:(RLCAT[c]||c).replace(/^Task (\d) · /,'T$1 '),items}))}
-  if(k==='s')return CATS.map(c=>({label:(c.task?'T'+c.task+' ':'')+c.label,items:c.sets.map((s,i)=>({t:setLabel(s),sh:String(i+1),p:S.best[s.id]?1:0,href:'#'+c.id}))}));
-  if(k==='w')return WCATS.filter(c=>c.sets&&c.sets.length).map(c=>({label:(c.task?'T'+c.task+' ':'')+c.label,items:c.sets.map((s,i)=>({t:(c.label+' · '+(s.title||s.label||'')).trim(),sh:String(i+1),p:W.best[s.id]?1:0,href:'#'+c.id}))}));
+  if(k==='r'||k==='r2'||k==='l'){const H=RLH.hist,P=RLSEC[k].pre,G=new Map();rlSets(k).forEach(s=>{const key=s.cat||'etc';if(!G.has(key))G.set(key,[]);const t=s.title.replace(/ · Hackers .*/,'');G.get(key).push({t:t+(s.page?' · '+String(s.page).split('·')[0].trim():''),pg:String(s.page||'').split('·')[0],sh:hmShortRL(s.title),p:H.some(x=>x.sec===k&&x.set===s.id)?1:0,href:`#${P}-s-${s.id}`})});
+    const pr=it=>{const ns=[];it.forEach(x=>{const m=String(x.pg||'').match(/\d+/g);if(m)ns.push(+m[0])});return ns.length?(Math.min(...ns)===Math.max(...ns)?'p.'+ns[0]:'p.'+Math.min(...ns)+'~'+Math.max(...ns)):''};
+    return [...G].map(([c,items])=>({label:(RLCAT[c]||c).replace(/^Task (\d) · /,'T$1 '),pg:pr(items),items}))}
+  if(k==='s')return CATS.map(c=>({label:(c.task?'T'+c.task+' ':'')+c.label,pg:catPages(c),items:c.sets.map((s,i)=>({t:setLabel(s)+(s.page?' · '+s.page:''),sh:String(i+1),p:S.best[s.id]?1:0,href:'#'+c.id}))}));
+  if(k==='w')return WCATS.filter(c=>c.sets&&c.sets.length).map(c=>({label:(c.task?'T'+c.task+' ':'')+c.label,pg:catPages(c),items:c.sets.map((s,i)=>({t:(c.label+' · '+(s.title||s.label||'')).trim()+(s.page?' · '+s.page:''),sh:String(i+1),p:W.best[s.id]?1:0,href:'#'+c.id}))}));
   if(k==='v'){const days=[...new Set(VC.data.map(w=>w.day).filter(Boolean))].sort((a,b)=>a-b),G=[];for(let a=0;a<days.length;a+=10)G.push({label:`Day ${days[a]}–${days[Math.min(a+9,days.length-1)]}`,items:days.slice(a,a+10).map(d=>{const ws=vcDay(d),kn=ws.filter(w=>vcSt(w)==='known').length;return {t:`Day ${d} · 외움 ${kn}/${ws.length}`,sh:String(d),p:ws.length?kn/ws.length:0,href:`#vc-d-${d}`}})});return G}
   }catch(e){}return []}
 /* 진도표 한 과목 분량: 단원 줄마다 세트 칸 */
-function hmBoardRows(G){return G.map(g=>{const gd=g.items.filter(x=>x.p>=.999).length;return `<div class="brow ${gd===g.items.length?'full':''}"><span class="bl" title="${esc(g.label)}">${esc(g.label)}<small>${gd}/${g.items.length}</small></span><span class="cells">${g.items.map(x=>{const pct=Math.round(x.p*100);return `<a class="cell ${x.p>=.999?'on':x.p>0?'half':''}" href="${x.href}" style="--p:${pct}%" title="${esc(x.t)}${x.p>=.999?' · 완료':x.p>0?' · '+pct+'%':''}">${esc(x.sh)}</a>`}).join('')}</span></div>`}).join('')}
+function hmBoardRows(G){return G.map(g=>{const gd=g.items.filter(x=>x.p>=.999).length;return `<div class="brow ${gd===g.items.length?'full':''}"><span class="bl" title="${esc(g.label)}">${esc(g.label)}<small>${gd}/${g.items.length}${g.pg?' · '+esc(g.pg):''}</small></span><span class="cells">${g.items.map(x=>{const pct=Math.round(x.p*100);return `<a class="cell ${x.p>=.999?'on':x.p>0?'half':''}" href="${x.href}" style="--p:${pct}%" title="${esc(x.t)}${x.p>=.999?' · 완료':x.p>0?' · '+pct+'%':''}">${esc(x.sh)}</a>`}).join('')}</span></div>`}).join('')}
 const HM_BLEG='칸을 누르면 그 세트로 · P 연습 · T 테스트 · 예 예제 · A 실전';
 /* 홈: 과목 탭. 처음엔 접혀 있고, 탭을 누르면 그 과목 진도표만 펼쳐져요. 같은 탭을 다시 누르면 접혀요 */
 function hmGrapesHTML(){const subj=HM_SUBJ.map(s=>[s,hmBoard(s.k)]).filter(([,g])=>g.length);if(!subj.length)return '';
