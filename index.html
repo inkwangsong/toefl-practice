@@ -2339,7 +2339,7 @@ function iconSVG(id, size){
   return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
 }
 
-;window.vcArtSpec=artHTML;return iconSVG})();window.PACKSTAMP="beb523c83f5a";/* PWA boot: book data (sets, audio, images) is imported once from a private pack file and kept in IndexedDB on this device. */
+;window.vcArtSpec=artHTML;return iconSVG})();window.PACKSTAMP="5e6038f7731f";/* PWA boot: book data (sets, audio, images) is imported once from a private pack file and kept in IndexedDB on this device. */
 (function(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
   const DB='toefl-pack',open=()=>new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore('meta');r.result.createObjectStore('files')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -6644,7 +6644,7 @@ function vcQuiz(host,ws,opt={}){let dir=store.get('vcqdir','en');if(!VCQD[dir])d
       $$('.rlopt',host).forEach(x=>{if(x.dataset.ok==='1')x.classList.add('ok');else if(x===b)x.classList.add('bad')});
       if(good){ok++;try{SFX.ok()}catch(e){}}else{vcMark(w,false);if(!wrong.includes(w))wrong.push(w);try{SFX.bad()}catch(e){}}
       /* 정답이면 잠깐 보여 주고 저절로 다음 문제로, 오답이면 멈춰서 정답을 보여 줘요. 어느 쪽이든 카드 아무 곳이나 누르면 바로 넘어가요. */
-      $('#vcqf',host).innerHTML=`<p class="${good?'okc':'badc'}"><b>${good?'정답!':'오답'}</b> · <b>${esc(w.word)}</b> = ${esc(vcKr(w))}</p><p class="small muted vcqtap">${good?'곧 다음 문제로 넘어가요':'카드 아무 곳이나 누르면 다음 문제로'} <button class="btn sm ${good?'quiet':'primary'}" id="vcqn">다음 →</button></p>${(w.senses||[]).map(s=>vcSynHTML(vcSyn(s),'quiz')).join('')}${w.senses[0]&&w.senses[0].ex?`<p class="small">${vcTx(w.senses[0].ex)}</p>`:''}`;
+      $('#vcqf',host).innerHTML=`<p class="${good?'okc':'badc'}"><b>${good?'정답!':'오답'}</b> · <b>${esc(w.word)}</b> = ${esc(vcKr(w))}</p><p class="small muted vcqtap">${good?'곧 다음 문제로 넘어가요':'카드 아무 곳이나 누르면 다음 문제로'} <button class="btn sm ${good?'quiet':'primary'}" id="vcqn">다음 →</button></p>${(w.senses||[]).map(s=>vcSynHTML(vcSyn(s),'quiz')).join('')}${w.senses[0]&&w.senses[0].ex?`<p class="small">${vcTx(w.senses[0].ex)}</p>${w.senses[0].exKr?`<p class="small muted">${esc(w.senses[0].exKr)}</p>`:''}`:''}`;
       if(good){const pn=$('.vcq',host);if(pn)pn.insertAdjacentHTML('afterbegin','<span class="vcqline" aria-hidden="true"><i></i></span>')}
       const me=tk,go=()=>{if(me!==tk||!document.body.contains(host))return;i++;resumed=false;draw()};
       $('#vcqn').onclick=e=>{e.stopPropagation();go()};try{$('#vcqn').focus({preventScroll:true})}catch(e){}try{$('#vcqf',host).scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
