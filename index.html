@@ -2023,6 +2023,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border
 :root:root:root:root:root:root[data-ui="3d"][data-theme="dark"] .panel.welcome{background:linear-gradient(165deg,#2a3145,color-mix(in srgb,var(--accent-soft) 40%,#1d2230))}
 :root:root:root:root:root:root[data-ui="3d"] .panel.welcome .mascot{width:96px;height:96px;flex:none;align-self:center}
 :root:root:root:root:root:root[data-ui="3d"] .panel.welcome h1{font-size:24px;letter-spacing:-.03em}
+@media (min-width:641px) and (max-width:1180px){:root:root:root:root:root:root[data-ui="3d"] .panel.welcome{grid-template-columns:auto minmax(0,1fr)}:root:root:root:root:root:root[data-ui="3d"] .panel.welcome>.row{grid-column:2;justify-content:flex-start;flex-wrap:wrap}:root:root:root:root:root:root[data-ui="3d"] .panel.welcome p{max-width:none}}
+@media (min-width:641px) and (max-width:1180px){.welcome{grid-template-columns:1fr}.welcome>.row{justify-content:flex-start;flex-wrap:wrap}}
 @media (max-width:640px){:root:root:root:root:root:root[data-ui="3d"] .panel.welcome{grid-template-columns:1fr;padding:20px;position:relative}:root:root:root:root:root:root[data-ui="3d"] .panel.welcome .mascot{position:absolute;right:14px;top:12px;width:72px;height:72px}:root:root:root:root:root:root[data-ui="3d"] .panel.welcome>div:nth-child(2){padding-right:76px}}
 :root:root:root:root:root:root[data-ui="3d"] .hmhero{background:linear-gradient(165deg,#fff,#f0f3fb);color:var(--ink);box-shadow:inset 0 2px 0 var(--hi),0 1px 0 rgba(60,70,110,.10),0 20px 40px -18px var(--deep);grid-template-columns:auto minmax(0,1fr) auto;position:relative}
 :root:root:root:root:root:root[data-ui="3d"] .hmhero .mascot{width:120px;height:120px}
@@ -2095,7 +2097,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border
 .bchip{font-size:11.5px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 20%,transparent) var(--bp),transparent var(--bp));color:var(--ink2,var(--ink));white-space:nowrap}
 .bchip.full{background:color-mix(in srgb,var(--sc) 85%,transparent);color:#fff;border-color:transparent}
 .bbook .bmore::after{content:' ▾'}.bbook[open] .bmore{font-size:0}.bbook[open] .bmore::after{font-size:12px;content:'접기 ▴'}
-.bbook .board{grid-template-columns:1fr}
+.bbook .board{grid-template-columns:1fr}.bbook[open] .bchips{visibility:hidden;height:0;overflow:hidden}
 @media (max-width:700px){.board{grid-template-columns:1fr}.brow{grid-template-columns:96px minmax(0,1fr)}.cell{min-width:27px;height:24px;font-size:10.5px}}
 /* ---- 깜지 ---- */
 .kamji{max-width:860px;margin:0 auto}.vcart.kjart{width:84px;height:84px;border-radius:18px;margin:0}.vcart.kjart .art-box{transform:none}@media (max-width:720px){.vcart.kjart{width:72px;height:72px}.vcart.kjart .art-box{transform:none}}.kjhead{display:flex;gap:14px;align-items:center;margin-bottom:10px}.kjart{flex:none}.kjinfo{flex:1;min-width:0}.kjword{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:6px}.kjkr{margin:2px 0 0;font-size:16px}.kjkr b{font-weight:600}
@@ -3442,8 +3444,8 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
-document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('tr.hrow');if(r)location.hash='r-'+r.dataset.ts});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr.hrow'))location.hash='r-'+e.target.dataset.ts});
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('tr.hrow[data-ts]');if(r&&!r.hasAttribute('onclick')&&!r.dataset.d&&!/^#(w|rd|rb|ls)(-|$)/.test(location.hash))location.hash='r-'+r.dataset.ts});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr.hrow[data-ts]')&&!e.target.hasAttribute('onclick')&&!/^#(w|rd|rb|ls)(-|$)/.test(location.hash))location.hash='r-'+e.target.dataset.ts});
 function lightbox(src){const l=el(`<div class="lightbox" role="dialog" aria-label="교재 페이지 크게 보기"><img src="${src}" alt="교재 페이지"></div>`);
   const close=()=>{l.remove();document.removeEventListener('keydown',k,true)};const k=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
   l.onclick=close;document.addEventListener('keydown',k,true);document.body.appendChild(l)}
@@ -5817,6 +5819,32 @@ function rlNoteAttach(host,key,fresh){host.insertAdjacentHTML('beforeend',rlNote
   if(fresh){try{localStorage.removeItem(key);localStorage.removeItem(key+':t')}catch(e){}}
   const ta=$('.lnotetx',n);if(ta){ta.value=store.get(key+':t','');ta.oninput=()=>store.set(key+':t',ta.value);ta.onchange=()=>window.inkMetaTouch&&inkMetaTouch(key)}
   rlInk(null,$('.lnotepad',n),key,{pad:true})}
+/* ---- 글자에 붙는 필기: 태블릿을 돌려 줄바꿈이 바뀌어도 필기가 그 단어를 따라가요 ----
+   펜 획은 획 한가운데에 가장 가까운 글자에 붙이고(좌표는 글자 크기 em 단위), 형광펜은 칠한 글자 범위로 저장해서 줄마다 다시 칠해요. */
+function taNodes(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('canvas,script,style,.inkdock')?2:1});const a=[];let n;while((n=w.nextNode()))a.push(n);return a}
+function taOff(el,node,i){let o=0;for(const t of taNodes(el)){if(t===node)return o+i;o+=t.length}return -1}
+function taLoc(el,o){const ns=taNodes(el);for(const t of ns){if(o<t.length)return [t,o];o-=t.length}const t=ns[ns.length-1];return t?[t,t.length]:null}
+function taCaret(x,y){const cs=[...document.querySelectorAll('canvas.inkcv,canvas.pinkcv,#pinkcv,#pinklv')];const vis=cs.map(c=>c.style.visibility);cs.forEach(c=>c.style.visibility='hidden');
+  let n=null,i=0;try{if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(r){n=r.startContainer;i=r.startOffset}}else if(document.caretPositionFromPoint){const q=document.caretPositionFromPoint(x,y);if(q){n=q.offsetNode;i=q.offset}}}catch(e){}
+  cs.forEach((c,k)=>c.style.visibility=vis[k]);return n&&n.nodeType===3?[n,i]:null}
+function taChar(el,o){const L=taLoc(el,o);if(!L)return null;let [t,i]=L;if(i>=t.length)i=Math.max(0,t.length-1);const r=document.createRange();r.setStart(t,i);r.setEnd(t,Math.min(t.length,i+1));const q=r.getClientRects()[0]||r.getBoundingClientRect();if(!q||(!q.width&&!q.height))return null;return {r:q,fs:parseFloat(getComputedStyle(t.parentElement).fontSize)||16}}
+/* 새 획 → 글자 고정 획. 붙일 글자가 없으면(빈 여백 등) null: 예전 방식 그대로 저장 */
+function inkToText(root,c,P,lwPx){try{if(!root||P.length<2)return null;
+  if(c.t==='h'){const A=taCaret(P[0],P[1]),B=taCaret(P[P.length-2],P[P.length-1]);if(!A||!B||!root.contains(A[0])||!root.contains(B[0]))return null;let o1=taOff(root,A[0],A[1]),o2=taOff(root,B[0],B[1]);if(o1<0||o2<0)return null;if(o1>o2)[o1,o2]=[o2,o1];if(o2===o1)o2=o1+1;if(o2-o1>900)return null;
+    const tx=taNodes(root).map(n=>n.data).join('');while(o1<o2&&/\s/.test(tx[o1]))o1++;while(o2>o1&&/\s/.test(tx[o2-1]))o2--;if(o2<=o1)return null;return {t:'h',c:c.c,x:{o:o1,e:o2}}}
+  let mx=1e9,Mx=-1e9,my=1e9,My=-1e9;for(let i=0;i<P.length;i+=2){mx=Math.min(mx,P[i]);Mx=Math.max(Mx,P[i]);my=Math.min(my,P[i+1]);My=Math.max(My,P[i+1])}
+  const cx=(mx+Mx)/2,cy=(my+My)/2,fs0=16;let best=null;
+  /* 밑줄처럼 글자 아래에 그은 획이 다음 줄에 붙지 않게: 여러 점에서 글자를 찾아 획 상자와 가장 가까운 글자를 골라요 */
+  for(const [qx,qy] of [[cx,cy],[cx,cy-fs0*.6],[cx,cy+fs0*.6],[P[0],P[1]],[P[P.length-2],P[P.length-1]],[cx,my],[cx,My]]){const C=taCaret(qx,qy);if(!C||!root.contains(C[0]))continue;const o=taOff(root,C[0],Math.min(C[1],Math.max(0,C[0].length-1)));if(o<0)continue;const ch=taChar(root,o);if(!ch)continue;const q=ch.r;
+    const dx=Math.max(0,q.left-cx,cx-q.right),dy=Math.max(0,q.top-My,my-q.bottom,0)+Math.max(0,Math.min(Math.abs(cy-q.top),Math.abs(cy-q.bottom))*(cy>q.top&&cy<q.bottom?0:.3)),d=dx+dy*1.5;if(!best||d<best.d)best={o,ch,d}}
+  if(!best)return null;const o=best.o,{r,fs}=best.ch;if(Math.hypot(cx-(r.left+r.width/2),cy-(r.top+r.height/2))>fs*10)return null;
+  return {t:'p',c:c.c,w:+(lwPx/fs).toFixed(4),x:{o},p:P.map((v,i)=>+((v-(i%2?r.top:r.left))/fs).toFixed(3))}}catch(e){return null}}
+/* 글자 고정 획 → 지금 화면 좌표의 임시 획들(예전 형식). ox,oy: 기준점, unit: 나눌 폭 */
+function inkFromText(root,s,ox,oy,unit){try{if(!root)return [];
+  if(s.t==='h'){const A=taLoc(root,s.x.o),B=taLoc(root,s.x.e);if(!A||!B)return [];const r=document.createRange();r.setStart(A[0],Math.min(A[1],A[0].length));r.setEnd(B[0],Math.min(B[1],B[0].length));
+    const L=[];for(const q of r.getClientRects()){if(q.width<1||q.height<2)continue;const l=L.find(z=>Math.abs(z.t-q.top)<3&&Math.abs(z.b-q.bottom)<3&&q.left<=z.r+6);if(l){l.l=Math.min(l.l,q.left);l.r=Math.max(l.r,q.right)}else L.push({l:q.left,r:q.right,t:q.top,b:q.bottom})}
+    return L.map(z=>{const y=(z.t+z.b)/2-oy;return {t:'h',c:s.c,w:(z.b-z.t)*.9/unit,p:[(z.l-ox)/unit,y/unit,(z.r-ox)/unit,y/unit]}})}
+  const ch=taChar(root,s.x.o);if(!ch)return [];const {r,fs}=ch;return [{t:'p',c:s.c,w:s.w*fs/unit,p:s.p.map((v,i)=>((i%2?r.top:r.left)+v*fs-(i%2?oy:ox))/unit)}]}catch(e){return []}}
 function rlInk(bar,box,key,opt={}){if(!box)return;box.classList.add('inkbox');
   /* 두 장: 아래(cv)는 저장된 획, 위(lv)는 지금 긋는 획과 지우개 동그라미 — 긋는 동안 전체를 다시 그리지 않아서 빨라요 */
   const cv=document.createElement('canvas'),lv=document.createElement('canvas');cv.className='inkcv';lv.className='inkcv';box.append(cv,lv);const ctx=cv.getContext('2d'),lx=lv.getContext('2d');
@@ -5829,16 +5857,17 @@ function rlInk(bar,box,key,opt={}){if(!box)return;box.classList.add('inkbox');
     if(s.t==='h'){c.globalAlpha=dark()?.32:.42;c.globalCompositeOperation=dark()?'source-over':'multiply';c.strokeStyle=RLINKC[s.c]||RLINKC.h;c.lineWidth=s.w*w;c.lineCap='butt'}
     else{c.strokeStyle=s.c==='k'&&dark()&&!pad?'#e5e7eb':RLINKC[s.c]||RLINKC.k;c.lineWidth=s.w*w}path(c,s,w);c.restore()};
   const size=()=>{const w=W(),d=devicePixelRatio||1;
-    if(opt.pad){let my=0;strokes.forEach(s=>{for(let i=1;i<s.p.length;i+=2)if(s.p[i]>my)my=s.p[i]});if(cur)for(let i=1;i<cur.p.length;i+=2)if(cur.p[i]>my)my=cur.p[i];const want=Math.max(320,Math.ceil((my*w+160)/32)*32);if(Math.abs(box.clientHeight-want)>4)box.style.height=want+'px'}
+    if(opt.pad){let my=0;strokes.forEach(s=>{if(!s.p)return;for(let i=1;i<s.p.length;i+=2)if(s.p[i]>my)my=s.p[i]});if(cur)for(let i=1;i<cur.p.length;i+=2)if(cur.p[i]>my)my=cur.p[i];const want=Math.max(320,Math.ceil((my*w+160)/32)*32);if(Math.abs(box.clientHeight-want)>4)box.style.height=want+'px'}
     const h=box.scrollHeight;for(const c of [cv,lv])if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.width=w+'px';c.style.height=h+'px'}return [w,h,d]};
-  const redraw=()=>{const [w,h,d]=size();ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);strokes.filter(s=>s.t==='h').forEach(s=>drawS(ctx,s,w));strokes.filter(s=>s.t!=='h').forEach(s=>drawS(ctx,s,w));live()};
+  const ex=s=>{if(!s.x)return [s];const r=cv.getBoundingClientRect();return inkFromText(box,s,r.left,r.top,W())};
+  const redraw=()=>{const [w,h,d]=size();ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);const all=strokes.map(s=>[s,ex(s)]);all.filter(([s])=>s.t==='h').forEach(([,L])=>L.forEach(t=>drawS(ctx,t,w)));all.filter(([s])=>s.t!=='h').forEach(([,L])=>L.forEach(t=>drawS(ctx,t,w)));live()};
   const live=()=>{const w=W(),d=devicePixelRatio||1;lx.setTransform(d,0,0,d,0,0);lx.clearRect(0,0,lv.width/d,lv.height/d);if(cur)drawS(lx,cur,w);
     if(eraser){const [ex,ey]=eraser;lx.save();lx.beginPath();lx.arc(ex*w,ey*w,ER,0,Math.PI*2);lx.fillStyle=erasing?'rgba(225,29,72,.14)':'rgba(100,116,139,.10)';lx.fill();lx.lineWidth=1.5;lx.setLineDash([4,3]);lx.strokeStyle=erasing?'#e11d48':'#64748b';lx.stroke();lx.restore()}};
   const pt=(x,y)=>{const r=cv.getBoundingClientRect(),w=W();return [(x-r.left)/w,(y-r.top)/w]};
   const tool=()=>store.get('rlinkt','k');
   const hit=(s,px,py,R)=>{for(let i=0;i<s.p.length;i+=2)if(Math.hypot(s.p[i]-px,s.p[i+1]-py)<R+s.w/2)return true;
     for(let i=2;i<s.p.length;i+=2){const ax=s.p[i-2],ay=s.p[i-1],bx=s.p[i],by=s.p[i+1],dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1e-9,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l));if(Math.hypot(ax+t*dx-px,ay+t*dy-py)<R+s.w/2)return true}return false};
-  const eraseAt=(x,y)=>{const w=W(),[px,py]=pt(x,y);eraser=[px,py];const n=strokes.length;strokes=strokes.filter(s=>!hit(s,px,py,ER/w));if(strokes.length!==n)redraw();else live()};
+  const eraseAt=(x,y)=>{const w=W(),[px,py]=pt(x,y);eraser=[px,py];const n=strokes.length;strokes=strokes.filter(s=>!ex(s).some(t=>hit(t,px,py,ER/w)));if(strokes.length!==n)redraw();else live()};
   const begin=(x,y)=>{t0=Date.now();x0=x;y0=y;far=false;const t=tool();if(t==='e'){erasing=true;esnap=strokes.slice();eraseAt(x,y);return}const w=W(),[px,py]=pt(x,y),hl=RLINKHL.has(t);cur={t:hl?'h':'p',c:t,w:(hl?16:rlPenW()*(opt.pad?1.1:1))/w,p:[+px.toFixed(4),+py.toFixed(4)]};live()};
   const move=(x,y)=>{if(Math.hypot(x-x0,y-y0)>4)far=true;if(erasing){eraseAt(x,y);return}if(!cur)return;const [px,py]=pt(x,y),p=cur.p,w=W();if(Math.hypot((px-p[p.length-2])*w,(py-p[p.length-1])*w)<1.2)return;p.push(+px.toFixed(4),+py.toFixed(4));
     if(opt.pad&&py*w>box.clientHeight-120)redraw();else live()};
@@ -5846,6 +5875,7 @@ function rlInk(bar,box,key,opt={}){if(!box)return;box.classList.add('inkbox');
   const end=(x,y)=>{const tap=!far&&Date.now()-t0<180&&x!=null;
     if(erasing){erasing=false;eraser=null;const snap=esnap;esnap=null;if(tap){strokes=snap;redraw();inkPress(x0,y0);return}live();if(snap.length!==strokes.length){save();inkPush(()=>{strokes=snap;save();redraw()})}return}
     if(!cur)return;if(tap&&inkPress(x0,y0)){cur=null;live();return}   /* 버튼·보기 위의 톡은 누르기, 빈 곳의 톡은 점으로 남겨요 */
+    if(!opt.pad){const r=cv.getBoundingClientRect(),w=W(),P=cur.p.map((v,i)=>v*w+(i%2?r.top:r.left)),x=inkToText(box,cur,P,cur.w*w);if(x)cur=x}
     const before=strokes.slice();strokes.push(cur);cur=null;INK.lastStroke=Date.now();save();redraw();inkPush(()=>{strokes=before;save();redraw()})};
   /* 펜슬을 띄운 채로 대거나(호버) 마우스를 올리면 지우개 동그라미를 미리 보여 줘요 */
   const hover=e=>{if(erasing||cur)return;if(tool()!=='e'||!(e.pointerType==='pen'||(e.pointerType==='mouse'&&mouseOK()))){if(eraser){eraser=null;live()}return}eraser=pt(e.clientX,e.clientY);live()};
@@ -5882,6 +5912,9 @@ function inkPage(key){const v=pinkView();if(!v)return;PINK.key=key||null;PINK.ha
   pinkRedraw()}
 const pinkSave=()=>{if(!PINK.key)return;PINK.strokes.length?store.set(PINK.key,PINK.strokes):localStorage.removeItem(PINK.key);window.inkMetaTouch&&inkMetaTouch(PINK.key)};
 function pinkGeo(s){const el=pinkAt(s.a);if(!el||el.offsetParent===null&&el!==pinkView())return null;if(s.h&&pinkHash(el)!==s.h)return null;const r=el.getBoundingClientRect(),vr=pinkView().getBoundingClientRect();if(!r.width)return null;let clip=null;for(let a=el.parentElement;a&&a!==pinkView();a=a.parentElement){if(/(auto|scroll)/.test(getComputedStyle(a).overflowY)&&a.scrollHeight>a.clientHeight){const q=a.getBoundingClientRect();clip=[q.left-vr.left,q.top-vr.top,q.width,q.height];break}}return {x:r.left-vr.left,y:r.top-vr.top,w:r.width,clip}}
+/* 저장된 획 하나를 지금 화면에 그릴 임시 획들로: 글자 고정 획은 글자 위치를 다시 찾아요 */
+function pinkItems(s){if(!s.x){const g=pinkGeo(s);return g?[{s,g}]:[]}const g0=pinkGeo({a:s.a,h:s.h});if(!g0)return [];const el=pinkAt(s.a),vr=pinkView().getBoundingClientRect();
+  return inkFromText(el,s,vr.left,vr.top,1).map(t=>({s:t,g:{x:0,y:0,w:1,clip:g0.clip}}))}
 function pinkPts(s,g){const o=[];for(let i=0;i<s.p.length;i+=2)o.push(g.x+s.p[i]*g.w,g.y+s.p[i+1]*g.w);return o}
 function pinkStroke(c,s,g,dark){const p=pinkPts(s,g);c.save();if(g.clip){c.beginPath();c.rect(g.clip[0],g.clip[1],g.clip[2],g.clip[3]);c.clip()}c.lineCap=c.lineJoin='round';
   if(s.t==='h'){c.globalAlpha=dark?.32:.42;c.globalCompositeOperation=dark?'source-over':'multiply';c.strokeStyle=RLINKC[s.c]||RLINKC.h;c.lineWidth=s.w*g.w;c.lineCap='butt'}else{c.strokeStyle=s.c==='k'&&dark?'#e5e7eb':RLINKC[s.c]||RLINKC.k;c.lineWidth=s.w*g.w}
@@ -5890,14 +5923,14 @@ const pinkDark=()=>{const t=document.documentElement.dataset.theme;return t==='d
 function pinkSize(){const v=pinkView();let cv=$('#pinkcv'),lv=$('#pinklv');if(!v)return null;if(!cv||!v.contains(cv)){cv?.remove();lv?.remove();cv=document.createElement('canvas');cv.id='pinkcv';lv=document.createElement('canvas');lv.id='pinklv';cv.className=lv.className='pinkcv';v.append(cv,lv)}const d=devicePixelRatio||1;cv.style.width=lv.style.width='0px';cv.style.height=lv.style.height='0px';const w=v.scrollWidth,h=v.scrollHeight;
   for(const c of [cv,lv]){if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}c.style.width=w+'px';c.style.height=h+'px'}return {cv,lv,w,h,d}}
 function pinkRedraw(){if(!PINK.key)return;const z=pinkSize();if(!z)return;PINK.mute=true;const c=z.cv.getContext('2d'),dk=pinkDark();c.setTransform(z.d,0,0,z.d,0,0);c.clearRect(0,0,z.w,z.h);
-  const hs=PINK.strokes.filter(s=>s.t==='h'),ps=PINK.strokes.filter(s=>s.t!=='h');for(const s of hs.concat(ps)){const g=pinkGeo(s);if(g)pinkStroke(c,s,g,dk)}pinkLive();setTimeout(()=>PINK.mute=false,0)}
+  const hs=PINK.strokes.filter(s=>s.t==='h'),ps=PINK.strokes.filter(s=>s.t!=='h');for(const s of hs.concat(ps))for(const it of pinkItems(s))pinkStroke(c,it.s,it.g,dk);pinkLive();setTimeout(()=>PINK.mute=false,0)}
 function pinkLive(){const lv=$('#pinklv');if(!lv)return;const d=devicePixelRatio||1,c=lv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,lv.width/d,lv.height/d);
   if(PINK.cur){const g=pinkGeo(PINK.cur);if(g)pinkStroke(c,PINK.cur,g,pinkDark())}
   if(PINK.er){c.save();c.beginPath();c.arc(PINK.er[0],PINK.er[1],13,0,Math.PI*2);c.fillStyle=PINK.erasing?'rgba(225,29,72,.14)':'rgba(100,116,139,.10)';c.fill();c.lineWidth=1.5;c.setLineDash([4,3]);c.strokeStyle=PINK.erasing?'#e11d48':'#64748b';c.stroke();c.restore()}}
 function pinkWire(){const v=pinkView();let tid=null,pid=null,t0=0,x0=0,y0=0,far=false;
   const vxy=(x,y)=>{const r=v.getBoundingClientRect();return [x-r.left,y-r.top]};
   const skip=t=>!PINK.key||!t||!t.closest||t.closest('.inkbox,input,textarea,select,[contenteditable="true"],.inkdock,.rltts,button,a[href],summary');
-  const eraseAt=(x,y)=>{const [vx,vy]=vxy(x,y);PINK.er=[vx,vy];const n=PINK.strokes.length;PINK.strokes=PINK.strokes.filter(s=>{const g=pinkGeo(s);if(!g)return true;const p=pinkPts(s,g),R=13+s.w*g.w/2;for(let i=0;i<p.length;i+=2)if(Math.hypot(p[i]-vx,p[i+1]-vy)<R)return false;for(let i=2;i<p.length;i+=2){const ax=p[i-2],ay=p[i-1],dx=p[i]-ax,dy=p[i+1]-ay,l=dx*dx+dy*dy||1e-9,t=Math.max(0,Math.min(1,((vx-ax)*dx+(vy-ay)*dy)/l));if(Math.hypot(ax+t*dx-vx,ay+t*dy-vy)<R)return false}return true});if(PINK.strokes.length!==n)pinkRedraw();else pinkLive()};
+  const eraseAt=(x,y)=>{const [vx,vy]=vxy(x,y);PINK.er=[vx,vy];const n=PINK.strokes.length;PINK.strokes=PINK.strokes.filter(s0=>{const its=pinkItems(s0);if(!its.length)return true;return !its.some(({s,g})=>{const p=pinkPts(s,g),R=13+s.w*g.w/2;for(let i=0;i<p.length;i+=2)if(Math.hypot(p[i]-vx,p[i+1]-vy)<R)return true;for(let i=2;i<p.length;i+=2){const ax=p[i-2],ay=p[i-1],dx=p[i]-ax,dy=p[i+1]-ay,l=dx*dx+dy*dy||1e-9,t=Math.max(0,Math.min(1,((vx-ax)*dx+(vy-ay)*dy)/l));if(Math.hypot(ax+t*dx-vx,ay+t*dy-vy)<R)return true}return false})});if(PINK.strokes.length!==n)pinkRedraw();else pinkLive()};
   let esnap=null;
   const begin=(x,y,target)=>{t0=Date.now();x0=x;y0=y;far=false;const tool=store.get('rlinkt','k');if(tool==='e'){PINK.erasing=true;esnap=PINK.strokes.slice();eraseAt(x,y);return}
     const a=pinkAnchor(document.elementFromPoint(x,y)||target),r=a.getBoundingClientRect(),hl=RLINKHL.has(tool);
@@ -5909,7 +5942,8 @@ function pinkWire(){const v=pinkView();let tid=null,pid=null,t0=0,x0=0,y0=0,far=
     const c=PINK.cur;PINK.cur=null;if(!c)return;
     /* 펜슬로 톡 치기만 했으면 필기가 아니라 누르기예요: 선택지·버튼이 그대로 눌려요 */
     if(tap()&&inkPress(x0,y0)){pinkLive();return}
-    delete c._r;const before=PINK.strokes.slice();PINK.strokes.push(c);INK.lastStroke=Date.now();pinkSave();pinkRedraw();inkPush(()=>{PINK.strokes=before;pinkSave();pinkRedraw()})};
+    delete c._r;let c2=c;{const el=pinkAt(c.a),g=pinkGeo(c);if(el&&g&&el!==v){const vr=v.getBoundingClientRect(),P=pinkPts(c,g).map((q,i)=>q+(i%2?vr.top:vr.left)),x=inkToText(el,c,P,c.w*g.w);if(x){x.a=c.a;x.h=c.h;c2=x}}}
+    const before=PINK.strokes.slice();PINK.strokes.push(c2);INK.lastStroke=Date.now();pinkSave();pinkRedraw();inkPush(()=>{PINK.strokes=before;pinkSave();pinkRedraw()})};
   let lx=0,ly=0;
   v.addEventListener('touchstart',e=>{const t=[...e.changedTouches].find(t=>t.touchType==='stylus');if(!t||skip(e.target))return;e.preventDefault();tid=t.identifier;lx=t.clientX;ly=t.clientY;begin(t.clientX,t.clientY,e.target)},{passive:false});
   v.addEventListener('touchmove',e=>{if(tid==null)return;const t=[...e.changedTouches].find(t=>t.identifier===tid);if(!t)return;e.preventDefault();lx=t.clientX;ly=t.clientY;move(t.clientX,t.clientY)},{passive:false});
@@ -6773,7 +6807,7 @@ function hmGrapesHTML(){const subj=HM_SUBJ.map(s=>[s,hmBoard(s.k)]).filter(([,g]
 function hmBoardWire(root){$$('.hbtab',root).forEach(b=>b.onclick=()=>{const k=b.dataset.bt,cur=store.get('hmbtab','')===k?'':k;store.set('hmbtab',cur);
   $$('.hbtab',root).forEach(x=>x.setAttribute('aria-selected',String(x.dataset.bt===cur)));$$('.bpane',root).forEach(x=>x.hidden=x.dataset.bp!==cur)})}
 /* 교재 메인: 그 과목 진도표를 접어서. 단원 요약만 보이고, 펼치면 세트 칸 */
-function hmBookBoard(k){const s=HM_SUBJ.find(x=>x.k===k),G=hmBoard(k);if(!s||!G.length)return '';const all=G.flatMap(g=>g.items),done=all.filter(x=>x.p>=.999).length,open=store.get('hmbopen:'+k,false);
+function hmBookBoard(k){const s=HM_SUBJ.find(x=>x.k===k),G=hmBoard(k);if(!s||!G.length)return '';const all=G.flatMap(g=>g.items),done=all.filter(x=>x.p>=.999).length,open=store.get('hmbopen:'+k,true);
   return `<details class="panel c12 hmboard bbook" style="--sc:${s.c}" data-bk="${k}" ${open?'open':''}><summary><span class="hmic">${ICON(s.ic)}</span><b>진도표</b><span class="mono">${done}<small>/${all.length}</small></span>
     <span class="bchips">${G.map(g=>{const gd=g.items.filter(x=>x.p>=.999).length,p=g.items.length?gd/g.items.length:0;return `<span class="bchip ${p>=1?'full':''}" style="--bp:${Math.round(p*100)}%" title="${esc(g.label)} ${gd}/${g.items.length}">${esc(g.label.length>24?g.label.slice(0,23)+'…':g.label)}</span>`}).join('')}</span><span class="bmore small muted">펼치기</span></summary>
     <div class="board"><div class="bsub" style="--sc:${s.c}"><div class="small muted" style="margin:2px 0 6px">${HM_BLEG}</div>${hmBoardRows(G)}</div></div></details>`}
@@ -6949,7 +6983,7 @@ function inkMetaTouch(key){try{if(!key||/^lnote:x:/.test(key))return;const h=loc
   const e=M[h]||(M[h]={c:Date.now(),keys:[],star:false,sum:'',rv:0,due:0});if(!e.keys.includes(key))e.keys.push(key);
   const cr=$('#crumb');e.t=((cr&&cr.innerText)||document.title||h).replace(/\s+/g,' ').trim();e.u=Date.now();
   e.n=e.keys.reduce((a,k)=>{const v=store.get(k,[]);return a+(Array.isArray(v)?v.length:0)},0);const tx=e.keys.some(k=>String(store.get(k+':t','')).trim());
-  if(!e.n&&!tx&&!e.sum&&!e.star)delete M[h];else if(!e.due)e.due=Date.now()+NT_IV[0]*864e5;store.set('inkmeta',M);ntStrip()}catch(_){}}
+  if(!e.n&&!tx&&!e.sum&&!e.star)delete M[h];else if(!e.due)e.due=Date.now()+NT_IV[0]*864e5;store.set('inkmeta',M);if($('#view .ntstrip'))ntStrip()}catch(_){}}
 window.inkMetaTouch=inkMetaTouch;
 function ntDue(){const now=Date.now();return Object.entries(ntAll()).filter(([,e])=>e.due&&e.due<=now)}
 function ntSet(h,f){const M=ntAll();if(!M[h])return;f(M[h]);store.set('inkmeta',M)}
