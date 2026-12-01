@@ -862,13 +862,16 @@ main{margin-inline:auto}
 .rlinkbar [data-inkundo]{min-width:92px}
 .inkbox.inkfinger{touch-action:none}
 #view{position:relative}.pinkcv{position:absolute;left:0;top:0;pointer-events:none;z-index:6}
-.inkdock{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:8px}
-@media(min-width:721px){.inkdock{bottom:24px}}
+/* 필기 도구: 기본 자리는 오른쪽 위(상단 바 바로 아래). 하단 탭과 겹치지 않고, 도구는 아래로 펼쳐져요. 끌어서 옮길 수 있어요 */
+.inkdock{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);bottom:auto;z-index:45;display:flex;flex-direction:row-reverse;align-items:center;gap:8px}
+.inkdock.moved{transform:none}.inkdock:not(.moved) .inkdk-p .rlinkbar{max-height:calc(100vh - 140px);overflow-y:auto}
 .inkdock.moved{right:auto;bottom:auto;top:auto;left:auto}.inkdock.moved.below{flex-direction:column}.inkdock.moved.left{align-items:flex-start}
 .inkdock.dragging .inkdk-t{cursor:grabbing;transform:scale(1.06);box-shadow:0 12px 28px rgba(0,0,0,.22)}
 .inkdk-t{cursor:grab;-webkit-user-select:none;user-select:none}
+/* 기본 펜은 밝은 화면에선 검정, 어두운 화면에선 흰색으로 그려져요 — 색 견본도 그에 맞춰요 */
+:root[data-theme="dark"] .inkc[data-ink="k"] i,:root[data-theme="dark"] .inkdk-t i:not(.hl){background:#e5e7eb!important}
 .inkdk-t::after{content:'⋮⋮';font-size:11px;letter-spacing:-2px;color:var(--mute);margin-left:2px}
-body.testing .inkdock{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+
 .inkdk-t{min-width:56px;height:48px;padding:0 12px;border-radius:24px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.14);font-size:20px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .inkdk-t i{width:14px;height:14px;border-radius:50%;display:inline-block}.inkdk-t i.hl{width:18px;height:9px;border-radius:3px}
 .inkdk-t[aria-expanded="true"]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
@@ -2542,13 +2545,15 @@ const THEMQ=matchMedia('(prefers-color-scheme: dark)');THEMQ.addEventListener?.(
 /* 시험 화면은 실제 시험처럼 늘 밝게: 시험을 시작하면 잠깐 밝은 화면으로 바꾸고, 끝나면 고른 화면 모드로 돌아가요 */
 (function(){const run=()=>{const t=document.body.classList.contains('testing');if(t&&!window.__thHold){window.__thHold=1;document.documentElement.setAttribute('data-theme','light')}else if(!t&&window.__thHold){window.__thHold=0;applyTheme()}};
   const go=()=>{if(!document.body)return setTimeout(go,50);new MutationObserver(run).observe(document.body,{attributes:true,attributeFilter:['class']});run()};go()})();
-function applyTheme(){if(window.__thHold)return;const t=S.cfg.theme||'light',r=document.documentElement;r.dataset.ui=store.get('ui3d',true)?'3d':'flat';if(typeof clayDecor==='function')setTimeout(clayDecor,0);r.setAttribute('data-theme',t==='system'?(THEMQ.matches?'dark':'light'):t);r.dataset.mode=t;
+function applyTheme(){if(window.__thHold)return;const t=S.cfg.theme||'light',r=document.documentElement;r.dataset.ui=store.get('ui3d',true)?'3d':'flat';if(typeof clayDecor==='function')setTimeout(clayDecor,0);setTimeout(()=>{try{dispatchEvent(new Event('themechange'))}catch(e){}},0);r.setAttribute('data-theme',t==='system'?(THEMQ.matches?'dark':'light'):t);r.dataset.mode=t;
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0c0e12':'#f2f4f6'}
 const THEMES=[['light','밝게','sun'],['dark','어둡게','moon'],['system','기기 설정 따라','theme']];
 function themeBtnSync(){const b=document.getElementById('themebtn');if(!b)return;const t=THEMES.find(x=>x[0]===S.cfg.theme)||THEMES[0];b.innerHTML=ICON(t[2]);b.title='화면 모드: '+t[1]+' (눌러서 바꾸기)'}
 document.addEventListener('click',e=>{const u=e.target.closest&&e.target.closest('[data-ui3d]');if(u){store.set('ui3d',u.dataset.ui3d==='3d');applyTheme();$$('[data-ui3d]').forEach(x=>x.setAttribute('aria-pressed',String(x===u)))}});
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#themebtn'))return;const i=THEMES.findIndex(x=>x[0]===S.cfg.theme),n=THEMES[(i+1)%THEMES.length];S.cfg.theme=n[0];saveCfg();applyTheme();themeBtnSync();try{toast('화면 모드: '+n[1])}catch(_){}});
 applyTheme();setTimeout(themeBtnSync,0);
+/* 상단 바 높이를 --tbh 로 알려 줘요 (필기 도구·배경지식 고정 바가 그 아래에 붙어요) */
+try{const tb=document.querySelector('.topbar');const setH=()=>document.documentElement.style.setProperty('--tbh',(tb?tb.getBoundingClientRect().height:56)+'px');setH();if(!window.__tbro){window.__tbro=new ResizeObserver(setH);if(tb)window.__tbro.observe(tb)}}catch(e){}
 /* ===== 마스코트 '토피' (직접 그린 원본 캐릭터) + 입체 스타일 장식 ===== */
 const MASC_PROPS={
  read:`<g transform="translate(66 80) rotate(-8)"><rect x="0" y="0" width="34" height="24" rx="4" fill="#fff" stroke="#c7cfe3" stroke-width="1.5"/><path d="M17 0v24" stroke="#c7cfe3" stroke-width="1.5"/><path d="M4 7h9M4 12h9M4 17h7M21 7h9M21 12h9M21 17h7" stroke="#aeb8d0" stroke-width="1.6" stroke-linecap="round"/></g>`,
@@ -5631,12 +5636,13 @@ function rlPassage(b,{reveal=false}={}){let t=b.text;
   return t.split(/\n\n/).map(p=>`<p>${p.replace(/\n/g,'<br>')}</p>`).join('')}
 /* ---- 필기: Apple Pencil은 지문·스크립트·노트 위에 바로 써지고, 손가락은 그대로 스크롤·터치예요.
    획은 상자 폭 기준 비율로 저장해서 화면 크기가 달라도 같은 자리에 그려지고, 기기끼리 동기화돼요. ---- */
-const RLINKC={k:'#1f2937',r:'#e11d48',b:'#2563eb',h:'#facc15',hg:'#4ade80',hp:'#f472b6',hs:'#38bdf8'};
+const RLINKC={k:'#1f2937',r:'#e11d48',b:'#2563eb',o:'#f97316',y:'#d4a106',h:'#facc15',hg:'#4ade80',hp:'#f472b6',hs:'#38bdf8'};
 const RLINKHL=new Set(['h','hg','hp','hs']);
 function rlInkKey(sec,b){const s=sec+'|'+(b.head||'')+'|'+String(b.text||'').slice(0,200);let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return 'ink:'+sec+':'+(h>>>0).toString(36)}
 const rlCoarse=()=>matchMedia('(pointer:coarse)').matches;
 /* 필기 도구는 화면에 하나(오른쪽 아래 도크)만 있어요. 지문·스크립트·노트·문제 어디에 쓰든 같은 도구와 같은 되돌리기를 써요. */
 const INK={undo:[],areas:new Set(),lastTap:null};
+addEventListener('themechange',()=>{for(const a of INK.areas){try{if(a.alive()&&a.redraw)a.redraw()}catch(e){}}});
 function inkPush(f){INK.undo.push(f);if(INK.undo.length>300)INK.undo.shift()}
 function inkTool(t){if(t!=='e')store.set('rlinkprev',t);store.set('rlinkt',t);$$('.rlinkbar [data-ink]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ink===t)));$$('.inkbox').forEach(x=>x.classList.toggle('inkerase',t==='e'));inkFace()}
 /* 펜슬로 빈 곳을 톡톡 두 번 치면 지우개 ↔ 직전 펜 (Apple Pencil 몸통 두 번 탭은 웹에서 받을 수 없어서 화면 두 번 탭으로 해요) */
@@ -5644,17 +5650,19 @@ function inkTool(t){if(t!=='e')store.set('rlinkprev',t);store.set('rlinkt',t);$$
 function inkTap(x,y){const el=document.elementFromPoint(x,y),soft=el&&el.closest&&el.closest('label,.rlopt,.rlsq,input[type=radio],input[type=checkbox]'),
     inter=!soft&&el&&el.closest&&el.closest('button,a,input,select,textarea,summary,[role=button]');
   if(inter){INK.lastTap=null;return false}const now=Date.now(),L=INK.lastTap;
+  /* 글씨를 쓰는 중(직전 획이 1초 안)이면 점·짧은 획을 탭으로 치지 않아요 — 한글의 점·짧은 획이 지우개 전환으로 오해되지 않게 */
+  if(!store.get('rlinkdbl',true)||(INK.lastStroke&&now-INK.lastStroke<1000)){INK.lastTap=null;return false}
   if(L&&now-L.t<420&&Math.hypot(L.x-x,L.y-y)<36){INK.lastTap=null;const cur=store.get('rlinkt','k');inkTool(cur==='e'?store.get('rlinkprev','k'):'e');toast(cur==='e'?'✏️ 펜으로 돌아왔어요':'🧽 지우개로 바꿨어요',1300);return true}
   INK.lastTap={t:now,x,y};return false}
-function inkPress(x,y){if(inkTap(x,y))return;const el=document.elementFromPoint(x,y);if(el&&!el.classList.contains('inkcv')&&!el.classList.contains('pinkcv')){el.focus?.();el.click?.()}}
+function inkPress(x,y){if(inkTap(x,y))return true;const el=document.elementFromPoint(x,y);if(el&&!el.classList.contains('inkcv')&&!el.classList.contains('pinkcv')){const it=el.closest&&el.closest('label,.rlopt,.rlsq,input,button,a,select,textarea,summary,[role=button],details');if(it){el.focus?.();el.click?.();return true}}return false}
 /* 펜 굵기: 가늘게 · 보통 · 굵게 (형광펜은 그대로) */
 const RLPENW={thin:1.3,mid:1.7,bold:2.4};const rlPenW=()=>RLPENW[store.get('rlinkw','mid')]||1.7;
 function rlInkBar(){const t=store.get('rlinkt','k'),touch=rlCoarse(),pw=store.get('rlinkw','mid');
-  const pen=[['k','검정 펜'],['r','빨강 펜'],['b','파랑 펜']],hl=[['h','노랑 형광펜'],['hg','초록 형광펜'],['hp','분홍 형광펜'],['hs','하늘 형광펜']];
+  const pen=[['k','기본 펜 (밝은 화면 검정 · 어두운 화면 흰색)'],['r','빨강 펜'],['b','파랑 펜'],['o','주황 펜'],['y','노랑 펜']],hl=[['h','노랑 형광펜'],['hg','초록 형광펜'],['hp','분홍 형광펜'],['hs','하늘 형광펜']];
   const btn=([k,l])=>`<button type="button" class="inkc ${RLINKHL.has(k)?'hl':''}" data-ink="${k}" aria-pressed="${t===k}" aria-label="${l}" title="${l}"><i style="background:${RLINKC[k]}"></i></button>`;
   return `<div class="rlinkbar" role="toolbar" aria-label="필기 도구"><span class="inkg">${pen.map(btn).join('')}</span><span class="inkg">${hl.map(btn).join('')}</span>
     <span class="inkg"><button type="button" class="inkt" data-ink="e" aria-pressed="${t==='e'}">🧽 지우개</button><button type="button" class="inkt" data-inkundo>↶ 되돌리기</button><button type="button" class="inkt" data-inkclr>이 화면 모두 지우기</button></span>
-    <div class="inkopt"><span class="inkw" role="group" aria-label="펜 굵기"><span class="small muted">굵기</span>${[['thin','가늘게'],['mid','보통'],['bold','굵게']].map(([k,l])=>`<button type="button" class="inkt" data-inkw="${k}" aria-pressed="${pw===k}"><i style="height:${RLPENW[k]}px"></i>${l}</button>`).join('')}</span>${touch?`<label class="small inkm"><input type="checkbox" data-inkfinger ${store.get('rlinkf',false)?'checked':''}> 노트에 손가락으로 쓰기</label>`:`<label class="small inkm"><input type="checkbox" data-inkmouse ${store.get('rlinkm',false)?'checked':''}> 마우스로 쓰기</label>`}
+    <div class="inkopt"><span class="inkw" role="group" aria-label="펜 굵기"><span class="small muted">굵기</span>${[['thin','가늘게'],['mid','보통'],['bold','굵게']].map(([k,l])=>`<button type="button" class="inkt" data-inkw="${k}" aria-pressed="${pw===k}"><i style="height:${RLPENW[k]}px"></i>${l}</button>`).join('')}</span><label class="small inkm"><input type="checkbox" data-inkdbl ${store.get('rlinkdbl',true)?'checked':''}> 빈 곳 두 번 탭 = 지우개 전환</label>${touch?`<label class="small inkm"><input type="checkbox" data-inkfinger ${store.get('rlinkf',false)?'checked':''}> 노트에 손가락으로 쓰기</label>`:`<label class="small inkm"><input type="checkbox" data-inkmouse ${store.get('rlinkm',false)?'checked':''}> 마우스로 쓰기</label>`}
     <span class="small muted inkh">${touch?'점선 안 어디든 펜슬로 쓰세요 · 펜슬로 빈 곳 톡톡 두 번 = 지우개 ↔ 펜 · 손가락은 스크롤':'점선 안에 펜(태블릿)이나 마우스로 쓸 수 있어요'}</span></div></div>`}
 function inkFace(){const f=$('.inkdock .inkdk-t');if(!f)return;const t=store.get('rlinkt','k');f.innerHTML=t==='e'?'🧽':`<i style="background:${RLINKC[t]||RLINKC.k}" class="${RLINKHL.has(t)?'hl':''}"></i>✏️`}
 function inkDock(){if($('.inkdock'))return;document.body.insertAdjacentHTML('beforeend',`<div class="inkdock"><button type="button" class="inkdk-t" aria-expanded="false" aria-label="필기 도구 열기 · 끌어서 옮기기" title="필기 도구 · 끌어서 옮길 수 있어요"></button><div class="inkdk-p" hidden>${rlInkBar()}</div></div>`);
@@ -5684,6 +5692,7 @@ function inkDock(){if($('.inkdock'))return;document.body.insertAdjacentHTML('bef
   $('[data-inkclr]',bar).onclick=()=>{const live=[...INK.areas].filter(a=>a.alive());const snaps=live.map(a=>[a,a.get()]);if(!snaps.some(([,s])=>s.length))return;
     live.forEach(a=>a.set([]));inkPush(()=>snaps.forEach(([a,s])=>a.set(s)));toast('이 화면의 필기를 지웠어요 · ↶ 되돌리기로 살릴 수 있어요')};
   $$('[data-inkw]',bar).forEach(b=>b.onclick=()=>{store.set('rlinkw',b.dataset.inkw);$$('[data-inkw]',bar).forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+  $('[data-inkdbl]',bar)?.addEventListener('change',e=>store.set('rlinkdbl',e.target.checked));
   $('[data-inkmouse]',bar)?.addEventListener('change',e=>{store.set('rlinkm',e.target.checked);$$('.inkbox:not(.lnotepad)').forEach(x=>x.classList.toggle('inkmouse',e.target.checked))});
   $('[data-inkfinger]',bar)?.addEventListener('change',e=>{store.set('rlinkf',e.target.checked);$$('.lnotepad').forEach(x=>x.classList.toggle('inkfinger',e.target.checked))})}
 function inkDockSync(){setTimeout(()=>{for(const a of [...INK.areas])if(!a.alive())INK.areas.delete(a);if(!document.querySelector('.inkbox')&&!PINK.key){$('.inkdock')?.remove();document.body.classList.remove('inkshow')}},250)}
@@ -5698,7 +5707,7 @@ function rlInk(bar,box,key,opt={}){if(!box)return;box.classList.add('inkbox');
   /* 두 장: 아래(cv)는 저장된 획, 위(lv)는 지금 긋는 획과 지우개 동그라미 — 긋는 동안 전체를 다시 그리지 않아서 빨라요 */
   const cv=document.createElement('canvas'),lv=document.createElement('canvas');cv.className='inkcv';lv.className='inkcv';box.append(cv,lv);const ctx=cv.getContext('2d'),lx=lv.getContext('2d');
   let strokes=store.get(key,[]),cur=null,erasing=false,eraser=null,esnap=null;const W=()=>box.clientWidth||1,ER=13;
-  INK.areas.add({alive:()=>document.body.contains(box),get:()=>strokes.slice(),set:v=>{strokes=v;save();redraw()}});inkDock();
+  INK.areas.add({alive:()=>document.body.contains(box),get:()=>strokes.slice(),set:v=>{strokes=v;save();redraw()},redraw:()=>redraw()});inkDock();
   const save=()=>{strokes.length?store.set(key,strokes):localStorage.removeItem(key)};
   const path=(c,s,w)=>{const p=s.p;c.beginPath();c.moveTo(p[0]*w,p[1]*w);if(p.length===2){c.lineTo(p[0]*w+.1,p[1]*w)}for(let i=2;i<p.length-2;i+=2){const mx=(p[i]+p[i+2])/2*w,my=(p[i+1]+p[i+3])/2*w;c.quadraticCurveTo(p[i]*w,p[i+1]*w,mx,my)}if(p.length>2)c.lineTo(p[p.length-2]*w,p[p.length-1]*w);c.stroke()};
   const dark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||((!t||t==='auto'||t==='system')&&matchMedia('(prefers-color-scheme: dark)').matches)};
@@ -5717,13 +5726,13 @@ function rlInk(bar,box,key,opt={}){if(!box)return;box.classList.add('inkbox');
     for(let i=2;i<s.p.length;i+=2){const ax=s.p[i-2],ay=s.p[i-1],bx=s.p[i],by=s.p[i+1],dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1e-9,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l));if(Math.hypot(ax+t*dx-px,ay+t*dy-py)<R+s.w/2)return true}return false};
   const eraseAt=(x,y)=>{const w=W(),[px,py]=pt(x,y);eraser=[px,py];const n=strokes.length;strokes=strokes.filter(s=>!hit(s,px,py,ER/w));if(strokes.length!==n)redraw();else live()};
   const begin=(x,y)=>{t0=Date.now();x0=x;y0=y;far=false;const t=tool();if(t==='e'){erasing=true;esnap=strokes.slice();eraseAt(x,y);return}const w=W(),[px,py]=pt(x,y),hl=RLINKHL.has(t);cur={t:hl?'h':'p',c:t,w:(hl?16:rlPenW()*(opt.pad?1.1:1))/w,p:[+px.toFixed(4),+py.toFixed(4)]};live()};
-  const move=(x,y)=>{if(Math.hypot(x-x0,y-y0)>6)far=true;if(erasing){eraseAt(x,y);return}if(!cur)return;const [px,py]=pt(x,y),p=cur.p,w=W();if(Math.hypot((px-p[p.length-2])*w,(py-p[p.length-1])*w)<1.2)return;p.push(+px.toFixed(4),+py.toFixed(4));
+  const move=(x,y)=>{if(Math.hypot(x-x0,y-y0)>4)far=true;if(erasing){eraseAt(x,y);return}if(!cur)return;const [px,py]=pt(x,y),p=cur.p,w=W();if(Math.hypot((px-p[p.length-2])*w,(py-p[p.length-1])*w)<1.2)return;p.push(+px.toFixed(4),+py.toFixed(4));
     if(opt.pad&&py*w>box.clientHeight-120)redraw();else live()};
   let t0=0,x0=0,y0=0,far=false;
-  const end=(x,y)=>{const tap=!far&&Date.now()-t0<300&&x!=null;
+  const end=(x,y)=>{const tap=!far&&Date.now()-t0<180&&x!=null;
     if(erasing){erasing=false;eraser=null;const snap=esnap;esnap=null;if(tap){strokes=snap;redraw();inkPress(x0,y0);return}live();if(snap.length!==strokes.length){save();inkPush(()=>{strokes=snap;save();redraw()})}return}
-    if(!cur)return;if(tap){cur=null;live();inkPress(x0,y0);return}
-    const before=strokes.slice();strokes.push(cur);cur=null;save();redraw();inkPush(()=>{strokes=before;save();redraw()})};
+    if(!cur)return;if(tap&&inkPress(x0,y0)){cur=null;live();return}   /* 버튼·보기 위의 톡은 누르기, 빈 곳의 톡은 점으로 남겨요 */
+    const before=strokes.slice();strokes.push(cur);cur=null;INK.lastStroke=Date.now();save();redraw();inkPush(()=>{strokes=before;save();redraw()})};
   /* 펜슬을 띄운 채로 대거나(호버) 마우스를 올리면 지우개 동그라미를 미리 보여 줘요 */
   const hover=e=>{if(erasing||cur)return;if(tool()!=='e'||!(e.pointerType==='pen'||(e.pointerType==='mouse'&&mouseOK()))){if(eraser){eraser=null;live()}return}eraser=pt(e.clientX,e.clientY);live()};
   box.addEventListener('pointerleave',()=>{if(!erasing&&eraser){eraser=null;live()}});
@@ -5754,7 +5763,7 @@ function inkPage(key){const v=pinkView();if(!v)return;PINK.key=key||null;PINK.ha
   document.body.classList.toggle('pinkon',!!key);if(!key){cv?.remove();lv?.remove();inkDockSync();return}
   PINK.strokes=store.get(key,[]);
   if(!cv||!v.contains(cv)){cv?.remove();lv?.remove();cv=document.createElement('canvas');cv.id='pinkcv';lv=document.createElement('canvas');lv.id='pinklv';cv.className=lv.className='pinkcv';v.append(cv,lv)}
-  inkDock();if(!PINK.area){PINK.area={alive:()=>!!PINK.key,get:()=>PINK.strokes.slice(),set:v=>{PINK.strokes=v;pinkSave();pinkRedraw()}};INK.areas.add(PINK.area)}
+  inkDock();if(!PINK.area){PINK.area={alive:()=>!!PINK.key,get:()=>PINK.strokes.slice(),set:v=>{PINK.strokes=v;pinkSave();pinkRedraw()},redraw:pinkRedraw};INK.areas.add(PINK.area)}
   if(!PINK.wired){PINK.wired=true;pinkWire()}
   pinkRedraw()}
 const pinkSave=()=>{if(!PINK.key)return;PINK.strokes.length?store.set(PINK.key,PINK.strokes):localStorage.removeItem(PINK.key)};
@@ -5779,14 +5788,14 @@ function pinkWire(){const v=pinkView();let tid=null,pid=null,t0=0,x0=0,y0=0,far=
   const begin=(x,y,target)=>{t0=Date.now();x0=x;y0=y;far=false;const tool=store.get('rlinkt','k');if(tool==='e'){PINK.erasing=true;esnap=PINK.strokes.slice();eraseAt(x,y);return}
     const a=pinkAnchor(document.elementFromPoint(x,y)||target),r=a.getBoundingClientRect(),hl=RLINKHL.has(tool);
     PINK.cur={a:pinkPath(a)||'',h:a===v?'':pinkHash(a),t:hl?'h':'p',c:tool,w:(hl?16:rlPenW())/r.width,p:[+((x-r.left)/r.width).toFixed(4),+((y-r.top)/r.width).toFixed(4)],_r:r}};
-  const move=(x,y)=>{if(Math.hypot(x-x0,y-y0)>6)far=true;if(PINK.erasing){eraseAt(x,y);return}const c=PINK.cur;if(!c)return;const a=pinkAt(c.a),r=a.getBoundingClientRect(),px=(x-r.left)/r.width,py=(y-r.top)/r.width,p=c.p;
+  const move=(x,y)=>{if(Math.hypot(x-x0,y-y0)>4)far=true;if(PINK.erasing){eraseAt(x,y);return}const c=PINK.cur;if(!c)return;const a=pinkAt(c.a),r=a.getBoundingClientRect(),px=(x-r.left)/r.width,py=(y-r.top)/r.width,p=c.p;
     if(Math.hypot((px-p[p.length-2])*r.width,(py-p[p.length-1])*r.width)<1.2)return;p.push(+px.toFixed(4),+py.toFixed(4));pinkLive()};
-  const tap=()=>!far&&Date.now()-t0<300;
+  const tap=()=>!far&&Date.now()-t0<180;
   const end=(x,y)=>{if(PINK.erasing){PINK.erasing=false;PINK.er=null;const snap=esnap;esnap=null;if(tap()){PINK.strokes=snap;pinkRedraw();inkPress(x0,y0);return}pinkLive();if(snap.length!==PINK.strokes.length){pinkSave();inkPush(()=>{PINK.strokes=snap;pinkSave();pinkRedraw()})}return}
     const c=PINK.cur;PINK.cur=null;if(!c)return;
     /* 펜슬로 톡 치기만 했으면 필기가 아니라 누르기예요: 선택지·버튼이 그대로 눌려요 */
-    if(tap()){pinkLive();inkPress(x0,y0);return}
-    delete c._r;const before=PINK.strokes.slice();PINK.strokes.push(c);pinkSave();pinkRedraw();inkPush(()=>{PINK.strokes=before;pinkSave();pinkRedraw()})};
+    if(tap()&&inkPress(x0,y0)){pinkLive();return}
+    delete c._r;const before=PINK.strokes.slice();PINK.strokes.push(c);INK.lastStroke=Date.now();pinkSave();pinkRedraw();inkPush(()=>{PINK.strokes=before;pinkSave();pinkRedraw()})};
   let lx=0,ly=0;
   v.addEventListener('touchstart',e=>{const t=[...e.changedTouches].find(t=>t.touchType==='stylus');if(!t||skip(e.target))return;e.preventDefault();tid=t.identifier;lx=t.clientX;ly=t.clientY;begin(t.clientX,t.clientY,e.target)},{passive:false});
   v.addEventListener('touchmove',e=>{if(tid==null)return;const t=[...e.changedTouches].find(t=>t.identifier===tid);if(!t)return;e.preventDefault();lx=t.clientX;ly=t.clientY;move(t.clientX,t.clientY)},{passive:false});
