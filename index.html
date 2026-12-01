@@ -2207,6 +2207,16 @@ mark.rp2-ext{background:transparent;color:var(--mute);text-decoration:line-throu
 
 .tplsetbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
 .dacts{display:flex;gap:8px;flex-wrap:wrap}
+
+.aiprog{display:grid;gap:6px;width:100%}.aiph{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.aipb{height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;position:relative}
+.aipb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 65%,#fff),var(--accent));transition:width .5s ease}
+.aipb.ind i{position:absolute;left:-35%;animation:aiind 1.4s ease-in-out infinite}
+@keyframes aiind{0%{left:-35%}100%{left:100%}}
+.aispin{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:50%;border:2px solid color-mix(in srgb,var(--accent) 30%,transparent);border-top-color:var(--accent);animation:aispin .8s linear infinite}
+@keyframes aispin{to{transform:rotate(360deg)}}
+.aisteps{list-style:none;display:flex;gap:14px;padding:0;margin:8px 0 0;font-size:13px;color:var(--mute)}.aisteps .ok{color:var(--ok,#16a34a)}.aisteps .now{color:var(--accent);font-weight:700}
+@media (prefers-reduced-motion:reduce){.aipb.ind i,.aispin{animation:none}}
 </style>
 </head>
 <body>
@@ -3082,6 +3092,11 @@ const AI={
 };
 const claudeScore=p=>AI.json(p);
 let AIJOB={running:false,res:null,id:null,prog:''};
+/* 채점 진행 표시: 단계 글자 + 막대(앞 30%는 녹음 준비·받아쓰기, 뒤 70%는 문항 채점) + 걸린 시간 */
+function aiProgHTML(title,prog,t0,bg=true){prog=String(prog||'');const m=/(\d+)\s*\/\s*(\d+)/.exec(prog);let pct=null,stage=prog||'준비';
+  if(m){const a=+m[1],b=Math.max(1,+m[2]);if(/녹음 준비|받아쓰기/.test(prog))pct=Math.round(30*a/b);else{pct=Math.round(30+70*a/b);stage=`문항 채점 ${a} / ${b}`}}
+  const el=t0?Math.max(0,Math.round((Date.now()-t0)/1000)):0,mm=el>=60?Math.floor(el/60)+'분 '+(el%60)+'초':el+'초';
+  return `<div class="aiprog" role="status" aria-live="polite"><div class="aiph"><span class="small"><span class="aispin" aria-hidden="true"></span>${esc(title)}</span><span class="small muted">${esc(stage)}${pct!=null?' · '+pct+'%':''} · ${mm}</span></div><div class="aipb ${pct==null?'ind':''}"><i style="width:${pct==null?35:Math.max(4,pct)}%"></i></div>${bg?'<span class="small muted">다른 화면으로 가도 채점은 계속돼요. 보통 30초~1분 걸려요.</span>':''}</div>`}
 AI.jsonAudioMany=async function(prompt,b64s){const parts=[{text:prompt}];b64s.forEach((b,i)=>{parts.push({text:`[clip ${i+1}]`});parts.push({inline_data:{mime_type:'audio/wav',data:b}})});
   const t=await this.gem(parts);const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1))};
 function repeatBatchPrompt(refs){
@@ -3745,10 +3760,11 @@ function renderTplPractice(a){
     if(se.restart){go45();return}
     if(se.cancel||!r){toast('연습을 멈췄어요');return}
     $('#recgo').textContent='● 다시 답변하기';
-    rec={r,text:'',fb:null,busy:true,early:!!se.ctl.stopped};showFeedback();
+    rec={r,text:'',fb:null,busy:true,early:!!se.ctl.stopped,t0:Date.now(),stage:'녹음 정리'};showFeedback();const stg=t=>{rec.stage=t;showFeedback()};
     try{
-      if(WH.usable())rec.text=await WH.transcribe(r.blob);
-      if(!rec.text&&!AI.audioOK()&&AI.canHearAudio()&&(r.peak||0)>=0.06)rec.text=await AI.transcribe(r.blob);
+      if(WH.usable()){stg('받아쓰기 (기기에서)');rec.text=await WH.transcribe(r.blob)}
+      if(!rec.text&&!AI.audioOK()&&AI.canHearAudio()&&(r.peak||0)>=0.06){stg('받아쓰기 (AI)');rec.text=await AI.transcribe(r.blob)}
+      if(AI.audioOK()||(AI.ready()&&rec.text))stg(AI.audioOK()?'AI가 녹음을 듣고 채점':'AI 채점');
       if(AI.audioOK()){const j=await AI.jsonAudio(tplPrompt(a,cur.q)+'\nThe answer is attached as AUDIO. Also return "transcript".',await wavB64(r.blob));rec.fb=j;if(!rec.text&&j.transcript)rec.text=j.transcript}
       else if(AI.ready()&&rec.text){rec.fb=await AI.json(tplPrompt(a,cur.q,rec.text))}
     }catch(e){rec.err=e.message}
@@ -3762,7 +3778,8 @@ function renderTplPractice(a){
   const qn=()=>cur.set.questions.indexOf(cur.q);
   function showFeedback(){
     const f=$('#fbk');if(!f||!rec)return;
-    if(rec.busy){f.innerHTML='<p class="small muted" style="margin-top:12px">받아쓰고 채점하는 중…</p>';return}
+    clearInterval(rec._tk);if(rec.busy){const draw=()=>{if(!rec.busy||!document.body.contains(f)){clearInterval(rec._tk);return}const ST=['녹음 정리','받아쓰기','AI'],cur=rec.stage||'';const k=cur.startsWith('받아쓰기')?1:/AI/.test(cur)?2:0;
+      f.innerHTML=`<div style="margin-top:12px">${aiProgHTML('채점하는 중',cur,rec.t0,false)}<ol class="aisteps">${['녹음 정리','받아쓰기','AI 채점'].map((t,i)=>`<li class="${i<k?'ok':i===k?'now':''}">${i<k?'✓':i===k?'●':'○'} ${t}</li>`).join('')}</ol></div>`};draw();rec._tk=setInterval(draw,1000);return}
     const L=rec.loc||tplLocal(a,cur.q,rec),ck=L.ck,j=rec.fb,u=rec.r.blob?URL.createObjectURL(rec.r.blob):null;
     const ai=j&&Number.isFinite(+j.score)?Math.max(0,Math.min(5,Math.round(+j.score))):null,sc=ai!=null?ai:L.score;
     f.innerHTML=`<div class="tplfb">
@@ -4375,7 +4392,8 @@ function renderResults(ctx){
   function aiBar(state,prog){
     const b=$('#aibar');if(!b)return;
     if(!AI.ready()){b.innerHTML=`<span class="small">${t2.length?'Task 2는 <b>자동 추정</b> 점수예요. ':''}설정에서 <b>Gemini API 키</b>를 넣으면 AI가 녹음을 직접 듣고 ETS 기준으로 채점해요.</span> <button class="btn sm" id="gocfg">AI 채점 켜기</button>`;$('#gocfg').onclick=()=>go('settings');return}
-    b.innerHTML=state==='run'?`<span class="small">⏳ ${AI.name()} AI가 ${AI.audioOK()?'녹음을 듣고 ':''}채점하는 중… ${esc(prog||'')}</span>`:state==='err'?`<span class="small" style="color:var(--bad)">AI 채점 실패: ${esc(aiErr)}</span> <button class="btn sm" id="aire">다시 시도</button>`:state==='done'?`<span class="small">✓ ${AI.name()} AI 채점</span> <button class="btn sm quiet" id="aire">다시 채점</button>`:`<button class="btn primary sm" id="aire">${AI.name()} AI로 채점하기</button>`;
+    clearInterval(AIJOB.tick);if(state==='run'){const draw=()=>{const bb=$('#aibar');if(!bb||!AIJOB.running){clearInterval(AIJOB.tick);return}bb.innerHTML=aiProgHTML(AI.name()+' AI가 '+(AI.audioOK()?'녹음을 듣고 ':'')+'채점하는 중',AIJOB.prog,AIJOB.t0)};draw();AIJOB.tick=setInterval(draw,1000);return}
+    b.innerHTML=state==='run'?'':state==='err'?`<span class="small" style="color:var(--bad)">AI 채점 실패: ${esc(aiErr)}</span> <button class="btn sm" id="aire">다시 시도</button>`:state==='done'?`<span class="small">✓ ${AI.name()} AI 채점</span> <button class="btn sm quiet" id="aire">다시 채점</button>`:`<button class="btn primary sm" id="aire">${AI.name()} AI로 채점하기</button>`;
     $('#aire')?.addEventListener('click',runAI);
   }
   /* 화면과 분리된 채점 작업: 다른 화면으로 가도 끝까지 돌고, 돌아오면 이어서 보여요 */
@@ -4385,7 +4403,7 @@ function renderResults(ctx){
   let pq=Promise.resolve();const persist=()=>{const ts=ctx.ts||MINE._rid||(MINE._hi!=null&&S.hist[MINE._hi]?.ts);if(!ts||!MINE.length)return;pq=pq.then(async()=>{try{await RDB.put(ts,await packResult(ctx,MINE));RDB.prune(40)}catch(e){}})};
   async function runAI(){
     if(AIJOB.running&&AIJOB.res===RES)return;
-    AIJOB={running:true,res:RES,id:ctx.ts||RES._rid||null,prog:'',ctx};aiBar('run');aiErr='';
+    AIJOB={running:true,res:RES,id:ctx.ts||RES._rid||null,prog:'준비',ctx,t0:Date.now()};aiBar('run');aiErr='';
     const setProg=t=>{AIJOB.prog=t;if(!AIJOB.id)AIJOB.id=ctx.ts||RES._rid||null;if(live())aiBar('run',t)};
     const clamp=v=>Math.max(0,Math.min(5,Math.round(+v||0)));
     const silent=x=>{x.r.text='';if(x.task===1){x.sc=scoreRepeat(x.ref,x.r);x.sc.score=0}else x.sc={score:0,ai:AI.name(),summary:'말소리가 녹음되지 않았어요.'}};
@@ -4401,7 +4419,7 @@ function renderResults(ctx){
         const loud=all.filter(x=>(x.r.peak||0)>=0.06);
         setProg('녹음 준비');
         /* 녹음 → WAV 변환은 하나씩: iPhone은 오디오 해독을 여러 개 동시에 돌리면 실패해요. 실패하면 한 번 더 시도해요 */
-        const b64=new Map();for(const x of loud){let v=null;for(let t=0;t<2&&!v;t++){try{v=await wavB64(x.r.buf?{buf:x.r.buf}:x.r.blob)}catch(e){if(t===1)x.sc=Object.assign(x.task===1?scoreRepeat(x.ref,x.r):{score:null},{aiNote:e.message,summary:e.message,ai:null});else await new Promise(r=>setTimeout(r,300))}}b64.set(x,v)}
+        const b64=new Map();let pk=0;for(const x of loud){setProg(`녹음 준비 ${++pk} / ${loud.length}`);let v=null;for(let t=0;t<2&&!v;t++){try{v=await wavB64(x.r.buf?{buf:x.r.buf}:x.r.blob)}catch(e){if(t===1)x.sc=Object.assign(x.task===1?scoreRepeat(x.ref,x.r):{score:null},{aiNote:e.message,summary:e.message,ai:null});else await new Promise(r=>setTimeout(r,300))}}b64.set(x,v)}
         const L1=loud.filter(x=>x.task===1&&b64.get(x)),L2=loud.filter(x=>x.task===2&&b64.get(x));
         let done=0;const total=(L1.length?1:0)+L2.length;const tick=()=>{done++;setProg(`${done} / ${total}`);refresh('run',`${done} / ${total}`);persist()};
         const jobs=[];
