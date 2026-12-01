@@ -3065,16 +3065,22 @@ const AI={
     return (j&&j.transcript)||'';
   },
   async gem(parts){
-    const pref=((S.cfg.geminiModel||'').trim()==='gemini-2.5-flash'?'':(S.cfg.geminiModel||'').trim()),list=[...new Set([pref,'gemini-3.8-flash','gemini-3.6-flash','gemini-2.5-flash'].filter(Boolean))];let last;
+    /* Gemini 3 계열(3.8 Flash 기본). 2.x는 새 사용자에게 막혀서 쓰지 않아요. 3.x에는 temperature 같은 예전 샘플링 옵션을 보내지 않아요 */
+    const saved=(S.cfg.geminiModel||'').trim(),pref=/^gemini-(1|2)\./.test(saved)?'':saved;
+    const list=[...new Set([pref,'gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash'].filter(Boolean))];let first=null;
+    const call=async(m,gc)=>{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',
+        headers:{'content-type':'application/json','x-goog-api-key':S.cfg.geminiKey},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:gc})});
+      const j=await r.json().catch(()=>({}));return {r,j}};
     for(const m of list){
-      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',
-        headers:{'content-type':'application/json','x-goog-api-key':S.cfg.geminiKey},
-        body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:0.2,responseMimeType:'application/json'}})});
-      const j=await r.json().catch(()=>({}));
-      if(r.ok)return ((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');
-      last=new Error((j.error&&j.error.message)||('HTTP '+r.status));
-      if(![400,403,404,429,500,503].includes(r.status)||(r.status===400&&!/model|not found|support/i.test(last.message)))throw last}
-    throw last},
+      const v3=!/^gemini-(1|2)\./.test(m);let {r,j}=await call(m,v3?{responseMimeType:'application/json'}:{temperature:0.2,responseMimeType:'application/json'});
+      /* 옵션 때문에 거절되면 옵션 없이 한 번 더 */
+      if(r.status===400&&/generation_?config|response_?mime|parameter|invalid argument/i.test((j.error&&j.error.message)||''))({r,j}=await call(m,{}));
+      if(r.ok){const t=((j.candidates||[])[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');if(t.trim())return t;
+        const why=(j.promptFeedback&&j.promptFeedback.blockReason)||((j.candidates||[])[0]||{}).finishReason||'빈 응답';if(!first)first=new Error(`${m}: AI가 답을 주지 않았어요 (${why})`);continue}
+      const e=new Error(`${m}: ${(j.error&&j.error.message)||('HTTP '+r.status)}`);if(!first)first=e;
+      if(![400,403,404,429,500,503].includes(r.status))throw e;
+      if(r.status===403&&/api key|permission|denied/i.test(e.message))throw e}
+    throw first},
   async text(prompt){
     if(this.provider()==='gemini')return this.gem([{text:prompt}]);
     const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{
@@ -4082,7 +4088,7 @@ function renderSettings(){
       <div class="hint">켜면 시험·템플릿 연습이 끝날 때 AI가 ETS 기준으로 채점하고 피드백·문법 교정·모범 답안을 붙여요. <b>Claude 채점</b>은 Anthropic 키가 필요하고, 받아쓰기는 PC에선 내장 Whisper가, iPhone에선 Gemini 키(받아쓰기 전용)가 해요. 두 키를 다 넣으면 iPhone에서도 "Gemini가 받아쓰고 Claude가 채점"해요.</div></div>
     <div class="field"><label for="gkey">Gemini API 키</label><input id="gkey" type="password" autocomplete="off" value="${esc(S.cfg.geminiKey||'')}" placeholder="AIza...">
       <div class="hint">Google AI Studio(aistudio.google.com)에서 무료로 발급받을 수 있어요. 이 브라우저에만 저장돼요.</div></div>
-    <div class="field"><label for="gmodel">Gemini 모델</label><input id="gmodel" type="text" value="${esc(S.cfg.geminiModel||'gemini-3.8-flash')}"></div>
+    <div class="field"><label for="gmodel">Gemini 모델</label><input id="gmodel" type="text" value="${esc(/^gemini-(1|2)\./.test(S.cfg.geminiModel||'')||!S.cfg.geminiModel?'gemini-3.8-flash':S.cfg.geminiModel)}"></div>
     <div class="field"><label for="key">Anthropic API 키 (Claude)</label>
       <input id="key" type="password" autocomplete="off" value="${esc(S.cfg.apiKey)}" placeholder="sk-ant-...">
       <div class="hint">이 브라우저에만 저장되고 채점할 때 api.anthropic.com으로만 보내요. 키가 없으면 결과 화면에서 직접 채점하거나 프롬프트를 복사해 Claude에 붙여 넣으세요.</div></div>
@@ -4108,7 +4114,7 @@ function renderSettings(){
   const pwc=()=>{$('#pwc').textContent=norm($('#pers').value).length};pwc();$('#pers').oninput=pwc;
   $$('#theme button').forEach(b=>b.onclick=()=>{$$('#theme button').forEach(x=>x.setAttribute('aria-pressed',x===b));S.cfg.theme=b.dataset.v;saveCfg();applyTheme()});
   $('#save').onclick=()=>{S.cfg.apiKey=$('#key').value.trim();S.cfg.model=$('#model').value||'claude-sonnet-5-5';S.cfg.fbLang=$('#lang').value;
-    S.cfg.gapT1=+($('#gap [aria-pressed="true"]')?.dataset.v??3);S.cfg.skipCheck=$('#skip').checked;S.cfg.engine=$('#eng').value;S.cfg.aiProvider=$('#aip').value;S.cfg.persona=$('#pers').value.trim()===PERSONA_DEF?'':$('#pers').value.trim();S.cfg.persona6=$('#pers6').value.trim()===PERSONA6_DEF?'':$('#pers6').value.trim();S.cfg.personaHook=$('#phook').checked;S.cfg.ba=$('#pba')&&$('#pba').value.trim()!==BA_DEF?$('#pba').value.trim():'';if($('#pbab'))S.cfg.baBridge=$('#pbab').value;S.cfg.geminiKey=$('#gkey').value.trim();S.cfg.geminiModel=$('#gmodel').value.trim()||'gemini-2.5-flash';saveCfg();toast('저장했어요')};
+    S.cfg.gapT1=+($('#gap [aria-pressed="true"]')?.dataset.v??3);S.cfg.skipCheck=$('#skip').checked;S.cfg.engine=$('#eng').value;S.cfg.aiProvider=$('#aip').value;S.cfg.persona=$('#pers').value.trim()===PERSONA_DEF?'':$('#pers').value.trim();S.cfg.persona6=$('#pers6').value.trim()===PERSONA6_DEF?'':$('#pers6').value.trim();S.cfg.personaHook=$('#phook').checked;S.cfg.ba=$('#pba')&&$('#pba').value.trim()!==BA_DEF?$('#pba').value.trim():'';if($('#pbab'))S.cfg.baBridge=$('#pbab').value;S.cfg.geminiKey=$('#gkey').value.trim();S.cfg.geminiModel=$('#gmodel').value.trim()||'gemini-3.8-flash';saveCfg();toast('저장했어요')};
 }
 
 /* ============================================================
