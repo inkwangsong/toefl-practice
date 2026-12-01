@@ -2062,18 +2062,18 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border
 :root[data-ui="flat"] .h2coin{display:none}
 .vcq{position:relative;overflow:hidden}.vcqline{position:absolute;left:0;top:0;right:0;height:5px;background:var(--sunken)}.vcqline i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5ac77f,var(--ok,#2a9d5c));animation:vcqfill 1.5s linear forwards}
 .vcsyn.quiz{margin:12px 0 6px;padding:10px 12px;border-radius:14px;background:var(--accent-soft);gap:7px}.vcsyn.quiz .vcsc{font-size:16px;background:var(--surface);border-color:transparent;box-shadow:0 1px 2px rgba(60,70,110,.12)}.vcsyn.quiz .vcsynl{font-size:12.5px}
-/* ---- 진도 포도송이 ---- */
-.grapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px 14px;margin-top:10px;--gs:20px;--gg:3px}
-.bunch{display:grid;justify-items:center;gap:0;padding:10px 6px 14px;border-radius:18px;background:color-mix(in srgb,var(--sc) 5%,var(--surface))}
-.bunch .bh{display:flex;align-items:center;gap:8px;justify-self:stretch;margin-bottom:6px;padding:0 6px}.bunch .bh b{font-size:15px}.bunch .bh .mono{margin-left:auto;font-weight:800;font-size:17px;color:var(--sc)}.bunch .bh .mono small{font-weight:600;color:var(--mute)}
-.bunch .bh .hmic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 14%,transparent);color:var(--sc)}.bunch .bh .hmic .i{width:16px;height:16px}
-.bunch .vine svg{width:40px;height:22px;display:block;margin-bottom:-4px}
-.bunch .rows{display:grid;gap:var(--gg);justify-items:center}.bunch .row{display:flex;gap:var(--gg);justify-content:center}
-.grape{display:block;width:var(--gs);height:var(--gs);border-radius:50%;background:color-mix(in srgb,var(--sc) 12%,var(--surface));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sc) 35%,transparent);transition:transform .1s}
-.grape:hover{transform:scale(1.18)}
-.grape.on{background:radial-gradient(circle at 32% 28%,#fff 0%,color-mix(in srgb,var(--sc) 55%,#fff) 18%,var(--sc) 70%,color-mix(in srgb,var(--sc) 70%,#000) 100%);box-shadow:inset 0 -2px 3px rgba(0,0,0,.18),0 2px 4px -1px rgba(0,0,0,.25)}
-.grape.half{background:conic-gradient(var(--sc) var(--p),color-mix(in srgb,var(--sc) 12%,var(--surface)) 0);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sc) 35%,transparent)}
-@media (max-width:700px){.grapes{grid-template-columns:1fr;--gs:16px;--gg:3px}.bunch .bh b{font-size:14px}}
+/* ---- 진도표 ---- */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:10px}
+.bsub{display:grid;gap:5px;align-content:start;padding:12px 12px 14px;border-radius:18px;background:color-mix(in srgb,var(--sc) 5%,var(--surface))}
+.bsub .bh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.bsub .bh b{font-size:15px}.bsub .bh .mono{margin-left:auto;font-weight:800;font-size:17px;color:var(--sc)}.bsub .bh .mono small{font-weight:600;color:var(--mute)}
+.bsub .bh .hmic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 14%,transparent);color:var(--sc)}.bsub .bh .hmic .i{width:16px;height:16px}
+.brow{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;align-items:start}.brow .bl{font-size:12.5px;font-weight:600;color:var(--ink2,var(--ink));line-height:1.25;padding-top:4px;overflow:hidden}.brow .bl small{display:block;font-weight:500;color:var(--mute);font-size:11.5px}.brow.full .bl{color:var(--sc)}
+.cells{display:flex;flex-wrap:wrap;gap:4px}
+.cell{display:grid;place-items:center;min-width:30px;height:26px;padding:0 5px;border-radius:7px;font:600 11px/1 var(--ui);letter-spacing:-.01em;text-decoration:none;color:color-mix(in srgb,var(--sc) 70%,var(--ink));background:color-mix(in srgb,var(--sc) 9%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc) 28%,transparent);transition:transform .1s}
+.cell:hover{transform:translateY(-1px);box-shadow:inset 0 0 0 1px var(--sc)}
+.cell.on{background:var(--sc);color:#fff;box-shadow:inset 0 -2px 0 rgba(0,0,0,.14)}
+.cell.half{background:linear-gradient(to top,var(--sc) var(--p),color-mix(in srgb,var(--sc) 9%,var(--surface)) 0);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc) 45%,transparent)}
+@media (max-width:700px){.board{grid-template-columns:1fr}.brow{grid-template-columns:96px minmax(0,1fr)}.cell{min-width:27px;height:24px;font-size:10.5px}}
 /* ---- 깜지 ---- */
 .kamji{max-width:860px;margin:0 auto}.vcart.kjart{width:84px;height:84px;border-radius:18px;margin:0}.vcart.kjart .art-box{transform:none}@media (max-width:720px){.vcart.kjart{width:72px;height:72px}.vcart.kjart .art-box{transform:none}}.kjhead{display:flex;gap:14px;align-items:center;margin-bottom:10px}.kjart{flex:none}.kjinfo{flex:1;min-width:0}.kjword{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:6px}.kjkr{margin:2px 0 0;font-size:16px}.kjkr b{font-weight:600}
 .kjst.known{background:color-mix(in srgb,var(--ok,#2a9d5c) 15%,transparent);color:var(--ok,#2a9d5c)}.kjst.unsure{background:color-mix(in srgb,var(--warn,#f0ab3a) 18%,transparent);color:#9a6a00}.kjst.learning{background:color-mix(in srgb,var(--bad,#d33) 12%,transparent);color:var(--bad,#d33)}
@@ -2083,6 +2083,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border
 .kjghost{position:absolute;left:14px;right:14px;top:0;height:var(--kjrow);display:flex;align-items:baseline;gap:14px;pointer-events:none;line-height:var(--kjrow)}.kjghost .kjw{font-size:28px;font-weight:600;letter-spacing:.02em;color:color-mix(in srgb,var(--ink) 22%,transparent)}.kjghost .kjk{font-size:15px;color:color-mix(in srgb,var(--ink) 35%,transparent)}
 .kjnav{justify-content:space-between;margin-top:12px}.kjnav .btn{flex:1}
 @media (max-width:700px){.kjpad{min-height:300px;--kjrow:34px}.kjghost .kjw{font-size:24px}.kjword{font-size:24px}.kjnav{gap:6px}}
+/* ---- 단어 노트 ---- */
+.vnbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px}.vnbar .vnpg{margin-left:auto}
+.vnote{--vrow:78px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);overflow:hidden;max-width:980px;margin:0 auto}
+.vncues{display:grid;grid-auto-rows:var(--vrow);background:var(--surface)}
+.vncue{box-sizing:border-box;height:var(--vrow);display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line);overflow:hidden}
+.vncue.now{background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+.vnno{font:600 12px var(--mono);color:var(--mute);text-align:right}.vnct{min-width:0;line-height:1.25}.vnc1{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vnc1 .vnw{font-weight:800;letter-spacing:-.01em}.vnc2{font-size:14px;color:var(--ink2,var(--ink));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}.vnsyn{font-size:12.5px;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.vnsay{padding:4px 7px!important}
+.vnpad{min-height:0;border:0;border-left:1px solid var(--line);border-radius:0;background-position:0 0;background-image:repeating-linear-gradient(to bottom,transparent 0 calc(var(--vrow) - 1px),var(--line) calc(var(--vrow) - 1px) var(--vrow)),repeating-linear-gradient(to bottom,transparent 0 calc(var(--vrow) * .68),#dbe4f0 calc(var(--vrow) * .68) calc(var(--vrow) * .68 + 1px),transparent 0 var(--vrow));touch-action:none}
+:root[data-theme="dark"] .vnpad{background-image:repeating-linear-gradient(to bottom,transparent 0 calc(var(--vrow) - 1px),var(--line) calc(var(--vrow) - 1px) var(--vrow)),repeating-linear-gradient(to bottom,transparent 0 calc(var(--vrow) * .68),#2c3446 calc(var(--vrow) * .68) calc(var(--vrow) * .68 + 1px),transparent 0 var(--vrow))}
+.vnnav{justify-content:space-between;align-items:center;margin-top:12px;max-width:980px;margin-inline:auto}
+.vntools{flex-basis:100%;margin:0}
+@media (max-width:700px){.vnote{--vrow:72px;grid-template-columns:minmax(0,9fr) minmax(0,11fr)}.vnc1 .mono{display:none}.vncue{padding:4px 4px 4px 8px;gap:4px;grid-template-columns:18px minmax(0,1fr) auto}.vnc1{font-size:15px}.vnc2{font-size:12.5px}.vnsyn{font-size:11.5px}.vnno{font-size:11px}.vnbar .rlrate{display:flex;width:100%}.vnbar .rlrate button{flex:1;padding:6px 4px;font-size:12px}}
 /* ---- 성장 단계 창 ---- */
 .mwrap,.lnbmas,.panel.welcome .mascot{cursor:pointer}.mwrap .mascot,.lnbmas .mascot,.panel.welcome .mascot{pointer-events:auto}
 .gmodal{max-width:560px}.gmodal h2{margin:0 0 4px}.gmodal .gnow{display:flex;align-items:center;gap:14px;margin:10px 0 14px}.gmodal .gnow .mascot{width:88px;height:88px}.gmodal .gnow b{font-size:18px}.gmodal .gnow .bar{width:100%;height:10px;border-radius:99px;background:var(--sunken);overflow:hidden;margin:6px 0 4px}.gmodal .gnow .bar i{display:block;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 70%,#fff),var(--accent))}
@@ -6363,7 +6376,33 @@ function vcVoiceMount(sample,rl){const head=$('.cathead',view);if(!head||$('.vcv
   $('.vcvtest',wrap).onclick=()=>vcPlay(sample||VC.data[0],'w')}
 
 /* ---------- Day page: card / quiz / spell / list ---------- */
-const VCM={card:'카드',quiz:'퀴즈',spell:'철자 쓰기',kamji:'깜지',list:'목록'};
+const VCM={card:'카드',quiz:'퀴즈',spell:'철자 쓰기',note:'단어 노트',kamji:'깜지',list:'목록'};
+/* ===== 단어 노트: 날짜별 단어를 공책에 필사해요. 왼쪽엔 단어(또는 뜻)와 동의어·듣기, 오른쪽 줄에 손으로 써요. 8단어씩 한 쪽 ===== */
+function vcNote(host,ws,opt={}){const PG=8,N=Math.max(1,Math.ceil(ws.length/PG)),K='vnote:pg:'+(opt.day||0)+':'+(opt.f||'all');let pg=Math.min(store.get(K,0),N-1);const touch=rlCoarse();
+  const cue=()=>store.get('vnote:cue','w'),syn=()=>store.get('vnote:syn',true);let playing=0;
+  const cueHTML=w=>{const c=cue(),ipa=w.ipa?`<span class="small muted mono">${esc(w.ipa)}</span>`:'';
+    if(c==='k')return `<div class="vnc1"><b>${esc(vcKr(w))}</b></div>`;
+    if(c==='both')return `<div class="vnc1"><b class="vnw">${esc(w.word)}</b> ${ipa}</div><div class="vnc2">${esc(vcKr(w))}</div>`;
+    return `<div class="vnc1"><b class="vnw">${esc(w.word)}</b> ${ipa}</div>`};
+  const draw=()=>{store.set(K,pg);vcStop();playing++;const rows=ws.slice(pg*PG,pg*PG+PG),c=cue(),key=`ink:vnote:d${opt.day||0}:${opt.f||'all'}:p${pg}:${c}`;
+    host.innerHTML=`<div class="vnbar"><span class="rlrate" role="group" aria-label="공책에 보이는 것">${[['w','단어 보고 뜻 쓰기'],['k','뜻 보고 단어 쓰기'],['both','둘 다 보고 따라 쓰기']].map(([k,l])=>`<button type="button" data-vncue="${k}" aria-pressed="${c===k}">${l}</button>`).join('')}</span>
+        <label class="small inkm"><input type="checkbox" data-vnsyn ${syn()?'checked':''}> 동의어 보기</label><button type="button" class="btn sm" data-vnplay>🔊 이 쪽 차례로 듣기</button>
+        <span class="small muted vnpg">${pg+1} / ${N}쪽 · ${ws.length}단어</span>
+        <span class="kjtools vntools"><span class="inkg">${[['k','기본'],['b','파랑'],['r','빨강']].map(([c2,l])=>`<button type="button" class="inkc" data-kjink="${c2}" aria-pressed="${store.get('rlinkt','k')===c2}" aria-label="${l} 펜"><i style="background:${RLINKC[c2]}"></i></button>`).join('')}</span><button type="button" class="btn sm" data-kjink="e" aria-pressed="${store.get('rlinkt','k')==='e'}">🧽 지우개</button><button type="button" class="btn sm" data-kjundo>↶ 되돌리기</button><button type="button" class="btn sm quiet" data-kjclr>이 쪽 비우기</button></span></div>
+      <div class="panel vnote"><div class="vncues">${rows.map((w,i)=>`<div class="vncue" data-i="${i}"><div class="vnno">${pg*PG+i+1}</div><div class="vnct">${cueHTML(w)}${syn()&&vcSynAll(w).length?`<div class="vnsyn">≈ ${vcSynAll(w).slice(0,3).map(esc).join(' · ')}</div>`:''}</div><button type="button" class="btn sm quiet vnsay" data-say="${i}" aria-label="발음 듣기">🔊</button></div>`).join('')}</div>
+        <div class="lnotepad vnpad" style="height:calc(var(--vrow) * ${rows.length})"></div></div>
+      <div class="row vnnav"><button type="button" class="btn" data-vnprev ${pg?'':'disabled'}>← 이전 쪽</button><span class="small muted">${touch?'펜슬이나 손가락으로 오른쪽 줄에 쓰세요 · 쓴 글씨는 쪽마다 남아요':'마우스·펜으로 오른쪽 줄에 쓰세요'}</span><button type="button" class="btn" data-vnnext ${pg<N-1?'':'disabled'}>다음 쪽 →</button></div>`;
+    rlInk(null,$('.vnpad',host),key,{pad:true,finger:true});
+    $$('[data-vncue]',host).forEach(b=>b.onclick=()=>{store.set('vnote:cue',b.dataset.vncue);draw()});
+    $$('[data-kjink]',host).forEach(b=>b.onclick=()=>{inkTool(b.dataset.kjink);$$('[data-kjink]',host).forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+    $('[data-kjundo]',host).onclick=()=>{const f=INK.undo.pop();if(f)f();else toast('되돌릴 글씨가 없어요',1200)};
+    $('[data-kjclr]',host).onclick=()=>{const a=[...INK.areas].find(x=>x.alive()&&x.key===key);if(!a)return;const snap=a.get();a.set([]);inkPush(()=>a.set(snap))};
+    $('[data-vnsyn]',host).onchange=e=>{store.set('vnote:syn',e.target.checked);draw()};
+    $$('[data-say]',host).forEach(b=>b.onclick=()=>{$$('.vncue.now',host).forEach(x=>x.classList.remove('now'));b.closest('.vncue').classList.add('now');vcPlay(rows[+b.dataset.say],'w')});
+    $('[data-vnplay]',host).onclick=async()=>{const me=++playing;for(let i=0;i<rows.length;i++){if(me!==playing||!document.body.contains(host))return;$$('.vncue.now',host).forEach(x=>x.classList.remove('now'));const el=$(`.vncue[data-i="${i}"]`,host);if(el){el.classList.add('now');el.scrollIntoView({block:'nearest',behavior:'smooth'})}try{await vcPlay(rows[i],'w')}catch(e){}await new Promise(r=>setTimeout(r,500))}};
+    $('[data-vnprev]',host).onclick=()=>{if(pg>0){pg--;draw()}};$('[data-vnnext]',host).onclick=()=>{if(pg<N-1){pg++;draw()}};
+    if(store.get('rlinkt','k')==='e')inkTool(store.get('rlinkprev','k'))};
+  draw()}
 /* ===== 깜지: 단어를 손으로 여러 번 쓰면서 외워요. 첫 줄엔 연한 본보기, 그 아래는 빈 줄. 쓴 글씨는 단어마다 남아요 ===== */
 function vcKamji(host,ws,opt={}){const K=opt.pos?'vcpos:'+opt.pos:null;let i=K?Math.min(store.get(K,0),ws.length-1):0;const touch=rlCoarse();
   const ghost=w=>`<div class="kjghost" aria-hidden="true"><span class="kjw">${esc(w.word)}</span><span class="kjk">${esc(vcKr(w))}</span></div>`;
@@ -6398,7 +6437,7 @@ function vcDayPage(d,mode){mode=mode&&VCM[mode]?mode:store.get('vcmode','card');
   const run=()=>{const f=store.get('vcfilt','all'),sub=vcFiltered(ws,f);fb.innerHTML=vcFiltHTML(f);
     $$('[data-filt]',fb).forEach(b=>b.onclick=()=>{store.set('vcfilt',b.dataset.filt);run()});
     if(!sub.length){host.innerHTML='<div class="empty">이 범위에 맞는 단어가 없어요.</div>';return}
-    if(mode==='quiz')vcQuiz(host,sub,{pos:'d'+d+':quiz:'+f,pool:ws,exit:'#vc'});else if(mode==='spell')vcSpell(host,sub,{pos:'d'+d+':spell:'+f,exit:'#vc'});else if(mode==='kamji')vcKamji(host,sub,{pos:'d'+d+':kamji:'+f});else vcList(host,sub)};
+    if(mode==='quiz')vcQuiz(host,sub,{pos:'d'+d+':quiz:'+f,pool:ws,exit:'#vc'});else if(mode==='spell')vcSpell(host,sub,{pos:'d'+d+':spell:'+f,exit:'#vc'});else if(mode==='kamji')vcKamji(host,sub,{pos:'d'+d+':kamji:'+f});else if(mode==='note')vcNote(host,sub,{day:d,f});else vcList(host,sub)};
   run()}
 function vcStudy(kind){const ws=kind==='rev'?vcDue():VC.data.filter(w=>vcSt(w)==='learning'||vcSt(w)==='unsure');setCrumb(['Vocab',kind==='rev'?'오늘의 복습':'모르는 단어']);
   view.innerHTML=`<div class="cathead"><div><a class="small" href="#vc">← 보카 메인</a><h1 style="margin-top:6px">${kind==='rev'?'↻ 오늘의 복습':'✕ 모름 · 애매 단어'}</h1><p>${ws.length}단어 · ${kind==='rev'?'간격 반복으로 오늘 다시 볼 단어':'‘모름’·‘애매’로 표시한 단어'}</p></div></div><div id="vcbody"></div>`;
@@ -6647,20 +6686,21 @@ function hmGrowth(){try{const E=hmEvents(),byDay={};E.forEach(e=>{byDay[hmKey(ne
   catch(e){return {lv:1,name:'새싹',xp:0,cur:0,next:30,pct:0,days:0,sets:0,words:0,streak:0}}}
 window.hmGrowth=hmGrowth;
 
-/* ===== 진도 포도송이: 과목마다 세트 하나가 포도알 하나. 끝낸 세트는 색이 차요 (벽에 붙이는 포도송이 진도표처럼) ===== */
-function hmGrapeItems(k){try{
-  if(k==='r'||k==='r2'||k==='l'){const H=RLH.hist,P=RLSEC[k].pre;return rlSets(k).map(s=>({t:s.title.replace(/ · Hackers .*/,''),p:H.some(x=>x.sec===k&&x.set===s.id)?1:0,href:`#${P}-s-${s.id}`}))}
-  if(k==='s')return SETS.map(s=>({t:setLabel(s),p:S.best[s.id]?1:0,href:'#'+((catOf(s)||{}).id||'practice')}));
-  if(k==='w')return WCATS.flatMap(c=>c.sets.map(s=>({t:(c.label+' · '+(s.title||s.label||'')).trim(),p:W.best[s.id]?1:0,href:'#'+c.id})));
-  if(k==='v'){const days=[...new Set(VC.data.map(w=>w.day).filter(Boolean))].sort((a,b)=>a-b);return days.map(d=>{const ws=vcDay(d),kn=ws.filter(w=>vcSt(w)==='known').length;return {t:`Day ${d} · 외움 ${kn}/${ws.length}`,p:ws.length?kn/ws.length:0,href:`#vc-d-${d}`}})}
+/* ===== 진도표: 과목 → 단원(챕터) → 세트 칸. 끝낸 칸은 과목 색으로 차요. 어느 단원이 비었는지 한눈에 ===== */
+function hmShortRL(t){const suf=/예제/.test(t)?'예':/Practice/.test(t)?'P':/Test/.test(t)?'T':'';let m=t.match(/^Ch(\d+)/);if(m)return +m[1]+suf;m=t.match(/^Sec\s*([IVX]+)-(\d+)/);if(m)return m[1]+'-'+m[2]+suf;
+  m=t.match(/^Actual Test (\d+)(?: · Module (\d+))?/);if(m)return 'A'+m[1]+(m[2]?'·'+m[2]:'');if(/^Diagnostic/.test(t))return 'DT';return t.slice(0,3)}
+function hmBoard(k){try{
+  if(k==='r'||k==='r2'||k==='l'){const H=RLH.hist,P=RLSEC[k].pre,G=new Map();rlSets(k).forEach(s=>{const key=s.cat||'etc';if(!G.has(key))G.set(key,[]);const t=s.title.replace(/ · Hackers .*/,'');G.get(key).push({t,sh:hmShortRL(s.title),p:H.some(x=>x.sec===k&&x.set===s.id)?1:0,href:`#${P}-s-${s.id}`})});
+    return [...G].map(([c,items])=>({label:(RLCAT[c]||c).replace(/^Task (\d) · /,'T$1 '),items}))}
+  if(k==='s')return CATS.map(c=>({label:(c.task?'T'+c.task+' ':'')+c.label,items:c.sets.map((s,i)=>({t:setLabel(s),sh:String(i+1),p:S.best[s.id]?1:0,href:'#'+c.id}))}));
+  if(k==='w')return WCATS.filter(c=>c.sets&&c.sets.length).map(c=>({label:(c.task?'T'+c.task+' ':'')+c.label,items:c.sets.map((s,i)=>({t:(c.label+' · '+(s.title||s.label||'')).trim(),sh:String(i+1),p:W.best[s.id]?1:0,href:'#'+c.id}))}));
+  if(k==='v'){const days=[...new Set(VC.data.map(w=>w.day).filter(Boolean))].sort((a,b)=>a-b),G=[];for(let a=0;a<days.length;a+=10)G.push({label:`Day ${days[a]}–${days[Math.min(a+9,days.length-1)]}`,items:days.slice(a,a+10).map(d=>{const ws=vcDay(d),kn=ws.filter(w=>vcSt(w)==='known').length;return {t:`Day ${d} · 외움 ${kn}/${ws.length}`,sh:String(d),p:ws.length?kn/ws.length:0,href:`#vc-d-${d}`}})});return G}
   }catch(e){}return []}
-function hmGrapeRows(n){const rows=[];let r=1;while(r*(r+1)/2<n)r++;let left=n,w=r;while(left>0){const c=Math.min(w,left);rows.push(c);left-=c;w=Math.max(1,w-1)}return rows}
-function hmGrapesHTML(){const subj=HM_SUBJ.filter(s=>hmGrapeItems(s.k).length);if(!subj.length)return '';
-  return `<section class="panel ph hmgrapes"><div class="plhead" style="margin-bottom:4px"><h2 style="flex:1">진도 포도송이 <span class="small muted" style="font-weight:500">세트 하나가 포도알 하나 · 끝내면 색이 차요 · 알을 누르면 그 세트로</span></h2></div>
-    <div class="grapes">${subj.map(s=>{const it=hmGrapeItems(s.k),done=it.filter(x=>x.p>=.999).length,part=it.filter(x=>x.p>0&&x.p<.999).length,rows=hmGrapeRows(it.length);let i=0;
-      return `<div class="bunch" style="--sc:${s.c}"><div class="bh"><span class="hmic">${ICON(s.ic)}</span><b>${s.name}</b><span class="mono">${done}<small> / ${it.length}</small></span>${part?`<span class="small muted">· 진행 중 ${part}</span>`:''}</div>
-        <div class="vine"><svg viewBox="0 0 40 22" aria-hidden="true"><path d="M20 22V8" stroke="#8d6e4b" stroke-width="3" stroke-linecap="round"/><path d="M20 10c-2-8-10-10-16-6 4 2 6 6 16 6z" fill="#5ac77f"/><path d="M20 10c2-8 10-10 16-6-4 2-6 6-16 6z" fill="#3fae68"/></svg></div>
-        <div class="rows">${rows.map(c=>`<div class="row">${Array.from({length:c},()=>{const x=it[i++];const pct=Math.round(x.p*100);return `<a class="grape ${x.p>=.999?'on':x.p>0?'half':''}" href="${x.href}" style="--p:${pct}%" title="${esc(x.t)}${x.p>=.999?' · 완료':x.p>0?' · '+pct+'%':''}" aria-label="${esc(x.t)}"></a>`}).join('')}</div>`).join('')}</div></div>`}).join('')}</div></section>`}
+function hmGrapesHTML(){const subj=HM_SUBJ.map(s=>[s,hmBoard(s.k)]).filter(([,g])=>g.length);if(!subj.length)return '';
+  return `<section class="panel ph hmboard"><div class="plhead" style="margin-bottom:4px"><h2 style="flex:1">진도표 <span class="small muted" style="font-weight:500">단원마다 세트 칸 · 끝내면 색이 차요 · 칸을 누르면 그 세트로 · P 연습 · T 테스트 · 예 예제 · A 실전</span></h2></div>
+    <div class="board">${subj.map(([s,G])=>{const all=G.flatMap(g=>g.items),done=all.filter(x=>x.p>=.999).length;
+      return `<div class="bsub" style="--sc:${s.c}"><div class="bh"><span class="hmic">${ICON(s.ic)}</span><b>${s.name}</b><span class="mono">${done}<small> / ${all.length}</small></span></div>
+        ${G.map(g=>{const gd=g.items.filter(x=>x.p>=.999).length;return `<div class="brow ${gd===g.items.length?'full':''}"><span class="bl" title="${esc(g.label)}">${esc(g.label)}<small>${gd}/${g.items.length}</small></span><span class="cells">${g.items.map(x=>{const pct=Math.round(x.p*100);return `<a class="cell ${x.p>=.999?'on':x.p>0?'half':''}" href="${x.href}" style="--p:${pct}%" title="${esc(x.t)}${x.p>=.999?' · 완료':x.p>0?' · '+pct+'%':''}">${esc(x.sh)}</a>`}).join('')}</span></div>`}).join('')}</div>`}).join('')}</div></section>`}
 function hmStat(k){
   const sp=(vals)=>vals.filter(v=>v!=null).slice(-12);
   if(k==='r'||k==='r2'||k==='l'){const H=RLH.hist.filter(x=>x.sec===k),sets=rlSets(k),P=RLSEC[k].pre,
