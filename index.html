@@ -2204,6 +2204,9 @@ mark.rp2-ext{background:transparent;color:var(--mute);text-decoration:line-throu
 .batog{display:flex;gap:6px;align-items:center;margin:4px 0 8px;font-weight:500}
 .babank{margin:6px 0 10px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 6%,var(--surface));border:1px solid var(--line)}.babank summary{cursor:pointer}
 .babk{display:grid;gap:4px;margin-top:8px}.babk>div{display:flex;flex-wrap:wrap;gap:6px}.babk .chip{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+
+.tplsetbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.dacts{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -3572,8 +3575,9 @@ function renderCat(c){
         <h2>${esc(setName(s))}</h2>
         <div class="meta"><span><b>${n}</b>문항</span><span>응답 <b>${win}</b></span><span>최고 <b>${S.best[s.id]?S.best[s.id].raw+'/'+S.best[s.id].max:'–'}</b></span><span>응시 <b>${att[s.id]||0}</b>회</span></div>
         ${setTopic(s)?`<p class="scen">${esc(setTopic(s))}</p>`:''}
-        <div class="dacts"><button class="btn primary lg" id="startS">▶ 시험 시작</button></div></div>`;
+        <div class="dacts">${c.task===2?`<button class="btn lg" id="pracS">✎ 연습 모드 <small style="font-weight:500;opacity:.75">템플릿 보며 한 문항씩</small></button>`:''}<button class="btn primary lg" id="startS">▶ ${c.task===2?'실전 모드':'시험 시작'}</button></div></div>`;
     $('#startS').onclick=()=>{$('.sheetscrim')?.remove();startTest([s],`Task ${c.task} · ${c.label} · ${setName(s)}`)};
+    $('#pracS')?.addEventListener('click',()=>{$('.sheetscrim')?.remove();tplSetGo(s,0)});
     const di=$('#dimg');if(di){di.onclick=()=>lightbox(pimg);di.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();lightbox(pimg)}}}
   }
   paint();
@@ -3630,6 +3634,10 @@ function qCore(t){const ss=t.match(/[^.?!]+[.?!]*/g)||[t];let k=0;const intro=/(
   while(k<ss.length-1&&!/\?\s*$/.test(ss[k])&&(intro.test(ss[k])||ss[k].trim().split(/\s+/).length<=5))k++;return ss.slice(k).join('').trim()||t}
 function allTplQs(){const out=[];SETS.filter(s=>s.task===2).forEach(s=>s.questions.forEach((q,i)=>{if(q.tpl)out.push({set:s,q,i})}));return out}
 let TPLQ=null;   // question chosen from a result screen
+/* 스피킹 연습 모드: 교재 세트의 문항을 Q1부터 차례로, 문항마다 그 문항의 Add-on 템플릿으로 연습해요 */
+let TPLSET=null;
+function tplSetGo(set,i){const q=set.questions[i];if(!q||!q.tpl)return;TPLSET={set,i};TPLQ={set,q,i};const h='#tpl-'+q.tpl.a;if(location.hash===h)renderTplPractice(q.tpl.a);else location.hash=h}
+addEventListener('hashchange',()=>{if(!/^#tpl-[1-6]$/.test(location.hash))TPLSET=null});
 
 function renderTpl(){
   setCrumb(['Speaking','Task 2 템플릿']);
@@ -3660,12 +3668,14 @@ function renderTpl(){
 function renderTplPractice(a){
   const A=ADDON[a];setCrumb(['Task 2 템플릿',A.n+' · '+A.k]);
   const pool=allTplQs().filter(x=>x.q.tpl.a===a);
+  const setMode=TPLSET&&TPLQ&&TPLQ.set===TPLSET.set?TPLSET:null;if(!setMode)TPLSET=null;
   let cur=TPLQ&&TPLQ.q.tpl.a===a?TPLQ:pool[Math.random()*pool.length|0];TPLQ=null;
   let rec=null,prep=store.get('tplPrep',15);
   function paint(){
     const ba=a!==6&&store.get('tplBA',false),SK=ba?'ba':a;let steps=tplSteps(cur.q);const qn=cur.set.questions.indexOf(cur.q);
     if(ba&&cur.q.tpl.a!==6)steps=[steps[0],steps[1],baBridge(),myBA(),steps[steps.length-1]];
     view.innerHTML=`<div class="cathead"><div><a href="#tpl" class="small">← 템플릿 목록</a><h1 style="margin-top:6px">${esc(A.n)} · ${esc(A.k)}</h1><p>${esc(A.use)}</p></div></div>
+      ${setMode?`<div class="panel tplsetbar"><span class="mtag book sm">연습 모드</span><b>${esc(catOf(setMode.set).label)} · ${esc(setName(setMode.set))}</b><span class="mono">Q${setMode.i+1} / ${setMode.set.questions.length}</span><span style="flex:1"></span><button class="btn sm" id="tsprev" ${setMode.i?'':'disabled'}>◀ 이전 문항</button><button class="btn sm primary" id="tsnext">${setMode.i+1<setMode.set.questions.length?'다음 문항 ▶':'✓ 연습 끝'}</button><button class="btn sm quiet" id="tsexam">실전 모드로 풀기</button></div>`:''}
       <div class="tplprac">
         <div class="panel ph"><div class="row"><span class="small muted">${esc(catOf(cur.set).label)} · ${esc(setName(cur.set))} · Q${qn+1} · 교재 ${esc(cur.set.page||'')}</span><span style="margin-left:auto;display:flex;gap:6px"><button class="btn sm" id="pickq">☰ 질문 목록에서 고르기</button><button class="btn sm quiet" id="nextq">랜덤 ↻</button></span></div>
           ${cur.q.tpl.a!==a?`<p class="small" style="margin:8px 0 0;color:var(--burg)">이 질문의 모범 답안은 ${esc(ADDON[cur.q.tpl.a].n)} (${esc(ADDON[cur.q.tpl.a].k)})로 만들어졌어요. 지금은 ${esc(A.n)} 뼈대로 연습해요.</p>`:''}
@@ -3688,6 +3698,9 @@ function renderTplPractice(a){
         </div>
       </div>`;
     $('#batog')?.addEventListener('change',e=>{store.set('tplBA',e.target.checked);paint()});
+    if(setMode){$('#nextq').hidden=true;$('#pickq').hidden=true;const st=setMode.set;$('#tsprev').onclick=()=>tplSetGo(st,setMode.i-1);
+      $('#tsnext').onclick=()=>{if(setMode.i+1<st.questions.length)tplSetGo(st,setMode.i+1);else{TPLSET=null;toast('연습을 마쳤어요. 실전 모드로 한 번 풀어 보세요!',2600);location.hash='#'+catOf(st).id}};
+      $('#tsexam').onclick=()=>{TPLSET=null;const c=catOf(st);startTest([st],`Task ${c.task} · ${c.label} · ${setName(st)}`)}}
     $('#nextq').onclick=()=>{const others=pool.filter(x=>x!==cur);cur=others[Math.random()*others.length|0]||cur;rec=null;paint()};
     $('#pickq').onclick=()=>questionPicker(a,cur,x=>{cur=x;rec=null;paint();window.scrollTo(0,0)});
     $('#playq').onclick=async()=>{stopPlay();actx().resume();const b=await bufferOf(cur.set.clip);playSeg(b,cur.q.start,cur.q.end)};
@@ -3718,13 +3731,13 @@ function renderTplPractice(a){
     const reset=()=>{box.classList.remove('on');$('#meter').hidden=true;cue.textContent='';$('#rtv').textContent='00:00:45'};
     let r=null;
     try{
-      stopPlay();const buf=await bufferOf(cur.set.clip);if(se.cancel)throw new Abort();
-      cue.innerHTML='<span class="spk"><i></i><i></i><i></i></span> 질문을 들어요';await playSeg(buf,cur.q.start,cur.q.end);if(se.cancel)throw new Abort();
+      stopPlay();let buf=null;try{buf=await bufferOf(cur.set.clip)}catch(e){console.warn('question audio',e)}if(se.cancel)throw new Abort();
+      if(buf){cue.innerHTML='<span class="spk"><i></i><i></i><i></i></span> 질문을 들어요';try{await playSeg(buf,cur.q.start,cur.q.end)}catch(e){console.warn('play',e)}}else{const qt=$('#qtext');if(qt)qt.hidden=false;toast('질문 음성을 불러오지 못해서 질문을 글로 보여 드려요',3000);cue.textContent='질문을 읽어 보세요';await sleep(4000,se)}if(se.cancel)throw new Abort();
       for(let t=prep;t>0;t--){cue.textContent=`준비 시간 ${t}초 · 템플릿 뼈대를 떠올리세요`;await sleep(1000,se)}
       cue.textContent='';await beep();if(se.cancel)throw new Abort();
       se.phase='rec';ui('rec');box.classList.add('on');$('#meter').hidden=false;cue.textContent='Speak now';
       r=await recordWindow(45,{ctl:se.ctl,onTick:(t,T,l)=>{$('#rtv').textContent=mmss(T-t);const m=$('#meter');if(m){const n=Math.round(l*12);[...m.children].forEach((x,i)=>{x.classList.toggle('on',i<n);x.style.height=(30+i*6)+'%'})}}});
-    }catch(e){if(!(e instanceof Abort))throw e}
+    }catch(e){if(!(e instanceof Abort)){console.error(e);reset();sess=null;ui('idle');toast('녹음을 시작하지 못했어요: '+(e&&e.message||e),5000);return}}
     reset();sess=null;ui('idle');
     if(se.restart){go45();return}
     if(se.cancel||!r){toast('연습을 멈췄어요');return}
