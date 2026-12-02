@@ -1233,7 +1233,7 @@ body.navmin main{max-width:1500px}
 @media (max-width:860px){.hmhero{grid-template-columns:1fr;padding:20px}.hmstats{grid-template-columns:repeat(3,1fr)}.hmstats div{min-width:0;padding:10px}.hmhero h1{font-size:22px}}
 @media (max-width:520px){.hmgrid{grid-template-columns:1fr}.hmrow{grid-template-columns:96px repeat(var(--n,21),minmax(22px,1fr))}}
 
-.hmplan h2{margin:0}.plhead{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.plhead>div:first-child{flex:1;min-width:200px}
+.hmplan h2{margin:0}@media(max-width:640px){.hmplan0>h2{flex-wrap:wrap;row-gap:4px}.hmplan0>h2>.small{flex-basis:100%}}.plhead{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.plhead>div:first-child{flex:1;min-width:200px}
 .plprog{display:grid;gap:4px;min-width:220px}.plprog .bar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}.plprog .bar i{display:block;height:100%;background:var(--accent);border-radius:inherit}
 .plbehind{color:#e5484d;font-weight:700}
 .pldays{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scroll-behavior:smooth}
@@ -2064,6 +2064,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border
 :root:root:root:root:root:root[data-ui="3d"] .mwrap{display:grid;justify-items:center;gap:6px}
 .mgrow{display:grid;justify-items:center;gap:3px;text-align:center}.mgrow b{font-size:13px;color:var(--accent);letter-spacing:-.01em}.mgrow .bar{width:96px;height:7px;border-radius:99px;background:var(--sunken);overflow:hidden;box-shadow:inset 0 1px 2px rgba(60,70,110,.15)}.mgrow .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 70%,#fff),var(--accent))}.mgrow small{font-size:11.5px;color:var(--mute)}
 @media (max-width:860px){:root:root:root:root:root:root[data-ui="3d"] .hmhero .mwrap{position:absolute;right:16px;top:12px}:root:root:root:root:root:root[data-ui="3d"] .hmhero .mwrap .mascot{position:static;width:76px;height:76px}.mgrow .bar{width:76px}.mgrow small{display:none}}
+@media (max-width:860px){:root:root:root:root:root:root[data-ui="3d"] .hmhero .hmrec{margin-right:-90px;width:calc(100% + 90px);max-width:none;box-sizing:border-box}}
 .h2coin{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;margin-right:8px;font-size:17px;line-height:1;vertical-align:-7px;background:radial-gradient(circle at 32% 28%,#fff 0%,color-mix(in srgb,var(--accent-soft) 70%,#fff) 70%);box-shadow:inset 0 -3px 5px rgba(0,0,0,.07),inset 0 2px 3px rgba(255,255,255,.9),0 3px 6px -2px rgba(0,0,0,.2)}
 :root[data-ui="flat"] .h2coin{display:none}
 .vcq{position:relative;overflow:hidden}.vcqline{position:absolute;left:0;top:0;right:0;height:5px;background:var(--sunken)}.vcqline i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5ac77f,var(--ok,#2a9d5c));animation:vcqfill 1.5s linear forwards}
@@ -3422,7 +3423,7 @@ function lnbEnhance(){const l=$('#lnb');if(!l)return;
     const t=()=>{const f=!g.classList.contains('fold');g.classList.toggle('fold',f);gh.setAttribute('aria-expanded',String(!f));NAVF[k]=f;store.set('navfold',NAVF)};
     gh.onclick=t;gh.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}};
   });
-  const c=l.querySelector('[aria-current="page"]');if(c&&c.scrollIntoView&&l.scrollHeight>l.clientHeight){const r=c.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)c.scrollIntoView({block:'center'})}}
+  const c=l.querySelector('[aria-current="page"]');if(c&&l.scrollHeight>l.clientHeight){const r=c.getBoundingClientRect(),lr=l.getBoundingClientRect();if(r.bottom>lr.bottom||r.top<lr.top)l.scrollTop+=r.top-lr.top-l.clientHeight/2+r.height/2}}
 new MutationObserver(lnbEnhance).observe($('#lnb'),{childList:true});
 
 function msecSync(){const h=location.hash.slice(1)||'start';   /* an empty address is the landing page, not Speaking (#home) */
@@ -7094,7 +7095,7 @@ function renderHome(){
     renderHome();window.scrollTo(0,0);hmMsec();return}
   _routeV();const b=$('#lnb .brand');if(b)b.setAttribute('href','#start');hmMsec()};
  window.removeEventListener('hashchange',_routeV);window.addEventListener('hashchange',route)}
-function hmMsec(){const h=location.hash.slice(1);if(h===''||h==='start'||h==='bg'||h.startsWith('bg-'))$$('#msecsw a').forEach(a=>a.setAttribute('aria-selected','false'))}
+function hmMsec(){const h=location.hash.slice(1);if(h===''||h==='start'||h==='bg'||h.startsWith('bg-')||h==='cx'||h.startsWith('cx-')||h==='notes')$$('#msecsw a').forEach(a=>a.setAttribute('aria-selected','false'))}
 /* a home button in the top bar */
 try{const tb=$('#crumb');if(tb&&!$('#hmbtn'))tb.insertAdjacentHTML('beforebegin','<a id="hmbtn" class="hmbtn" href="#start" aria-label="대시보드로" title="대시보드 (5과목 한눈에 보기)">'+ICON('grid')+'<span class="hmbtn-t">대시보드</span></a>')}catch(e){}
 
@@ -7132,7 +7133,14 @@ function ntWire(root,re){$$('.ntcard,.ntstrip',root).forEach(c=>{const h=c.datas
 function ntStrip(){try{const h=location.hash,e=ntAll()[h],v=$('#view');if(!v)return;const old=$('.ntstrip',v);if(!e||h==='#notes'){old&&old.remove();return}
   const html=`<div class="ntstrip panel" data-h="${esc(h)}"><span class="ntic">📝</span><button type="button" class="ntstar" aria-pressed="${!!e.star}" title="중요 표시">${e.star?'★':'☆'}</button><label class="ntsum"><input type="text" maxlength="140" value="${esc(e.sum||'')}" placeholder="이 필기에서 꼭 기억할 것 한 줄"></label><span class="chip ${e.due&&e.due<=Date.now()?'due':''}">${ntNext(e)}</span>${e.due&&e.due<=Date.now()?'<button type="button" class="btn sm ghost ntok">다시 봤어요 ✓</button>':''}<a class="small" href="#notes">내 필기 →</a></div>`;
   if(old){old.outerHTML=html}else v.insertAdjacentHTML('afterbegin',html);ntWire(v,ntStrip)}catch(_){}}
-{const _rN=route;route=function(){const h=location.hash.slice(1);if(h==='notes'){if(RUN.active||document.body.classList.contains('testing'))return;try{stopPlay()}catch(e){}ntPage();window.scrollTo(0,0);return}_rN();setTimeout(ntStrip,60)};
+{const _rN=route;route=function(){const h=location.hash.slice(1);if(h==='notes'){if(RUN.active||document.body.classList.contains('testing'))return;try{stopPlay()}catch(e){}
+    $('#lnb').innerHTML=`<a class="brand" href="#start"><span class="mk">iBT</span><span>TOEFL Practice<small>내 필기</small></span></a>${secSwitch('')}
+      <a class="nl" href="#start"><span class="ic" aria-hidden="true">${ICON('grid')}</span><span>대시보드</span></a><div class="navgrp"><div class="gh">내 학습</div><a class="nl" href="#notes" aria-current="page"><span class="ic" aria-hidden="true">${ICON('pencil')}</span><span>내 필기</span></a><a class="nl" href="#bg"><span class="ic" aria-hidden="true">${ICON('book')}</span><span>배경지식</span></a>${cxData()?`<a class="nl" href="#cx"><span class="ic" aria-hidden="true">${ICON('book')}</span><span>개념</span></a>`:''}</div>`;
+    $$('#lnb a').forEach(a=>a.addEventListener('click',()=>toggleLnb(false)));try{lnbEnhance()}catch(e){}
+    const c=$('#env');if(c){c.className='envchip';c.innerHTML='<i></i><span>내 필기 · 간격 반복으로 다시 보기</span>'}
+    {const t=$('.btabs');if(t)t.innerHTML=`<a href="#notes" data-tab="notes" aria-current="page">${ICON('pencil')}내 필기</a>`}
+    document.documentElement.dataset.sec='';
+    ntPage();window.scrollTo(0,0);try{hmMsec()}catch(e){}return}_rN();setTimeout(ntStrip,60)};
   window.removeEventListener('hashchange',_rN);window.addEventListener('hashchange',route)}
 /* 왼쪽 메뉴에 '내 필기'(다시 볼 개수) */
 function ntLnb(){const l=$('#lnb');if(!l)return;const n=ntDue().length,a=$('a[href="#notes"]',l),inner=`<span class="ic" aria-hidden="true">${ICON('pencil')}</span><span>내 필기</span>${n?`<span class="cnt">${n}</span>`:''}`;
@@ -7277,7 +7285,7 @@ function cxBlock(b,i){
   if(b.t==='h')return `<h2 class="cxh">${esc(b.text)}</h2>`;
   if(b.t==='sub')return `<h3 class="cxsub">${esc(b.text)}</h3>`;
   if(b.t==='p')return `<p class="cxp">${cxEsc(b.text)} ${cxSay(b.text)}</p>`;
-  if(b.t==='list')return `${b.h?`<h3 class="cxsub">${esc(b.h)}</h3>`:''}<ol class="cxlist">${(b.items||[]).map(it=>`<li>${it.h?`<b>${esc(it.h)}</b>`:''}${it.p?`<p>${cxEsc(it.p)} ${cxSay((it.h?it.h+'. ':'')+it.p)}</p>`:''}${it.ex?`<p class="cxexl">${cxEsc(it.ex)}</p>`:''}</li>`).join('')}</ol>`;
+  if(b.t==='list')return `${b.h?`<h3 class="cxsub">${esc(b.h)}</h3>`:''}<ol class="cxlist">${(b.items||[]).map(it=>`<li>${it.h?`<b>${esc(it.h.replace(/^\d+[.)]?\s+/,''))}</b>`:''}${it.p?`<p>${cxEsc(it.p)} ${cxSay((it.h?it.h+'. ':'')+it.p)}</p>`:''}${it.ex?`<p class="cxexl">${cxEsc(it.ex)}</p>`:''}</li>`).join('')}</ol>`;
   if(b.t==='qs')return `<div class="cxqs">${(b.groups||[]).map(g=>`<div class="cxqg">${g.h?`<b>${esc(g.h)}</b>`:''}<ul>${(g.q||[]).map(q=>`<li><span class="en">${esc(q.en)}</span>${q.ko?`<span class="ko">${esc(q.ko)}</span>`:''}${cxSay(q.en,'🔊')}</li>`).join('')}</ul></div>`).join('')}</div>`;
   if(b.t==='flow')return `<div class="cxflow">${(b.parts||[]).map(pt=>`<div class="cxfr"><span class="cxfl">${esc(pt.label||'')}</span><div class="cxft">${cxEsc(pt.text)}</div>${pt.q?`<div class="cxfq"><b>${esc(pt.q.h||'')}</b><p><span class="cxqa">Q</span>${esc(pt.q.en)}${pt.q.ko?`<small>${esc(pt.q.ko)}</small>`:''}</p>${pt.q.a?`<p><span class="cxqa a">A</span>${esc(pt.q.a)}${pt.q.ako?`<small>${esc(pt.q.ako)}</small>`:''}</p>`:''}</div>`:'<div></div>'}</div>`).join('')}</div>`;
   if(b.t==='tip')return `<p class="cxtip"><b>Tip</b> ${cxEsc(b.text)}</p>`;
