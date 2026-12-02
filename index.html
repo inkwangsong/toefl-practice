@@ -6703,7 +6703,7 @@ function vcCardHTML(w){const e=VC.ety[w.id];
      ${w.mnemonic?`<p class="vcmn">🧠 ${esc(w.mnemonic)}</p>`:''}
      ${e?`<details class="vcety"><summary>🌱 어원</summary><p>${(e.p||[]).map(([a,b])=>`<span class="mtag sm">${esc(a)}</span> ${esc(b)}`).join(' + ')}</p>${e.s?`<p>${esc(e.s)}</p>`:''}${e.o?`<p class="small muted">${esc(e.o)}</p>`:''}${(e.f||[]).length?`<p class="small">같은 뿌리: ${e.f.map(([a,b])=>`<b>${esc(a)}</b> ${esc(b)}`).join(' · ')}</p>`:''}</details>`:''}
      ${w.derived?`<p class="small">파생어 · ${esc(w.derived)}</p>`:''}${w.src?`<p class="small muted">출처 · ${esc(w.src)}${w.vref?` · 해커스 보카 Day ${w.vref.day}에도 있어요`:''}</p>`:''}${w.note?`<p class="vcnote">💡 ${esc(w.note)}</p>`:''}</div></div>`}
-function vcCards(host,ws,{scope,pos}){let filt=store.get('vcfilt','all');const PK=()=>pos?'vcpos:'+pos+':'+filt:null;
+function vcCards(host,ws,{scope,pos}){/* 카드 범위 필터는 Day 화면에서만 써요. 복습·모르는 단어 목록은 이미 골라 둔 단어라 그대로 다 보여요 */let filt=scope==='day'?store.get('vcfilt','all'):'all';const PK=()=>pos?'vcpos:'+pos+':'+filt:null;
   const deckOf=()=>vcFiltered(ws,filt);
   let deck=deckOf(),i=0,auto=false,okN=0,noN=0,mehN=0,apOpen=false,BT=0,held=false,resumed=false;
   const posLoad=()=>{const k=PK(),sv=k&&store.get(k,null);if(sv&&sv.n===deck.length&&sv.i>0&&sv.i<deck.length){i=sv.i;resumed=true}};posLoad();
