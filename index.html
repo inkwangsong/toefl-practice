@@ -314,8 +314,13 @@ table.hist{width:100%;border-collapse:collapse;font-size:16px}
 .tq{padding:12px 0;border-bottom:1px solid var(--line)}.tq:last-child{border-bottom:0}
 .tqq{margin:6px 0;font-size:18px}
 .tplprac{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.tplq{grid-column:1/-1;position:sticky;top:calc(var(--tbh,64px) + 6px);z-index:5;box-shadow:0 6px 18px rgba(20,30,60,.10)}
+.tplq .tqq{margin:8px 0 0}.tplqph{grid-column:1/-1;height:0;margin-bottom:-16px}.tplq.stuck{padding:10px 14px!important}.tplq.stuck>.row,.tplq.stuck #showq,.tplq.stuck>.small{display:none}.tplq.stuck .tplqrow{float:left;margin:2px 10px 0 0}.tplq.stuck #playq{padding:6px 10px;font-size:13px}.tplq.stuck .tqq{font-size:14.5px;line-height:1.45;margin:0;max-height:none}.tplqrow{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.tplqph{grid-row:1}.tplq{grid-row:2}.tplskel{grid-column:1;grid-row:3}.tplans{grid-column:1;grid-row:4}#recbox{grid-column:2;grid-row:3/span 2;position:sticky;top:calc(var(--tbh,64px) + 100px)}
+.tplh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}.tpln{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700;flex:none}
+@media (max-width:900px){.tplqph,.tplq,.tplskel,.tplans,#recbox{grid-column:1;grid-row:auto}#recbox{position:static}.tplq .row .small.muted{font-size:12px}.tplq .tqq{font-size:16px;max-height:30vh;overflow:auto}}
 @media (max-width:900px){.tplprac{grid-template-columns:1fr}}
-#recbox{display:grid;gap:12px;position:sticky;top:72px}
+#recbox{display:grid;gap:12px}
 @media (max-width:720px){#recbox{position:static}}
 .recstate{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0}
 .recstate .rt{border:1px solid var(--line2);border-radius:8px;overflow:hidden;min-width:170px;text-align:center;background:var(--surface)}
@@ -3716,18 +3721,15 @@ function renderTplPractice(a){
     view.innerHTML=`<div class="cathead"><div><a href="#tpl" class="small">← 템플릿 목록</a><h1 style="margin-top:6px">${esc(A.n)} · ${esc(A.k)}</h1><p>${esc(A.use)}</p></div></div>
       ${setMode?`<div class="panel tplsetbar"><span class="mtag book sm">연습 모드</span><b>${esc(catOf(setMode.set).label)} · ${esc(setName(setMode.set))}</b><span class="mono">Q${setMode.i+1} / ${setMode.set.questions.length}</span><span style="flex:1"></span><button class="btn sm" id="tsprev" ${setMode.i?'':'disabled'}>◀ 이전 문항</button><button class="btn sm primary" id="tsnext">${setMode.i+1<setMode.set.questions.length?'다음 문항 ▶':'✓ 연습 끝'}</button><button class="btn sm quiet" id="tsexam">실전 모드로 풀기</button></div>`:''}
       <div class="tplprac">
-        <div class="panel ph"><div class="row"><span class="small muted">${esc(catOf(cur.set).label)} · ${esc(setName(cur.set))} · Q${qn+1} · 교재 ${esc(cur.set.page||'')}</span><span style="margin-left:auto;display:flex;gap:6px"><button class="btn sm" id="pickq">☰ 질문 목록에서 고르기</button><button class="btn sm quiet" id="nextq">랜덤 ↻</button></span></div>
-          ${cur.q.tpl.a!==a?`<p class="small" style="margin:8px 0 0;color:var(--burg)">이 질문의 모범 답안은 ${esc(ADDON[cur.q.tpl.a].n)} (${esc(ADDON[cur.q.tpl.a].k)})로 만들어졌어요. 지금은 ${esc(A.n)} 뼈대로 연습해요.</p>`:''}
-          <div class="row" style="margin:10px 0"><button class="btn" id="playq">▶ 질문 듣기</button><button class="btn quiet sm" id="showq">질문 글로 보기</button></div>
-          <p class="tqq" id="qtext" hidden>${esc(cur.q.text)}</p>
-          <h3 class="small" style="margin:14px 0 6px">템플릿 뼈대 <span class="muted">(굵은 부분은 그대로 말해요)</span></h3>
+        <div class="panel ph tplq" id="tplq"><div class="row"><span class="small muted">${esc(catOf(cur.set).label)} · ${esc(setName(cur.set))} · Q${qn+1} · 교재 ${esc(cur.set.page||'')}</span><span style="margin-left:auto;display:flex;gap:6px"><button class="btn sm" id="pickq">☰ 질문 목록에서 고르기</button><button class="btn sm quiet" id="nextq">랜덤 ↻</button></span></div>
+          <div class="tplqrow"><button class="btn" id="playq">▶ 질문 듣기</button><button class="btn quiet sm" id="showq">${store.get('tplQHide',false)?'질문 글 보기':'질문 글 숨기기'}</button></div>
+          <p class="tqq" id="qtext" ${store.get('tplQHide',false)?'hidden':''}>${esc(cur.q.text)}</p>${cur.q.tpl.a!==a?`<p class="small" style="margin:8px 0 0;color:var(--burg)">이 질문의 모범 답안은 ${esc(ADDON[cur.q.tpl.a].n)} (${esc(ADDON[cur.q.tpl.a].k)})로 만들어졌어요. 지금은 ${esc(A.n)} 뼈대로 연습해요.</p>`:''}</div>
+        <div class="panel ph tplskel"><h3 class="tplh"><span class="tpln">1</span>템플릿 뼈대 떠올리기 <span class="small muted">(굵은 부분은 그대로 말해요)</span></h3>
           <p class="small rule">${ba?'<b>인칭 규칙</b> Step 1·2는 <b>질문의 주어 그대로</b>, Step 3 Bridge(Let me talk about my personal experience.)부터 <b>나로 전환</b>해 Before → After로 말하고, After 끝에서 <b>내 목표</b>와 이어요. Step 5에서 질문에 대한 답을 다시 말해요.':a===6?'<b>인칭 규칙</b> 경험 질문이라 처음부터 "나"로 말해요. After 끝의 페르소나로 지금 습관을 정당화하고, Closing에서 질문에 대한 답을 다시 말해요.':'<b>인칭 규칙</b> Step 1·2는 <b>질문의 주어 그대로</b> (Do you…? → I / Should students…? → students / Do people…? → people). Step 3 "people like me"에서 <b>나로 전환</b>, Step 4 끝 "So …" 한 문장으로 질문 주제에 다시 연결, Step 5에서 질문에 대한 답을 다시 말해요.'}</p>
           ${a!==6?`<label class="small batog"><input type="checkbox" id="batog" ${ba?'checked':''}> <b>Step 4를 Before & After로</b> <span class="muted">(질문마다 맞춘 경험담 + 내 목표 · 모범 답안에서 확인)</span></label>`:''}${ba||a===6?baBankHTML():''}
-          <ol class="tsteps skel">${stepNames(SK).map((nm,i)=>`<li data-k="${i}"><span class="tsn">Step ${i+1}. ${esc(nm)}</span><span class="tsv">${esc(skel(i))}</span></li>`).join('')}</ol>
-          <details style="margin-top:10px"><summary><b>모범 답안 보기</b> <span class="small muted">(${norm(steps.join(' ')).length}단어 · 보통 속도로 약 ${secOf(steps.join(' '))}초)</span></summary>${stepsHtml(ba&&cur.q.tpl.a!==6?'ba':cur.q.tpl.a,steps)}</details>
-        </div>
+          <ol class="tsteps skel">${stepNames(SK).map((nm,i)=>`<li data-k="${i}"><span class="tsn">Step ${i+1}. ${esc(nm)}</span><span class="tsv">${esc(skel(i))}</span></li>`).join('')}</ol></div>
         <div class="panel ph" id="recbox">
-          <h2>45초 답변 녹음</h2>
+          <h2 class="tplh"><span class="tpln">2</span>45초 답변 녹음</h2>
           <div class="row"><span class="small">준비 시간</span><div class="seg" id="prep">${[0,15,30].map(v=>`<button data-v="${v}" aria-pressed="${prep===v}">${v?v+'초':'없음(실전)'}</button>`).join('')}</div></div>
           <div class="recstate" id="rs"><div class="rt" id="rt"><div class="h">RESPONSE TIME</div><div class="v" id="rtv">00:00:45</div></div><div class="meter" id="meter" hidden>${'<i></i>'.repeat(12)}</div><div class="cue" id="cue"></div></div>
           <div class="recbtns"><button class="btn primary lg" id="recgo">${rec?'● 다시 답변하기':'● 답변 시작'}</button>
@@ -3735,7 +3737,15 @@ function renderTplPractice(a){
           <p class="small muted" id="rechint" style="margin:0;text-align:center"></p>
           <div id="fbk"></div>
         </div>
+        <div class="panel ph tplans"><h3 class="tplh"><span class="tpln">3</span>모범 답안과 비교 <span class="small muted">(녹음한 뒤에 열어 보세요)</span></h3>
+          <details id="tplans" ${rec&&!rec.busy?'open':''}><summary><b>모범 답안 보기</b> <span class="small muted">(${norm(steps.join(' ')).length}단어 · 보통 속도로 약 ${secOf(steps.join(' '))}초)</span></summary>${stepsHtml(ba&&cur.q.tpl.a!==6?'ba':cur.q.tpl.a,steps)}</details></div>
       </div>`;
+    {const tb=document.querySelector('.topbar');document.documentElement.style.setProperty('--tbh',(tb?tb.offsetHeight:0)+'px');
+     /* 스크롤해서 질문이 위에 붙으면 작게 접어요(질문 글 + ▶만) */
+     const q=$('#tplq'),ph=document.createElement('div');ph.className='tplqph';q.before(ph);
+     if(window._tplStk)window.removeEventListener('scroll',window._tplStk);
+     window._tplStk=()=>{if(!document.body.contains(q)){window.removeEventListener('scroll',window._tplStk);return}const st=ph.getBoundingClientRect().top<(tb?tb.offsetHeight:0);if(st!==q.classList.contains('stuck'))q.classList.toggle('stuck',st)};
+     window.addEventListener('scroll',window._tplStk,{passive:true})}
     $('#batog')?.addEventListener('change',e=>{store.set('tplBA',e.target.checked);paint()});
     if(setMode){$('#nextq').hidden=true;$('#pickq').hidden=true;const st=setMode.set;$('#tsprev').onclick=()=>tplSetGo(st,setMode.i-1);
       $('#tsnext').onclick=()=>{if(setMode.i+1<st.questions.length)tplSetGo(st,setMode.i+1);else{TPLSET=null;toast('연습을 마쳤어요. 실전 모드로 한 번 풀어 보세요!',2600);location.hash='#'+catOf(st).id}};
@@ -3743,7 +3753,7 @@ function renderTplPractice(a){
     $('#nextq').onclick=()=>{const others=pool.filter(x=>x!==cur);cur=others[Math.random()*others.length|0]||cur;rec=null;paint()};
     $('#pickq').onclick=()=>questionPicker(a,cur,x=>{cur=x;rec=null;paint();window.scrollTo(0,0)});
     $('#playq').onclick=async()=>{stopPlay();actx().resume();const b=await bufferOf(cur.set.clip);playSeg(b,cur.q.start,cur.q.end)};
-    $('#showq').onclick=()=>{$('#qtext').hidden=!$('#qtext').hidden};
+    $('#showq').onclick=()=>{const h=!$('#qtext').hidden;$('#qtext').hidden=h;store.set('tplQHide',h);$('#showq').textContent=h?'질문 글 보기':'질문 글 숨기기'};
     $$('#prep button').forEach(b=>b.onclick=()=>{prep=+b.dataset.v;store.set('tplPrep',prep);$$('#prep button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
     $('#recgo').onclick=go45;$('#recstop').onclick=stopNow;$('#recre').onclick=restart;
     if(rec)showFeedback();
@@ -3798,7 +3808,7 @@ function renderTplPractice(a){
   }
   const qn=()=>cur.set.questions.indexOf(cur.q);
   function showFeedback(){
-    const f=$('#fbk');if(!f||!rec)return;
+    const f=$('#fbk');if(!f||!rec)return;if(!rec.busy){const d=$('#tplans');if(d)d.open=true}
     clearInterval(rec._tk);if(rec.busy){const draw=()=>{if(!rec.busy||!document.body.contains(f)){clearInterval(rec._tk);return}const ST=['녹음 정리','받아쓰기','AI'],cur=rec.stage||'';const k=cur.startsWith('받아쓰기')?1:/AI/.test(cur)?2:0;
       f.innerHTML=`<div style="margin-top:12px">${aiProgHTML('채점하는 중',cur,rec.t0,false)}<ol class="aisteps">${['녹음 정리','받아쓰기','AI 채점'].map((t,i)=>`<li class="${i<k?'ok':i===k?'now':''}">${i<k?'✓':i===k?'●':'○'} ${t}</li>`).join('')}</ol></div>`};draw();rec._tk=setInterval(draw,1000);return}
     const L=rec.loc||tplLocal(a,cur.q,rec),ck=L.ck,j=rec.fb,u=rec.r.blob?URL.createObjectURL(rec.r.blob):null;
@@ -7372,7 +7382,23 @@ addEventListener('cxready',()=>{const h=location.hash.slice(1);if(h==='cx'||h.st
 route();
 try{splashOff()}catch(e){}
 </script>
-<script type="module">/*!
+<script>/* 받아쓰기(Whisper)를 별도 스레드(Worker)에서 돌려요. 화면 스크롤·터치가 멈추지 않게.
+   Worker를 못 쓰는 브라우저면 예전처럼 페이지 안(WHX_IN)에서 돌려요. */
+window.WHX=(function(){let w=null,ready=null,seq=0,inline=false;const P=new Map();
+  const fail=m=>{for(const p of P.values())p.rej(new Error(m));P.clear()};
+  const call=(m,tr)=>new Promise((res,rej)=>{const id=++seq;P.set(id,{res,rej});try{w.postMessage(Object.assign({id},m),tr||[])}catch(e){P.delete(id);rej(e)}});
+  const useInline=async()=>{inline=true;try{w&&w.terminate()}catch(e){}w=null;
+    const t0=Date.now();while(!window.WHX_IN){if(Date.now()-t0>20000)throw new Error('받아쓰기 엔진을 불러오지 못했어요');await new Promise(r=>setTimeout(r,100))}
+    return window.WHX_IN.init()};
+  const start=async()=>{if(typeof Worker==='undefined')return useInline();
+    try{w=new Worker('asr/whisper-worker.mjs',{type:'module'})}catch(e){return useInline()}
+    w.onmessage=({data})=>{const p=P.get(data.id);if(!p)return;P.delete(data.id);data.ok?p.res(data):p.rej(new Error(data.error||'받아쓰기 오류'))};
+    w.onerror=e=>{try{e.preventDefault()}catch(_){}fail('받아쓰기 엔진 오류')};
+    try{await call({type:'init',base:new URL('asr/',location.href).href})}catch(e){console.warn('whisper worker failed, inline fallback',e);return useInline()}};
+  return {init(){if(!ready)ready=start().catch(e=>{ready=null;throw e});return ready},
+    async transcribe(pcm){await this.init();if(inline)return window.WHX_IN.transcribe(pcm);
+      const c=new Float32Array(pcm);const r=await call({type:'tr',pcm:c},[c.buffer]);return {text:r.text,conf:r.conf,ms:r.ms}}}})();
+</script><script type="module">/*!
  * ONNX Runtime Web v1.20.1
  * Copyright (c) Microsoft Corporation. All rights reserved.
  * Licensed under the MIT License.
@@ -9291,7 +9317,7 @@ async function transcribe(pcm) {
   return { text, conf: out.length ? Math.exp(lp / (out.length + 1)) : null, ms: Math.round(performance.now() - t0) };
 }
 let ready = null;
-window.WHX = { init() { ready = ready || init(); return ready; }, async transcribe(pcm) { await this.init(); return transcribe(pcm); } };
+window.WHX_IN = { init() { ready = ready || init(); return ready; }, async transcribe(pcm) { await this.init(); return transcribe(pcm); } };
 
 }</script></body>
 </html>
