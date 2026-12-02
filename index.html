@@ -423,7 +423,8 @@ i.t{background:var(--accent)}i.p{background:var(--burg)}
 .rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;margin-top:16px;align-items:start}
 @media (max-width:900px){.rgrid{grid-template-columns:1fr}}
 .sumlist{margin:0;padding-left:18px;display:grid;gap:8px;font-size:16px}
-.aibar{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.airaw{flex-basis:100%;font-size:12px;color:var(--mute)}.airaw pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;font:inherit}#cefr{overflow-wrap:anywhere}
+.aibar{min-width:0;max-width:100%;overflow-wrap:anywhere;margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
 .ecat{padding:14px 0;border-top:1px solid var(--line)}.ecat:first-of-type{border-top:0}
 .ehead{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .eex{padding:8px 12px;border-left:3px solid var(--line2);margin:6px 0;background:var(--paper);border-radius:0 8px 8px 0}
@@ -2752,6 +2753,16 @@ function growthModal(){const g=window.hmGrowth?hmGrowth():{lv:1,name:'새싹',xp
   m.querySelector('[data-close]').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});document.addEventListener('keydown',kd,true);document.body.appendChild(m)}
 document.addEventListener('pointerdown',e=>{const m=e.target.closest&&e.target.closest('.mwrap,.lnbmas,.panel.welcome,.gnow,.gstage');const sv=m&&m.querySelector('svg.mascot');if(sv){sv.classList.remove('hop');void sv.getBoundingClientRect();sv.classList.add('hop');setTimeout(()=>sv.classList.remove('hop'),760)}},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mwrap,.lnbmas,.panel.welcome .mascot');if(t&&document.documentElement.dataset.ui==='3d'){e.preventDefault();growthModal()}});
+/* Gemini 429(사용량 초과)를 알아보기 쉬운 한국어로 바꿔요. 원문은 e.raw에 남겨요 */
+function aiQuotaErr(msgs,first){const raw=msgs.join('\n\n'),day=/per ?day|daily|PerDay/i.test(raw),lim=(raw.match(/limit:\s*(\d+)/)||[])[1];
+  let ms=0;for(const m of msgs){const x=m.match(/retry in\s*(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:([\d.]+)s)?/i);if(x){const v=((+x[1]||0)*3600+(+x[2]||0)*60+(+x[3]||0))*1000;if(v&&(!ms||v<ms))ms=v}}
+  let when='';if(ms){const d=new Date(Date.now()+ms),h=Math.floor(ms/36e5),mm=Math.round(ms%36e5/6e4),t0=new Date();t0.setHours(0,0,0,0);
+    const dd=Math.round((new Date(d).setHours(0,0,0,0)-t0)/864e5),hr=d.getHours();
+    const clock=`${dd===0?'오늘':dd===1?'내일':dd+'일 뒤'} ${hr<12?'오전':'오후'} ${hr%12||12}:${String(d.getMinutes()).padStart(2,'0')}`;
+    when=h?` ${h}시간${mm?` ${mm}분`:''} 뒤(${clock}쯤)부터 다시 채점할 수 있어요.`:` ${Math.max(1,mm)}분쯤 뒤에 다시 시도해 주세요.`}
+  const e=new Error(day?`오늘 Gemini 무료 사용량${lim?`(모델마다 하루 ${lim}회)`:''}을 다 썼어요.${when||' 내일 다시 시도해 주세요.'} 지금 바로 채점하려면 설정에서 다른 API 키나 모델을 넣어 주세요.`
+    :`Gemini 요청이 잠깐 너무 많았어요.${when||' 1분쯤 뒤에 다시 시도해 주세요.'}`);
+  e.raw=raw;e.quota=true;return e}
 function growthHTML(g){return `<div class="mgrow" title="XP = 학습일×10 + 완료 세트×6 + 외운 단어÷4 + 연속일×3"><b>Lv.${g.lv} ${g.name}</b><span class="bar"><i style="width:${g.pct}%"></i></span><small>${g.next?`다음 레벨까지 ${g.next-g.xp} XP`:'최고 레벨!'}</small></div>`}
 function clayDecor(){if(document.documentElement.dataset.ui!=='3d')return;
   const sec=document.documentElement.dataset.sec||'',K={r:'read',l:'listen',s:'speak',w:'write',v:'vocab'};let kind=K[sec]||'home';if(/^#bg/.test(location.hash))kind='bg';
@@ -3065,7 +3076,7 @@ const AI={
     const j=await this.jsonAudio('Transcribe exactly what the English speaker says in the attached audio, verbatim (keep grammar mistakes, no corrections, no punctuation fixes beyond basic). Reply ONLY JSON: {"transcript":"..."} ("" if silent).',await wavB64(blob));
     return (j&&j.transcript)||'';
   },
-  async gem(parts){
+  async gem(parts){this._q=null;
     /* Gemini 3 계열(3.8 Flash 기본). 2.x는 새 사용자에게 막혀서 쓰지 않아요. 3.x에는 temperature 같은 예전 샘플링 옵션을 보내지 않아요 */
     const saved=(S.cfg.geminiModel||'').trim(),pref=/^gemini-(1|2)\./.test(saved)?'':saved;
     const list=[...new Set([pref,'gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash'].filter(Boolean))];let first=null;
@@ -3080,7 +3091,10 @@ const AI={
         const why=(j.promptFeedback&&j.promptFeedback.blockReason)||((j.candidates||[])[0]||{}).finishReason||'빈 응답';if(!first)first=new Error(`${m}: AI가 답을 주지 않았어요 (${why})`);continue}
       const e=new Error(`${m}: ${(j.error&&j.error.message)||('HTTP '+r.status)}`);if(!first)first=e;
       if(![400,403,404,429,500,503].includes(r.status))throw e;
-      if(r.status===403&&/api key|permission|denied/i.test(e.message))throw e}
+      if(r.status===403&&/api key|permission|denied/i.test(e.message))throw e;
+      if(r.status===429)(this._q=this._q||[]).push(e.message)}
+    const q=this._q||[];this._q=null;
+    if(q.length)throw aiQuotaErr(q,first);
     throw first},
   async text(prompt){
     if(this.provider()==='gemini')return this.gem([{text:prompt}]);
@@ -4395,12 +4409,12 @@ function renderResults(ctx){
   const audioOf=x=>{if(!x.r.blob)return '<span class="small muted">녹음 없음</span>';x._u=x._u||URL.createObjectURL(x.r.blob);return `<audio controls preload="none" src="${x._u}"></audio>`};
   const playRef=async(x,a,b)=>{stopPlay();actx().resume();const buf=await bufferOf(x.set.clip);playSeg(buf,a,b)};
   const srcTag=sc=>sc?(sc.ai?`<span class="src ai">${esc(sc.ai)} AI</span>`:sc.self?'<span class="src">직접 채점</span>':sc.est?'<span class="src">자동 추정</span>':'<span class="src">규칙 채점</span>'):'';
-  let aiErr='';
+  let aiErr='',aiRaw='';
   function aiBar(state,prog){
     const b=$('#aibar');if(!b)return;
     if(!AI.ready()){b.innerHTML=`<span class="small">${t2.length?'Task 2는 <b>자동 추정</b> 점수예요. ':''}설정에서 <b>Gemini API 키</b>를 넣으면 AI가 녹음을 직접 듣고 ETS 기준으로 채점해요.</span> <button class="btn sm" id="gocfg">AI 채점 켜기</button>`;$('#gocfg').onclick=()=>go('settings');return}
     clearInterval(AIJOB.tick);if(state==='run'){const draw=()=>{const bb=$('#aibar');if(!bb||!AIJOB.running){clearInterval(AIJOB.tick);return}bb.innerHTML=aiProgHTML(AI.name()+' AI가 '+(AI.audioOK()?'녹음을 듣고 ':'')+'채점하는 중',AIJOB.prog,AIJOB.t0)};draw();AIJOB.tick=setInterval(draw,1000);return}
-    b.innerHTML=state==='run'?'':state==='err'?`<span class="small" style="color:var(--bad)">AI 채점 실패: ${esc(aiErr)}</span> <button class="btn sm" id="aire">다시 시도</button>`:state==='done'?`<span class="small">✓ ${AI.name()} AI 채점</span> <button class="btn sm quiet" id="aire">다시 채점</button>`:`<button class="btn primary sm" id="aire">${AI.name()} AI로 채점하기</button>`;
+    b.innerHTML=state==='run'?'':state==='err'?`<span class="small" style="color:var(--bad)">AI 채점 실패: ${esc(aiErr)}</span> <button class="btn sm" id="aire">다시 시도</button>${aiRaw?`<details class="airaw"><summary>자세한 오류</summary><pre>${esc(aiRaw)}</pre></details>`:''}`:state==='done'?`<span class="small">✓ ${AI.name()} AI 채점</span> <button class="btn sm quiet" id="aire">다시 채점</button>`:`<button class="btn primary sm" id="aire">${AI.name()} AI로 채점하기</button>`;
     $('#aire')?.addEventListener('click',runAI);
   }
   /* 화면과 분리된 채점 작업: 다른 화면으로 가도 끝까지 돌고, 돌아오면 이어서 보여요 */
@@ -4410,7 +4424,7 @@ function renderResults(ctx){
   let pq=Promise.resolve();const persist=()=>{const ts=ctx.ts||MINE._rid||(MINE._hi!=null&&S.hist[MINE._hi]?.ts);if(!ts||!MINE.length)return;pq=pq.then(async()=>{try{await RDB.put(ts,await packResult(ctx,MINE));RDB.prune(40)}catch(e){}})};
   async function runAI(){
     if(AIJOB.running&&AIJOB.res===RES)return;
-    AIJOB={running:true,res:RES,id:ctx.ts||RES._rid||null,prog:'준비',ctx,t0:Date.now()};aiBar('run');aiErr='';
+    AIJOB={running:true,res:RES,id:ctx.ts||RES._rid||null,prog:'준비',ctx,t0:Date.now()};aiBar('run');aiErr='';aiRaw='';
     const setProg=t=>{AIJOB.prog=t;if(!AIJOB.id)AIJOB.id=ctx.ts||RES._rid||null;if(live())aiBar('run',t)};
     const clamp=v=>Math.max(0,Math.min(5,Math.round(+v||0)));
     const silent=x=>{x.r.text='';if(x.task===1){x.sc=scoreRepeat(x.ref,x.r);x.sc.score=0}else x.sc={score:0,ai:AI.name(),summary:'말소리가 녹음되지 않았어요.'}};
@@ -4454,7 +4468,7 @@ The candidate's spoken response is attached as AUDIO. Judge Delivery (pronunciat
       AIJOB.running=false;persist();
       const bad=[...t1,...t2].filter(x=>x.sc&&x.sc.score==null&&!x.r.noMic&&(x.sc.aiNote||x.sc.summary));
       if(bad.length){aiErr=`${bad.length}문항의 녹음을 읽지 못했어요 — ${bad[0].sc.aiNote||bad[0].sc.summary}`;AIJOB.error=aiErr;refresh('err')}else refresh('done');
-    }catch(e){aiErr=e.message;AIJOB.running=false;AIJOB.error=e.message;persist();refresh('err');if(!live())try{toast('AI 채점 실패: '+e.message)}catch(_){}}
+    }catch(e){aiErr=e.message;aiRaw=e.raw||'';AIJOB.running=false;AIJOB.error=e.message;persist();refresh('err');if(!live())try{toast('AI 채점 실패: '+e.message)}catch(_){}}
   }
   /* ---- red pen ---- */
   function paintRedpen(){
