@@ -6793,7 +6793,7 @@ function vcSpPage(mode){mode=['spell','card','list'].includes(mode)?mode:'spell'
 const vcSec=h=>h==='vc'||h.startsWith('vc-');
 const vcDay=d=>VC.data.filter(w=>w.day===d);
 const vcById=id=>VC.data.find(w=>w.id===+id);
-const vcRg=w=>{const r=window.RLSRS&&RLSRS[w.rk];return !r?'new':r.g===0?'learning':r.g===1?'unsure':r.box>=1?'known':'learning'};
+const vcRg=w=>{const r=(typeof RLSRS!=='undefined'&&RLSRS)?RLSRS[w.rk]:null;return !r?'new':r.g===0?'learning':r.g===1?'unsure':r.box>=1?'known':'learning'};
 const vcSt=w=>{if(w.rk)return vcRg(w);const p=VCP[w.id];if(!p||!p.status)return 'new';return p.status==='learning'&&p.unsure?'unsure':p.status};
 const vcToday=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const vcKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
