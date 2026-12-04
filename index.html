@@ -768,7 +768,7 @@ span.wen{font-weight:600;color:var(--ink)}.wko{color:var(--mute);font-size:13px;
 .wtiles{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;padding:14px;border:1px dashed #c9cfc8;border-radius:10px}
 .wtile{padding:8px 12px;border:1px solid #9aa39b;border-radius:8px;background:#fff;font:inherit;font-size:18px;cursor:pointer;color:#111}
 .wtile:disabled{opacity:.25;cursor:default}
-.wnty .wnth{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.wnbtn{display:flex;gap:6px;flex-wrap:wrap}.wnlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.wnlist li{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.wnq{font-size:17px}
+.wnty .wnth{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.wnbtn{display:flex;gap:6px;flex-wrap:wrap}.wnlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.wnlist li{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.wnq{font-size:17px}.wnrh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.wnty-chip{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--c1) 14%,transparent);color:var(--c1)}.wnst{font-size:12px;padding:2px 8px;border-radius:999px;background:#fee2e2;color:#b91c1c}.wnst.ok{background:#dcfce7;color:#15803d}.wnans{font-size:16px;line-height:1.5}.wnans .lab{display:inline-block;min-width:3.2em;font-size:12px;color:var(--muted,#888)}.wnsum{margin-bottom:12px}@media (max-width:720px){.wnsum>.panel{grid-column:span 12}}.wnsum .big{font-size:34px;font-weight:800}.wnbars{display:grid;gap:6px}.wnbar{display:grid;grid-template-columns:9em 1fr 2em;gap:8px;align-items:center;border:0;background:none;padding:2px 0;font:inherit;cursor:pointer;text-align:left;color:inherit}.wnbt{height:10px;border-radius:6px;background:color-mix(in srgb,var(--c1) 10%,transparent);overflow:hidden}.wnbt i{display:block;height:100%;background:var(--c1);border-radius:6px}.wnseg{display:inline-flex;gap:4px;margin:6px 0 4px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--c1) 8%,transparent)}.wnseg button{border:0;background:none;padding:8px 16px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer;color:inherit}.wnseg button[aria-selected=true]{background:var(--paper,#fff);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .wdrill .wt1{max-width:860px}.wdrill .wslot:not(.on){display:inline-block;vertical-align:bottom}.wdact{margin-top:16px;display:flex;gap:8px}.wdv{font-weight:700;font-size:18px;margin:14px 0 6px}.wdv.ok{color:#15803d}.wdv.no{color:#dc2626}
 .wtip{color:#555;text-align:center}
 .wdots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}.wdot{width:34px;height:34px;border-radius:50%;border:1px solid #c9cfc8;background:#fff;font:inherit;font-size:15px;cursor:pointer;color:#111}.wdot.done{background:#e8efff;border-color:#1d4ed8}.wdot.cur{outline:2px solid #1d4ed8;outline-offset:2px}
@@ -4735,20 +4735,44 @@ function wnoteSync(){   // 시험 기록에서 틀린 Task 1 문항을 모아요
     else if(!(e.seen||[]).includes(h.ts)){e.seen=[...(e.seen||[]),h.ts].slice(-20);e.n++;e.ts=Math.max(e.ts,h.ts);e.mine=x.mine;e.ok=0;e.done=false;ch=true}}));
   if(ch)WN.set(N);return N}
 function renderWNote(){setCrumb(['Writing','Task 1 오답 노트']);
-  const N=wnoteSync(),all=Object.values(N),open=all.filter(e=>!e.done),done=all.filter(e=>e.done);
-  const by={};open.forEach(e=>{const t=wt1Type(e.it);(by[t]=by[t]||[]).push(e)});
-  const types=Object.keys(by).sort((a,b)=>by[b].length-by[a].length);
+  const N=wnoteSync(),mode=store.get('wnmode','date');
+  /* 시험별 틀린 기록(날짜순) */
+  const tests=[...W.hist].filter(h=>(h.items||[]).some(x=>x.task===1&&!x.ok&&x.it)).sort((a,b)=>b.ts-a.ts);
+  const all=Object.values(N),open=all.filter(e=>!e.done);
+  const tyCnt={};tests.forEach(h=>h.items.forEach(x=>{if(x.task===1&&!x.ok&&x.it){const t=wt1Type(x.it);tyCnt[t]=(tyCnt[t]||0)+1}}));
+  const tyRank=Object.entries(tyCnt).sort((a,b)=>b[1]-a[1]),tot=tyRank.reduce((a,b)=>a+b[1],0),mx=tyRank.length?tyRank[0][1]:1;
+  const dt=ts=>{const d=new Date(ts);return `${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]}) ${d.toTimeString().slice(0,5)}`};
+  const st=it=>{const e=N[it.q];return e&&e.done?'<span class="wnst ok">정복</span>':'<span class="wnst">미해결</span>'};
+  const chip=it=>`<span class="wnty-chip">${esc(WT1TY[wt1Type(it)]||'')}</span>`;
+  const row=(x,extra='')=>`<li><div class="wnrh">${chip(x.it)}${st(x.it)}${extra}</div>
+      <div class="small muted">A: ${esc(x.it.q)}</div>
+      <div class="wnans"><span class="lab">정답</span> ${esc(wFull(x.it,x.it.ans))}</div>
+      <div class="wnans"><span class="lab">내 답</span> ${wMark(x)}</div></li>`;
   const AIS=store.get('wnoteai',{});
-  view.innerHTML=`<div class="cathead"><div><span class="badge">Task 1 · Build a Sentence</span><h1>오답 노트</h1>
-    <p>시험·연습에서 틀린 문항이 자동으로 모여요. 유형별로 다시 풀고, 같은 유형의 새 문제 10개(AI)를 <b>모두 맞힐 때까지</b> 반복해요. 노트에서 맞힌 문항은 「정복」으로 옮겨져요.</p></div></div>
-    ${!all.length?'<div class="panel ph"><div class="empty">아직 틀린 Task 1 문항이 없어요. 문제를 풀면 틀린 문항이 여기 모여요.</div></div>':''}
-    ${types.map(t=>{const L=by[t],ai=AIS[t];return `<section class="section"><div class="panel ph wnty">
-      <div class="wnth"><div><h2>${esc(WT1TY[t]||t)} <span class="muted small">${L.length}문항</span></h2><p class="small muted">${esc(WT1TYD[t]||'')}</p></div>
-        <div class="wnbtn"><button class="btn primary sm" data-re="${t}">틀린 문항 다시 풀기</button><button class="btn sm" data-ai="${t}">AI 유사 문제 10개${ai&&ai.items?` · ${ai.best||0}/${ai.items.length}`:''}</button></div></div>
-      <ul class="wnlist">${L.sort((a,b)=>b.ts-a.ts).map(e=>`<li><span class="wnq">${esc(wFull(e.it,e.it.ans))}</span><span class="small muted">틀린 횟수 ${e.n} · 내 답: ${esc((e.mine||[]).map(v=>v==null?'___':v).join(' '))}</span></li>`).join('')}</ul></div></section>`}).join('')}
-    ${done.length?`<section class="section"><details class="panel ph"><summary><b>정복한 문항</b> <span class="muted small">${done.length}</span></summary><ul class="wnlist">${done.map(e=>`<li><span class="wnq">${esc(wFull(e.it,e.it.ans))}</span><span class="small muted">${esc(WT1TY[wt1Type(e.it)]||'')}</span></li>`).join('')}</ul><button class="btn sm quiet" id="wnreset">정복 문항도 다시 노트에 넣기</button></details></section>`:''}`;
-  $$('[data-re]').forEach(b=>b.onclick=()=>{const t=b.dataset.re;wDrill(by[t].map(e=>e.it),{title:`${WT1TY[t]} · 틀린 문항 다시 풀기`,onRight:it=>{const N=WN.get(),e=N[it.q];if(e){e.ok=(e.ok||0)+1;e.done=true;WN.set(N)}},back:'#w-note'})});
-  $$('[data-ai]').forEach(b=>b.onclick=()=>wNoteAI(b.dataset.ai,by[b.dataset.ai]));
+  const head=`<div class="cathead"><div><span class="badge">Task 1 · Build a Sentence</span><h1>오답 노트</h1>
+      <p>틀린 문항을 시험 날짜별·문법 유형별로 모아요. 다시 풀어서 맞히면 「정복」, 같은 유형 AI 문제 10개는 다 맞힐 때까지 반복해요.</p></div></div>`;
+  if(!tests.length){view.innerHTML=head+'<div class="panel ph"><div class="empty">아직 틀린 Task 1 문항이 없어요. 문제를 풀면 틀린 문항이 여기 모여요.</div></div>';return}
+  const summary=`<div class="dash wnsum"><div class="panel ph c4"><div class="k small muted">틀린 문항</div><div class="v big">${all.length}<small class="muted"> 문항</small></div><div class="small muted">미해결 ${open.length} · 정복 ${all.length-open.length} · 시험 ${tests.length}회</div></div>
+      <div class="panel ph c8"><h2 style="margin-bottom:8px">자주 틀린 유형 <span class="small muted" style="font-weight:500">틀린 횟수 ${tot}번 기준</span></h2>
+        <div class="wnbars">${tyRank.slice(0,6).map(([t,n])=>`<button class="wnbar" data-goty="${t}"><span class="wnbl">${esc(WT1TY[t]||t)}</span><span class="wnbt"><i style="width:${Math.round(n/mx*100)}%"></i></span><b class="mono">${n}</b></button>`).join('')}</div></div></div>`;
+  const tabs=`<div class="seg wnseg" role="tablist"><button role="tab" data-m="date" aria-selected="${mode==='date'}">날짜별</button><button role="tab" data-m="type" aria-selected="${mode==='type'}">유형별</button></div>`;
+  let body='';
+  if(mode==='date')body=tests.map(h=>{const W1=h.items.filter(x=>x.task===1&&x.it),wr=W1.filter(x=>!x.ok);
+      return `<section class="section"><div class="panel ph"><div class="wnth"><div><h2>${dt(h.ts)}</h2><p class="small muted">${esc(h.title||'Writing')} · Task 1 ${W1.length-wr.length}/${W1.length} · 틀린 ${wr.length}문항</p></div>
+        <div class="wnbtn"><a class="btn sm quiet" href="#w-r-${h.ts}">시험 결과</a><button class="btn primary sm" data-rt="${h.ts}">이 시험 틀린 문항 다시 풀기</button></div></div>
+        <ul class="wnlist">${wr.map(x=>row(x)).join('')}</ul></div></section>`}).join('');
+  else{const by={};tests.forEach(h=>h.items.forEach(x=>{if(x.task!==1||x.ok||!x.it)return;const t=wt1Type(x.it);(by[t]=by[t]||{});const e=by[t][x.it.q]=by[t][x.it.q]||{x,ts:[]};e.ts.push(h.ts)}));
+    body=tyRank.map(([t])=>{const L=Object.values(by[t]||{}),ai=AIS[t],un=L.filter(e=>!(N[e.x.it.q]||{}).done).length;
+      return `<section class="section" id="wnty-${t}"><div class="panel ph"><div class="wnth"><div><h2>${esc(WT1TY[t]||t)} <span class="small muted">${L.length}문항 · ${tyCnt[t]}번 틀림 · 미해결 ${un}</span></h2><p class="small muted">${esc(WT1TYD[t]||'')}</p></div>
+        <div class="wnbtn"><button class="btn primary sm" data-re="${t}">틀린 문항 다시 풀기</button><button class="btn sm" data-ai="${t}">AI 유사 문제 10개${ai&&ai.items?` · 최고 ${ai.best||0}/${ai.items.length}`:''}</button></div></div>
+        <ul class="wnlist">${L.sort((a,b)=>Math.max(...b.ts)-Math.max(...a.ts)).map(e=>row(e.x,`<span class="small muted">${e.ts.sort((a,b)=>b-a).map(t=>dt(t).replace(/ \d\d:\d\d$/,'')).join(', ')}</span>`)).join('')}</ul></div></section>`}).join('')}
+  view.innerHTML=head+summary+tabs+body+`${all.some(e=>e.done)?'<p style="margin-top:16px"><button class="btn sm quiet" id="wnreset">정복 표시 모두 지우기</button></p>':''}`;
+  $$('.wnseg [data-m]').forEach(b=>b.onclick=()=>{store.set('wnmode',b.dataset.m);renderWNote()});
+  $$('[data-goty]').forEach(b=>b.onclick=()=>{store.set('wnmode','type');renderWNote();setTimeout(()=>$('#wnty-'+b.dataset.goty)?.scrollIntoView({behavior:'smooth',block:'start'}),30)});
+  const mark=it=>{const N=WN.get(),e=N[it.q];if(e){e.ok=(e.ok||0)+1;e.done=true;WN.set(N)}};
+  $$('[data-rt]').forEach(b=>b.onclick=()=>{const h=W.hist.find(h=>h.ts===+b.dataset.rt);wDrill(h.items.filter(x=>x.task===1&&!x.ok&&x.it).map(x=>x.it),{title:`${dt(h.ts)} 틀린 문항 다시 풀기`,onRight:mark,back:'#w-note'})});
+  $$('[data-re]').forEach(b=>b.onclick=()=>{const t=b.dataset.re,L=all.filter(e=>wt1Type(e.it)===t&&!e.done);wDrill((L.length?L:all.filter(e=>wt1Type(e.it)===t)).map(e=>e.it),{title:`${WT1TY[t]} · 틀린 문항 다시 풀기`,onRight:mark,back:'#w-note'})});
+  $$('[data-ai]').forEach(b=>b.onclick=()=>wNoteAI(b.dataset.ai,all.filter(e=>wt1Type(e.it)===b.dataset.ai)));
   $('#wnreset')?.addEventListener('click',()=>{const N=WN.get();Object.values(N).forEach(e=>e.done=false);WN.set(N);renderWNote()});
 }
 async function wNoteAI(t,L){
