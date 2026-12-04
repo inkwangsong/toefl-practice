@@ -428,7 +428,8 @@ i.t{background:var(--accent)}i.p{background:var(--burg)}
 .rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;margin-top:16px;align-items:start}
 @media (max-width:900px){.rgrid{grid-template-columns:1fr}}
 .sumlist{margin:0;padding-left:18px;display:grid;gap:8px;font-size:16px}
-.aiuse{padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;line-height:1.55}.airaw{flex-basis:100%;font-size:12px;color:var(--mute)}.airaw pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;font:inherit}#cefr{overflow-wrap:anywhere}
+.aiuse{padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;line-height:1.55}.rp-moved{text-decoration:underline wavy var(--bad);text-underline-offset:5px;color:var(--bad);font-weight:600}
+.airaw{flex-basis:100%;font-size:12px;color:var(--mute)}.airaw pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;font:inherit}#cefr{overflow-wrap:anywhere}
 .aibar{min-width:0;max-width:100%;overflow-wrap:anywhere;margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
 .ecat{padding:14px 0;border-top:1px solid var(--line)}.ecat:first-of-type{border-top:0}
 .ehead{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -5146,10 +5147,25 @@ Reply ONLY a JSON array in order: [{"note":"<in ${LANGNAME[S.cfg.fbLang]||LANGNA
 const wFull=(it,arr)=>{let k=0;const w=(it.parts||[]).map(p=>p==null?((arr||[])[k++]??'___'):p).join(' ').replace(/\s+([?.!,])/g,'$1');return w.charAt(0).toUpperCase()+w.slice(1)};
 const WT1CAT={wordorder:'어순',question:'의문문·간접의문문',relative:'관계사절',passive:'수동태',tense:'시제',verbform:'동사 형태',comparative:'비교급',gerund_inf:'동명사·to부정사',conj:'접속사·절 연결',preposition:'전치사',article:'관사',agreement:'수일치'};
 const WGCAT={article:'관사',preposition:'전치사',agreement:'수일치',tense:'시제',verbform:'동사 형태',plural:'단수·복수',wordform:'품사·어형',pronoun:'대명사',conj:'접속사·문장 연결',wordorder:'어순',collocation:'어휘·연어',spelling:'철자',punctuation:'구두점',register:'격식·톤',sentence:'문장 구조(런온·조각문)'};
+/* 단어 몇 개만 자리가 바뀐 경우: 어떤 단어가 어떻게 바뀌었는지 콕 집어 알려 줘요 */
+function wT1Swap(it,m){
+  const A=it.ans,bad=[];for(let i=0;i<A.length;i++)if(m[i]!==A[i])bad.push(i);
+  if(!bad.length||bad.length>3)return null;
+  const same=[...bad.map(i=>m[i])].sort().join('|')===[...bad.map(i=>A[i])].sort().join('|');if(!same)return null;
+  const lo=Math.max(0,bad[0]-1),hi=Math.min(A.length,bad[bad.length-1]+2);
+  const mineSeg=m.slice(bad[0],bad[bad.length-1]+1).join(' '),ansSeg=A.slice(lo,hi).join(' ');
+  const ing=bad.map(i=>A[i]).find(w=>/ing$/.test(w)),prev=A[bad[0]-1]||'';
+  let why='';
+  if(ing&&A.indexOf(ing)<Math.max(...bad)&&/^(finish|finished|enjoy|enjoyed|avoid|keep|kept|stop|stopped|mind|consider|considered|start|started|begin|began|quit|practice|suggest|suggested)$/i.test(prev))
+    why=` ${prev} 뒤에는 동명사(${ing})가 바로 오고, 그 뒤에 목적어가 와요.`;
+  else if(ing&&A.indexOf(ing)<Math.max(...bad))why=` -ing 동사(${ing}) 뒤에 목적어가 와요.`;
+  return {note:`“${mineSeg}” 순서가 바뀌었어요 → “${ansSeg}”.${why}`,category:'wordorder'};
+}
 function wT1Guess(it,mine){   // rule-based hint when there is no AI
   const s=' '+wnorm(wFull(it,it.ans))+' ',m=mine.filter(v=>v!=null);
   if(m.length<it.ans.length)return {note:'빈칸을 다 채우지 못했어요.',category:'wordorder'};
   const extra=m.find(w=>!it.ans.includes(w));if(extra)return {note:`“${extra}”는 쓰지 않는 단어(함정 보기)예요. 비슷한 형태의 다른 단어가 정답이에요.`,category:'verbform'};
+  {const sw=wT1Swap(it,m);if(sw){if(/ (know|wonder|ask|tell|sure|idea|explain|why|what|how|where|when|who|whether|if) \w+ \w+/.test(s)&&!/\?$/.test(wFull(it,it.ans).trim())&&/ (what|why|how|when|where|who|which|whether|if) /.test(s)){sw.note+=' 간접의문문은 “의문사 + 주어 + 동사” 순서예요.';sw.category='question'}return sw}}
   if(/ (what|why|how|when|where|who|which|whether|if) /.test(s)&&/\?$/.test(it.q)===false||/ (know|wonder|ask|tell|sure|idea|explain) (what|why|how|when|where|who|which|whether|if) /.test(s))return {note:'간접의문문은 “의문사 + 주어 + 동사” 순서예요 (예: why he couldn’t arrive).',category:'question'};
   if(/ (who|which|that|whose) /.test(s))return {note:'관계사절의 위치와 순서를 확인하세요 (명사 바로 뒤에 who/which/that + 동사).',category:'relative'};
   if(/ (be|been|being|is|are|was|were) \w+ed /.test(s))return {note:'수동태 “be + p.p.” 덩어리를 먼저 묶어 보세요.',category:'passive'};
@@ -5159,7 +5175,7 @@ function wT1Guess(it,mine){   // rule-based hint when there is no AI
 function renderWResults(r,fresh){
   setCrumb(['Writing','결과',r.title]);
   const t1=r.items.filter(x=>x.task===1),t2=r.items.find(x=>x.task===2),t3=r.items.find(x=>x.task===3);
-  t1.forEach(x=>{if(!x.tip)x.tip=x.ok?null:wT1Guess(x.it,x.mine)});
+  t1.forEach(x=>{if(!x.tip||(!x.ok&&/^주어 → 동사 → 목적어/.test(x.tip.note||'')))x.tip=x.ok?null:wT1Guess(x.it,x.mine)});
   [t2,t3].forEach(x=>{if(x&&!x.sc)x.sc=wLocal(x.task,x.it,x.text)});
   view.innerHTML=`<div class="pagehead"><div><h1>${esc(r.title)}</h1><p>${new Date(r.ts).toLocaleString()}${r.partial?' · 중간에 종료(쓴 답만 채점)':''}</p></div>
     <div class="row" style="margin-left:auto"><button class="btn" id="wagain">다시 풀기</button><a class="btn quiet" href="#w-hist">기록으로</a></div></div>
@@ -5199,7 +5215,7 @@ function renderWResults(r,fresh){
     t1.forEach((x,i)=>{const d=el(`<details class="aitem" ${x.ok?'':'open'}><summary><span class="sbadge sm" data-s="${x.ok?5:0}">${x.ok?'O':'X'}</span><span class="aq"><span class="small muted">Task 1 · Q${pad2(i+1)}</span><span class="atx">${esc(x.it.q)}</span></span></summary><div class="abody">
       <div class="lab">정답</div><p class="rp-sent">${esc(wFull(x.it,x.it.ans))}</p>
       ${x.ok?'':`<div class="lab">내 답</div><p class="rp-sent">${wMark(x)}</p><p class="rp-tip">${esc(x.tip?x.tip.note:'')}</p>`}
-      ${x.it.tip?`<div class="wtipbox"><b>선생님 암기 패턴</b><p>${esc(x.it.tip).replace(/ \/ /g,'<br>')}</p></div>`:''}</div></details>`);host.appendChild(d)});
+      ${x.it.tip?`<div class="wtipbox"><b>이 문제 선생님 포인트</b><p>${esc(x.it.tip).replace(/ \/ /g,'<br>')}</p></div>`:''}</div></details>`);host.appendChild(d)});
     [t2,t3].forEach(x=>{if(!x)return;const j=x.sc||{},s=j.score;
       const d=el(`<details class="aitem" open><summary><span class="sbadge sm" data-s="${s??''}">${s??'?'}</span><span class="aq"><span class="small muted">Task ${x.task} · ${WTASK[x.task]} ${j.ai?`<span class="src ai">${esc(j.ai)} AI</span>`:j.est?'<span class="src">자동 추정</span>':''}</span><span class="atx">${esc(x.task===2?x.it.subject||x.it.situation:x.it.ptext)}</span></span></summary><div class="abody">
         <div class="lab">내 답안 · ${wwc(x.text)}단어</div><pre class="wans">${esc(x.text||'(작성한 내용 없음)')}</pre>
@@ -5236,7 +5252,8 @@ function renderWResults(r,fresh){
   if(fresh&&AI.ready()&&!r.ai)runAI();else aiBar(r.ai?'done':'idle');
 }
 function wMark(x){   // mark the student's words that sit in the wrong place
-  return (x.mine||[]).map((w,i)=>w==null?'<ins class="rp-add">___</ins>':w===x.it.ans[i]?esc(w):`<span class="rp-sub"><s>${esc(w)}</s><ins>${esc(x.it.ans[i]||'')}</ins></span>`).join(' ');
+  /* 자리만 바뀐 단어는 빨간 밑줄만(정답 문장은 바로 위에 있어요). 쓰면 안 되는 단어만 지우고 고쳐 보여 줘요 */
+  return (x.mine||[]).map((w,i)=>w==null?'<ins class="rp-add">___</ins>':w===x.it.ans[i]?esc(w):x.it.ans.includes(w)?`<span class="rp-moved">${esc(w)}</span>`:`<span class="rp-sub"><s>${esc(w)}</s><ins>${esc(x.it.ans[i]||'')}</ins></span>`).join(' ');
 }
 function wSaveGrammar(j){
   const E=store.get('werrs',[]),d=new Date().toISOString().slice(0,10);
