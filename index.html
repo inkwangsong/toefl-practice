@@ -7132,12 +7132,12 @@ function hmGrapesHTML(){const subj=HM_SUBJ.map(s=>[s,hmBoard(s.k)]).filter(([,g]
 function hmBoardWire(root){$$('.hbtab',root).forEach(b=>b.onclick=()=>{const k=b.dataset.bt,cur=store.get('hmbtab','')===k?'':k;store.set('hmbtab',cur);
   $$('.hbtab',root).forEach(x=>x.setAttribute('aria-selected',String(x.dataset.bt===cur)));$$('.bpane',root).forEach(x=>x.hidden=x.dataset.bp!==cur)})}
 /* 교재 메인: 그 과목 진도표를 접어서. 단원 요약만 보이고, 펼치면 세트 칸 */
-function hmBookBoard(k){const s=HM_SUBJ.find(x=>x.k===k),G=hmBoard(k);if(!s||!G.length)return '';const all=G.flatMap(g=>g.items),done=all.filter(x=>x.p>=.999).length,open=store.get('hmbopen:'+k,true);
+function hmBookBoard(k){const s=HM_SUBJ.find(x=>x.k===k),G=hmBoard(k);if(!s||!G.length)return '';const all=G.flatMap(g=>g.items),done=all.filter(x=>x.p>=.999).length,open=store.get('hmbopen2:'+k,false);
   return `<details class="panel c12 hmboard bbook" style="--sc:${s.c}" data-bk="${k}" ${open?'open':''}><summary><span class="hmic">${ICON(s.ic)}</span><b>진도표</b><span class="mono">${done}<small>/${all.length}</small></span>
     <span class="bchips">${G.map(g=>{const gd=g.items.filter(x=>x.p>=.999).length,p=g.items.length?gd/g.items.length:0;return `<span class="bchip ${p>=1?'full':''}" style="--bp:${Math.round(p*100)}%" title="${esc(g.label)} ${gd}/${g.items.length}">${esc(g.label.length>24?g.label.slice(0,23)+'…':g.label)}</span>`}).join('')}</span><span class="bmore small muted">펼치기</span></summary>
     <div class="board"><div class="bsub" style="--sc:${s.c}"><div class="small muted" style="margin:2px 0 6px">${HM_BLEG}</div>${hmBoardRows(G)}</div></div></details>`}
 function hmBookBoardAdd(k){try{const d=$('#view .dash');if(!d||$('.bbook',d))return;const html=hmBookBoard(k);if(!html)return;const at=$('.kpis',d)||$('.welcome',d);if(at)at.insertAdjacentHTML('afterend',html);else d.insertAdjacentHTML('afterbegin',html);
-  const el=$('.bbook',d);el.addEventListener('toggle',()=>store.set('hmbopen:'+k,el.open))}catch(e){}}
+  const el=$('.bbook',d);el.addEventListener('toggle',()=>store.set('hmbopen2:'+k,el.open))}catch(e){}}
 (function(){const W=(n,k)=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(...a){const r=f.apply(this,a);hmBookBoardAdd(typeof k==='function'?k(...a):k);return r}};
   W('rlDash',sec=>sec);W('renderWDash','w');W('renderDash','s');W('vcDash','v')})();
 function hmStat(k){
