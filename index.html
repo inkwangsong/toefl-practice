@@ -3450,9 +3450,11 @@ function renderLnb(cur){
   const catLink=c=>{const d=doneCount(c),n=c.sets.length;return `<a class="nl sub" href="#${c.id}" ${cur===c.id?'aria-current="page"':''}><span>${esc(c.label)}<span class="sl">${esc(c.sub)}${catPages(c)?' · '+catPages(c):''}</span></span><span class="cnt ${d===n?'full':''}">${d}/${n}</span></a>`};
   $('#lnb').innerHTML=`<a class="brand" href="#home"><span class="mk">iBT</span><span>TOEFL Practice<small>Speaking · Hackers Intermediate</small></span></a>
     ${link('home','◧','메인')}${link('mock','▶','실전 모의고사',`<span class="cnt">${MOCKS.length+1}</span>`)}
+    <div class="navgrp keep"><div class="gh">내 학습</div>${link('history','☰','응시 기록',`<span class="cnt">${S.hist.length}</span>`)}</div>
+    <div class="navgrp keep"><div class="gh">연습 도구</div>${link('tpl','✎','답변 템플릿 연습',`<span class="cnt">6</span>`)}</div>
     <div class="navgrp"><div class="gh">Task 1 · Listen and Repeat</div>${CATS.filter(c=>c.task===1).map(catLink).join('')}</div>
-    <div class="navgrp"><div class="gh">Task 2 · Take an Interview</div>${link('tpl','✎','답변 템플릿 연습',`<span class="cnt">6</span>`)}${CATS.filter(c=>c.task===2).map(catLink).join('')}</div>
-    <div class="navgrp"><div class="gh">내 학습</div>${link('history','☰','응시 기록',`<span class="cnt">${S.hist.length}</span>`)}${link('settings','⚙','설정')}</div>
+    <div class="navgrp"><div class="gh">Task 2 · Take an Interview</div>${CATS.filter(c=>c.task===2).map(catLink).join('')}</div>
+    ${link('settings','⚙','설정')}
     <div class="lnbfoot">Hackers Updated TOEFL Speaking Intermediate (6th) 음성·교재 기반 연습용</div>`;
   $$('#lnb a').forEach(a=>a.addEventListener('click',()=>toggleLnb(false)));
 }
@@ -3466,12 +3468,14 @@ function lnbEnhance(){const l=$('#lnb');if(!l)return;
     const k=gh.textContent.trim(),n=g.querySelectorAll(':scope>a').length,cur=!!g.querySelector('[aria-current="page"]');
     gh.innerHTML=`<span class="chev" aria-hidden="true">${ICON('chev')}</span><span>${esc(k)}</span><span class="gn">${n}</span>`;
     gh.setAttribute('role','button');gh.tabIndex=0;
-    const fold=cur?false:(k in NAVF?NAVF[k]:(n>5&&k!=='내 학습'&&k!=='과목'));g.classList.toggle('fold',fold);gh.setAttribute('aria-expanded',String(!fold));
-    const t=()=>{const f=!g.classList.contains('fold');g.classList.toggle('fold',f);gh.setAttribute('aria-expanded',String(!f));NAVF[k]=f;store.set('navfold',NAVF)};
+    const last=store.get('navlast:'+(document.documentElement.dataset.sec||''),''),hasLast=!!(last&&g.querySelector(`a[href="${last}"]`));const fold=g.classList.contains('keep')?false:cur?false:hasLast?false:!(!l.querySelector('[aria-current="page"]')&&!$$('.navgrp:not(.keep)',l).some(x=>x.querySelector(`a[href="${last}"]`))&&g===l.querySelector('.navgrp:not(.keep)'));g.classList.toggle('fold',fold);gh.setAttribute('aria-expanded',String(!fold));
+    const t=()=>{const f=!g.classList.contains('fold');g.classList.toggle('fold',f);gh.setAttribute('aria-expanded',String(!f))};
     gh.onclick=t;gh.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}};
   });
   const c=l.querySelector('[aria-current="page"]');if(c&&l.scrollHeight>l.clientHeight){const r=c.getBoundingClientRect(),lr=l.getBoundingClientRect();if(r.bottom>lr.bottom||r.top<lr.top)l.scrollTop+=r.top-lr.top-l.clientHeight/2+r.height/2}}
 new MutationObserver(lnbEnhance).observe($('#lnb'),{childList:true});
+/* 마지막으로 연 교재 단원을 기억해요: 메뉴를 열면 그 단원 묶음만 펼쳐져요 */
+addEventListener('hashchange',()=>{const h='#'+location.hash.slice(1);const a=$(`#lnb .navgrp:not(.keep) a[href="${h}"]`);if(a)store.set('navlast:'+(document.documentElement.dataset.sec||''),h)});
 
 function msecSync(){const h=location.hash.slice(1)||'start';   /* an empty address is the landing page, not Speaking (#home) */
   const k=/^(rd|rb)/.test(h)?'r':/^ls/.test(h)?'l':/^w($|-)/.test(h)?'w':/^vc($|-)/.test(h)?'v':/^(settings|bg|start)/.test(h)?'':'s';
@@ -4687,9 +4691,11 @@ function renderWLnb(cur){
   const link=(href,ic,label,extra='')=>`<a class="nl" href="#${href}" ${cur===href?'aria-current="page"':''}><span class="ic" aria-hidden="true">${NAVIC(ic)}</span><span>${label}</span>${extra}</a>`;
   const catLink=c=>{const d=wdone(c),n=c.sets.length;return `<a class="nl sub" href="#${c.id}" ${cur===c.id?'aria-current="page"':''}><span>${esc(c.label)}<span class="sl">${esc(c.sub)}${catPages(c)?' · '+catPages(c):''}</span></span><span class="cnt ${n&&d===n?'full':''}">${d}/${n}</span></a>`};
   $('#lnb').innerHTML=`<a class="brand" href="#w"><span class="mk">iBT</span><span>TOEFL Practice<small>Writing · Hackers Intermediate</small></span></a>${secSwitch(true)}
-    ${link('w','◧','메인')}${link('w-mock','▶','실전 모의고사',`<span class="cnt">${WCATS.filter(c=>c.kind==='full').reduce((n,c)=>n+c.sets.length,0)+1}</span>`)}${(()=>{const n=Object.values(store.get('wnote',{})).filter(e=>!e.done&&(e.mine||[]).some(v=>v!=null&&v!=='')).length;return link('w-note','✕','Task 1 오답 노트',n?`<span class="cnt">${n}</span>`:'')})()}${link('w-type','⌨','따라 쓰기 (템플릿 필사)')}
-    ${[1,2,3].map(t=>`<div class="navgrp"><div class="gh">Task ${t} · ${WTASK[t]}</div>${t===2?link('w-tpl2','✎','이메일 템플릿 연습'):t===3?link('w-tpl3','✎','토론 템플릿 연습'):''}${WCATS.filter(c=>c.task===t).map(catLink).join('')}</div>`).join('')}
-    <div class="navgrp"><div class="gh">내 학습</div>${link('w-hist','☰','응시 기록',`<span class="cnt">${W.hist.length}</span>`)}${link('settings','⚙','설정')}</div>
+    ${link('w','◧','메인')}${link('w-mock','▶','실전 모의고사',`<span class="cnt">${WCATS.filter(c=>c.kind==='full').reduce((n,c)=>n+c.sets.length,0)+1}</span>`)}
+    <div class="navgrp keep"><div class="gh">내 학습</div>${link('w-hist','☰','응시 기록',`<span class="cnt">${W.hist.length}</span>`)}${(()=>{const n=Object.values(store.get('wnote',{})).filter(e=>!e.done&&(e.mine||[]).some(v=>v!=null&&v!=='')).length;return link('w-note','✕','오답 노트 (Task 1)',n?`<span class="cnt">${n}</span>`:'')})()}</div>
+    <div class="navgrp keep"><div class="gh">연습 도구</div>${link('w-tpl2','✎','이메일 템플릿 연습')}${link('w-tpl3','✎','토론 템플릿 연습')}${link('w-type','⌨','따라 쓰기 (템플릿 필사)')}</div>
+    ${[1,2,3].map(t=>`<div class="navgrp"><div class="gh">Task ${t} · ${WTASK[t]}</div>${WCATS.filter(c=>c.task===t).map(catLink).join('')}</div>`).join('')}
+    ${link('settings','⚙','설정')}
     <div class="lnbfoot">Hackers Updated TOEFL Writing Intermediate 교재 기반 연습용</div>`;
   $$('#lnb a').forEach(a=>a.addEventListener('click',()=>toggleLnb(false)));
 }
@@ -5701,9 +5707,10 @@ function rlLnb(sec,cur){const S_=RLSEC[sec],P=S_.pre;
   const link=(href,ic,label,extra='')=>`<a class="nl" href="#${href}" ${cur===href?'aria-current="page"':''}><span class="ic" aria-hidden="true">${NAVIC(ic)}</span><span>${label}</span>${extra}</a>`;
   const best=id=>{const h=RLH.hist.filter(x=>x.set===id);return h.length?Math.max(...h.map(x=>x.ok))+'/'+h[0].n:'—'};
   $('#lnb').innerHTML=`<a class="brand" href="#${P}"><span class="mk">iBT</span><span>TOEFL Practice<small>${S_.name} · ${S_.sub}</small></span></a>${secSwitch(sec)}${rlIsR(sec)?`<div class="rlvsw" role="tablist" aria-label="리딩 교재 선택"><a href="#rd" role="tab" aria-selected="${sec==='r'}"><b>중급</b><small>Intermediate</small></a><a href="#rb" role="tab" aria-selected="${sec==='r2'}"><b>기본</b><small>Updated Reading</small></a></div>`:''}
-   ${link(P,'◧','메인')}${(()=>{let n=0;try{const N=RLN.get(),K=new Set();rlNoteItems(sec).forEach(g=>g.items.forEach(x=>{if(!(N[x.key]||{}).done)K.add(x.key)}));n=K.size}catch(e){}return link(P+'-note','✕','오답 노트',n?`<span class="cnt">${n}</span>`:'')})()}
+   ${link(P,'◧','메인')}
+   <div class="navgrp keep"><div class="gh">내 학습</div>${link(P+'-hist','☰','풀이 기록',`<span class="cnt">${RLH.hist.filter(x=>x.sec===sec).length}</span>`)}${(()=>{let n=0;try{const N=RLN.get(),K=new Set();rlNoteItems(sec).forEach(g=>g.items.forEach(x=>{if(!(N[x.key]||{}).done)K.add(x.key)}));n=K.size}catch(e){}return link(P+'-note','✕','오답 노트',n?`<span class="cnt">${n}</span>`:'')})()}${link(P+'-voc','★','단어장',`<span class="cnt">${Object.values(RLH.voc).filter(v=>v.sec===sec).length}</span>`)}</div>
    ${[...rlGroups(sec)].map(([k,ss])=>`<div class="navgrp"><div class="gh">${esc(RLCAT[k]||k)}</div>${ss.map(s=>`<a class="nl sub" href="#${P}-s-${s.id}" ${cur===P+'-s-'+s.id?'aria-current="page"':''}><span>${esc(s.title.replace(/ · Hackers /,' · '))}<span class="sl">${esc((s.page||'').split(' · ')[0])}</span></span><span class="cnt">${best(s.id)}</span></a>`).join('')}</div>`).join('')}
-   <div class="navgrp"><div class="gh">내 학습</div>${link(P+'-hist','☰','풀이 기록',`<span class="cnt">${RLH.hist.filter(x=>x.sec===sec).length}</span>`)}${link(P+'-voc','★','단어장',`<span class="cnt">${Object.values(RLH.voc).filter(v=>v.sec===sec).length}</span>`)}${link('settings','⚙','설정')}</div>
+   ${link('settings','⚙','설정')}
    <div class="lnbfoot">${esc(S_.book)} 교재 기반 연습용</div>`;
   $$('#lnb a').forEach(a=>a.addEventListener('click',()=>toggleLnb(false)));
   const t=$('.btabs');if(t)t.innerHTML=`<a href="#${P}">${ICON(P==='ls'?'listen':'read')}메인</a><a href="#${P}-hist">${ICON('list')}기록</a><a href="#${P}-voc">${ICON('star')}단어장</a>`;
@@ -6843,9 +6850,11 @@ secSwitch=function(w){const cur=w===true?'w':w===false?'s':w==='r2'?'r':w;const 
 function vcLnb(cur){const link=(href,ic,label,extra='')=>`<a class="nl" href="#${href}" ${cur===href?'aria-current="page"':''}><span class="ic" aria-hidden="true">${NAVIC(ic)}</span><span>${label}</span>${extra}</a>`;
   const day=d=>{const ws=vcDay(d),k=ws.filter(w=>vcSt(w)==='known').length;return `<a class="nl sub" href="#vc-d-${d}" ${cur==='vc-d-'+d?'aria-current="page"':''}><span>Day ${String(d).padStart(2,'0')}<span class="sl">${ws.length}단어</span></span><span class="cnt ${k&&k===ws.length?'full':''}">${k}/${ws.length}</span></a>`};
   $('#lnb').innerHTML=`<a class="brand" href="#vc"><span class="mk">iBT</span><span>TOEFL Practice<small>Vocab · Hackers TOEFL VOCA</small></span></a>${secSwitch('v')}
-   ${link('vc','◧','메인')}${link('vc-rev','↻','오늘의 복습',`<span class="cnt">${vcDue().length}</span>`)}${link('vc-miss','✕','모름 · 애매',`<span class="cnt">${VC.data.filter(w=>vcSt(w)==='learning'||vcSt(w)==='unsure').length}</span>`)}${link('vc-sp','✍','철자 오답 노트',`<span class="cnt">${vcSpMiss().length}</span>`)}${link('vc-find','⌕','단어 검색')}
+   ${link('vc','◧','메인')}${link('vc-rev','↻','오늘의 복습',`<span class="cnt">${vcDue().length}</span>`)}
+   <div class="navgrp keep"><div class="gh">내 학습</div>${link('vc-miss','✕','모름 · 애매',`<span class="cnt">${VC.data.filter(w=>vcSt(w)==='learning'||vcSt(w)==='unsure').length}</span>`)}${link('vc-sp','✍','철자 오답 노트',`<span class="cnt">${vcSpMiss().length}</span>`)}</div>
+   <div class="navgrp keep"><div class="gh">연습 도구</div>${link('vc-find','⌕','단어 검색')}${link('vc-bk','💾','기록 옮기기 · 백업')}</div>
    ${[[1,10],[11,20],[21,30]].map(([a,b])=>`<div class="navgrp"><div class="gh">Day ${a}–${b}</div>${Array.from({length:b-a+1},(_,i)=>day(a+i)).join('')}</div>`).join('')}
-   <div class="navgrp"><div class="gh">내 학습</div>${link('vc-bk','💾','기록 옮기기 · 백업')}${link('settings','⚙','설정')}</div>
+   ${link('settings','⚙','설정')}
    <div class="lnbfoot">해커스 토플 보카 30일 · VocaDay 단어 데이터</div>`;
   $$('#lnb a').forEach(a=>a.addEventListener('click',()=>toggleLnb(false)));
   const t=$('.btabs');if(t)t.innerHTML=`<a href="#vc">${ICON('vocab')}메인</a><a href="#vc-rev">${ICON('refresh')}복습</a><a href="#vc-find">${ICON('search')}검색</a>`}
