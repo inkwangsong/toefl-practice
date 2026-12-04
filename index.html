@@ -2106,7 +2106,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border
 .bbook{padding:12px 16px}.bbook>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;flex-wrap:wrap}.bbook>summary::-webkit-details-marker{display:none}
 .bbook>summary .hmic{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 14%,transparent);color:var(--sc)}.bbook>summary .hmic .i{width:15px;height:15px}
 .bbook>summary .mono{font-weight:800;color:var(--sc)}.bbook>summary .mono small{color:var(--mute);font-weight:600}
-.bchips{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:0}
+.bchips{display:flex;flex-direction:row;flex-wrap:wrap;gap:5px;flex:1;min-width:0;align-items:center}.bbook>summary .bmore{margin-left:auto}@media (max-width:820px){.bbook .bchips{order:9;flex:1 1 100%}}
 .bchip{font-size:11.5px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 20%,transparent) var(--bp),transparent var(--bp));color:var(--ink2,var(--ink));white-space:nowrap}
 .bchip.full{background:color-mix(in srgb,var(--sc) 85%,transparent);color:#fff;border-color:transparent}
 .bbook .bmore::after{content:' ▾'}.bbook[open] .bmore{font-size:0}.bbook[open] .bmore::after{font-size:12px;content:'접기 ▴'}
@@ -4811,21 +4811,23 @@ function wNoteMake(arr,t){   // AI 응답을 앱의 Task 1 문항 모양으로 �
     it.tiles=[...bl,...(d?[d]:[])].map(v=>({v,r:Math.random()})).sort((a,b)=>a.r-b.r).map(o=>o.v);return it}).filter(Boolean).slice(0,10)}
 /* 한 문항씩 풀기: 단어 카드를 눌러 채우고 「확인」. until이면 틀린 문항만 다시, 다 맞힐 때까지 */
 function wDrill(items,o){
+  const wireBack=()=>$$('[data-back]',view).forEach(a=>a.onclick=e=>{e.preventDefault();if(location.hash===o.back)route();else location.hash=o.back});
   let queue=items.slice(),round=1,i=0,right=0,wrong=[],firstScore=null;
   const draw=()=>{if(i>=queue.length){
       const sc=queue.length-wrong.length;if(firstScore==null)firstScore=sc;
-      if(o.until&&wrong.length){view.innerHTML=`<div class="cathead"><div><a class="small" href="${o.back}">← 오답 노트</a><h1>${esc(o.title)}</h1></div></div><div class="panel ph wdrill"><h2>${round}회차: ${sc} / ${queue.length}</h2><p>틀린 ${wrong.length}문항만 다시 풀어요. 다 맞히면 끝나요.</p><button class="btn primary" id="wdnext">틀린 문항 다시 풀기</button></div>`;
-        $('#wdnext').onclick=()=>{queue=wrong;wrong=[];i=0;round++;draw()};return}
+      if(o.until&&wrong.length){view.innerHTML=`<div class="cathead"><div><a class="small" href="${o.back}" data-back="1">← 오답 노트</a><h1>${esc(o.title)}</h1></div></div><div class="panel ph wdrill"><h2>${round}회차: ${sc} / ${queue.length}</h2><p>틀린 ${wrong.length}문항만 다시 풀어요. 다 맞히면 끝나요.</p><button class="btn primary" id="wdnext">틀린 문항 다시 풀기</button></div>`;
+        wireBack();$('#wdnext').onclick=()=>{queue=wrong;wrong=[];i=0;round++;draw()};return}
       o.onEnd&&o.onEnd(firstScore);
-      view.innerHTML=`<div class="cathead"><div><a class="small" href="${o.back}">← 오답 노트</a><h1>${esc(o.title)}</h1></div></div><div class="panel ph wdrill"><h2>${o.until?'🎯 모두 맞혔어요!':`끝! ${sc} / ${queue.length}`}</h2><p>${o.until?`${round}회차 만에 ${items.length}문제를 모두 맞혔어요. 처음 점수 ${firstScore}/${items.length}.`:wrong.length?'틀린 문항은 노트에 그대로 남아 있어요.':'맞힌 문항은 「정복」으로 옮겨졌어요.'}</p><a class="btn primary" href="${o.back}">오답 노트로</a></div>`;return}
+      view.innerHTML=`<div class="cathead"><div><a class="small" href="${o.back}" data-back="1">← 오답 노트</a><h1>${esc(o.title)}</h1></div></div><div class="panel ph wdrill"><h2>${o.until?'🎯 모두 맞혔어요!':`끝! ${sc} / ${queue.length}`}</h2><p>${o.until?`${round}회차 만에 ${items.length}문제를 모두 맞혔어요. 처음 점수 ${firstScore}/${items.length}.`:wrong.length?'틀린 문항은 노트에 그대로 남아 있어요.':'맞힌 문항은 「정복」으로 옮겨졌어요.'}</p><a class="btn primary" href="${o.back}" data-back="1">오답 노트로</a></div>`;wireBack();return}
     const it=queue[i],slots=it.ans.map(()=>null);
     const paint=(checked)=>{const used=new Set(slots.filter(v=>v!=null));let k=-1;
-      view.innerHTML=`<div class="cathead"><div><a class="small" href="${o.back}">← 오답 노트</a><h1>${esc(o.title)}</h1><p class="small muted">${round>1?round+'회차 · ':''}${i+1} / ${queue.length}</p></div></div>
+      view.innerHTML=`<div class="cathead"><div><a class="small" href="${o.back}" data-back="1">← 오답 노트</a><h1>${esc(o.title)}</h1><p class="small muted">${round>1?round+'회차 · ':''}${i+1} / ${queue.length}</p></div></div>
       <div class="panel ph wdrill"><div class="wt1"><div class="wchat"><div class="wsp a"><span class="av">A</span><p>${esc(it.q)}</p></div>
         <div class="wsp b"><span class="av">B</span><div class="wresp">${it.parts.map(p=>p==null?(()=>{const kk=++k,v=slots[kk];return v!=null?`<button class="wslot on" data-k="${kk}">${esc(it.tiles[v])}</button>`:`<span class="wslot" data-k="${kk}"></span>`})():`<span class="wfix">${esc(p)}</span>`).join(' ')}</div></div></div>
         ${checked?'':`<div class="wtiles">${it.tiles.map((t,kk)=>`<button class="wtile" data-t="${kk}" ${used.has(kk)?'disabled':''}>${esc(t)}</button>`).join('')}</div>`}
         <div id="wdres"></div>
         <div class="wdact">${checked?`<button class="btn primary" id="wdgo">${i+1<queue.length?'다음 문항':'결과 보기'}</button>`:`<button class="btn primary" id="wdchk" ${slots.includes(null)?'disabled':''}>확인</button>`}</div></div></div>`;
+      wireBack();
       if(!checked){$$('.wtile').forEach(b=>b.onclick=()=>{const s=slots.indexOf(null);if(s<0)return;slots[s]=+b.dataset.t;paint()});
         $$('.wslot.on').forEach(b=>b.onclick=()=>{slots[+b.dataset.k]=null;paint()});
         $('#wdchk').onclick=()=>{const mine=slots.map(v=>it.tiles[v]),ok=mine.every((w,j)=>w===it.ans[j]);if(ok){right++;o.onRight&&o.onRight(it)}else wrong.push(it);
