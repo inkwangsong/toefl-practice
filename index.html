@@ -3687,21 +3687,24 @@ const tplStyle=()=>{const v=store.get('tplStyle',null);return v==='basic'||v==='
 const tplBAOn=a=>a!==6&&tplStyle()==='ba';
 /* 선생님 문장 → 자연스러운 말. 뼈대·예시·질문별 모범 답안에 같은 규칙을 써요 */
 function natTpl(v,a){if(!v)return v;let x=String(v)
-  .replace('This is extremely important for people like me.',"That's a big deal for someone like me.")
-  .replace('This reminds me of a personal experience that I had.','That actually reminds me of my own experience.')
-  .replace(/^Well, if I have to choose, /,'Honestly, ').replace(/^The rationale behind this is that /,'The thing is, ')
-  .replace(/However, it was/g,'But it was').replace(/So now, /g,'Long story short, now ');
-  x=x.replace(/^(All things considered|For all these reasons|For these reasons), /,a===5?'At the end of the day, ':a===6?'So yeah, ':"That's why ");
-  return x.replace(/\b(is|are) (definitely )?the best choice\b/,(m,v,d)=>v+' '+(d||'')+'the way to go')}
+  .replace('This is extremely important for people like me.','That really resonates with me.')
+  .replace('This reminds me of a personal experience that I had.','I can speak to this from experience.')
+  .replace(/^Well, if I have to choose, /,'If I had to choose, ').replace("Well, I totally agree / I'd prefer","Well, I totally agree / I'd have to go with").replace(/^Well, I'd prefer (?!to )/,"I'd have to go with ")
+  .replace(/^The main reason is that /,'The way I see it, ').replace(/^The rationale behind this is that /,"Here's why: ")
+  .replace(/However, it was/g,'But looking back, it was').replace(/So now, /g,'These days, ');
+  const m=x.match(/^(All things considered|For all these reasons|For these reasons), (.*)$/);
+  if(m){let r=m[2];if(a===5)x='Ultimately, '+r.replace(/\b(is|are) the way to go\b/,'$1 the right choice');else if(a===6)x='So all in all, '+r;
+    else if(/\b(my|our|their) (favorite|top choice|choice)\b|popular here/.test(r))x="That's why "+r.replace(/\bdefinitely /,'');else{if(!/^I\b/.test(r))r=r.charAt(0).toLowerCase()===r.charAt(0)||/^[A-Z]{2}/.test(r)?r:r.charAt(0).toLowerCase()+r.slice(1);x="That's why I firmly believe "+r.replace(/\bdefinitely /,'')}}
+  return x}
 function tplSteps(q){
   const t=q&&q.tpl;if(!t)return null;const A=ADDON[t.a],N=v=>tplStyle()==='nat'?natTpl(v,t.a):v;
   if(t.a===6)return [t.t,t.b,A.tr,t.be,t.af+' '+persona6()+(t.l?' '+t.l:''),t.c].map(N);
   return [t.t,t.b,A.tr,personaBase()+(t.l?' '+t.l:''),t.c].map(N);
 }
 function stepsHtml(a,steps,cls=''){return `<ol class="tsteps ${cls}">${steps.map((v,i)=>`<li data-k="${i}"><span class="tsn">Step ${i+1}. ${esc(stepNames(a)[i])}</span><span class="tsv">${esc(v)}</span></li>`).join('')}</ol>`}
-const STEPRE=[/\b(honestly|if i (have|had) to (choose|pick)|i'?d say|i'?d go with|i totally agree|i (would )?prefer|i'?d prefer|i agree|i disagree|well,)/i,/(the main reason is|the rationale behind|the thing is|this is mainly because|mainly because|largely because)/i,/(extremely important for (people|someone) like me|big deal for (people|someone) like me|hits home|reminds me of|let me (tell|talk)|personal experience)/i,/(product manager|project manager|stanford|\bmba\b)/i,/(all things considered|for (all )?these reasons|that'?s why|the way to go|at the end of the day|so yeah)/i];
+const STEPRE=[/\b(honestly|if i (have|had) to (choose|pick)|i'?d say|i'?d (have to )?go with|i totally agree|i (would )?prefer|i'?d prefer|i agree|i disagree|well,)/i,/(the main reason is|the rationale behind|the thing is|the way i see it|here'?s why|this is mainly because|mainly because|largely because)/i,/(extremely important for (people|someone) like me|big deal for (people|someone) like me|resonates with me|speak to this from experience|hits home|reminds me of|let me (tell|talk)|personal experience)/i,/(product manager|project manager|stanford|\bmba\b)/i,/(all things considered|for (all )?these reasons|that'?s why|the way to go|at the end of the day|so yeah|firmly believe|ultimately|all in all)/i];
 const STEPRE6=[STEPRE[0],STEPRE[1],STEPRE[2],/(years? ago|in the past|used to|last year|when i was)/i,/(so now|long story short|these days|now i)/i,STEPRE[4]];
-const STEPREBA=[STEPRE[0],STEPRE[1],STEPRE[2],/(years? ago|in the past|used to|last year|so now|long story short|these days|now i)/i,STEPRE[4]];
+const STEPREBA=[STEPRE[0],STEPRE[1],STEPRE[2],/(years? ago|in the past|used to|last year|looking back|so now|long story short|these days|now i)/i,STEPRE[4]];
 function checkSteps(a,text){const re=a==='ba'?STEPREBA:a===6?STEPRE6:STEPRE;return re.map(r=>r.test(text||''))}
 /* drop the interviewer's small talk ("Thank you… I see.") so the list shows the actual question */
 function qCore(t){const ss=t.match(/[^.?!]+[.?!]*/g)||[t];let k=0;const intro=/(thank|i appreciate|i'?d like to|i would like to|i have (some|a few|one|just)|i just have|i'?m conducting|i am going|i'?m interested|today,? i|let me ask|here'?s my|here is the|one (more|last) question|last question|move on to|now,? i'?d like|next,? i'?d like|next,? please share)/i;
@@ -3757,7 +3760,7 @@ function renderTplPractice(a){
         <div class="panel ph tplskel"><h3 class="tplh"><span class="tpln">1</span>템플릿 뼈대 떠올리기 <span class="small muted">(굵은 부분은 그대로 말해요)</span></h3>
           <p class="small rule">${ba?'<b>인칭 규칙</b> Step 1·2는 <b>질문의 주어 그대로</b>, Step 3 Bridge(Let me talk about my personal experience.)부터 <b>나로 전환</b>해 Before → After로 말하고, After 끝에서 <b>내 목표</b>와 이어요. Step 5에서 질문에 대한 답을 다시 말해요.':a===6?'<b>인칭 규칙</b> 경험 질문이라 처음부터 "나"로 말해요. After 끝의 페르소나로 지금 습관을 정당화하고, Closing에서 질문에 대한 답을 다시 말해요.':'<b>인칭 규칙</b> Step 1·2는 <b>질문의 주어 그대로</b> (Do you…? → I / Should students…? → students / Do people…? → people). Step 3 "people like me"에서 <b>나로 전환</b>, Step 4 끝 "So …" 한 문장으로 질문 주제에 다시 연결, Step 5에서 질문에 대한 답을 다시 말해요.'}</p>
           <div class="tplsty"><span class="small muted">뼈대·모범 답안</span><div class="seg" id="tplsty" role="group" aria-label="뼈대와 모범 답안 보기 방식">${[['basic','기본'],['nat','자연스럽게'],...(a!==6?[['ba','Before & After']]:[])].map(([v,l])=>`<button data-v="${v}" aria-pressed="${(ba?'ba':sty==='nat'?'nat':'basic')===v}">${l}</button>`).join('')}</div>
-            <span class="small muted tplstyhint">${ba?'Step 4를 질문마다 맞춘 경험담 + 내 목표로 말해요':sty==='nat'?'선생님 뼈대 그대로, 원어민이 자주 쓰는 쉬운 연결어로 바꿨어요 (Honestly · The thing is · That\'s why · Long story short…)':'선생님 템플릿 원문 그대로예요'}</span></div>${ba||a===6?baBankHTML():''}
+            <span class="small muted tplstyhint">${ba?'Step 4를 질문마다 맞춘 경험담 + 내 목표로 말해요':sty==='nat'?'선생님 뼈대 그대로, 인터뷰·발표에서 원어민이 자주 쓰는 표현으로 바꿨어요 (The way I see it · That really resonates with me · That\'s why I firmly believe…)':'선생님 템플릿 원문 그대로예요'}</span></div>${ba||a===6?baBankHTML():''}
           <ol class="tsteps skel">${stepNames(SK).map((nm,i)=>`<li data-k="${i}"><span class="tsn">Step ${i+1}. ${esc(nm)}</span><span class="tsv">${esc(skel(i))}</span></li>`).join('')}</ol></div>
         <div class="panel ph" id="recbox">
           <h2 class="tplh"><span class="tpln">2</span>45초 답변 녹음</h2>
@@ -3936,7 +3939,7 @@ function tplPrompt(a,q,text){
   const A=ADDON[a],model=q.tpl?tplSteps(q).join(' '):'';
   return `You are a strict but kind TOEFL iBT (2026) Speaking rater and coach. Task: "Take an Interview" — one 45-second answer. The student uses a memorized template.
 OFFICIAL-STYLE RUBRIC (0-5): 5 = fully answers the question, clear and fluent, well developed, accurate grammar and vocabulary; 4 = mostly clear and on topic, some lapses in connection or language that rarely hurt meaning; 3 = on topic but limited development, frequent pauses, pronunciation or grammar limits clarity; 2 = minimal support, limited intelligibility, relies on the question's words; 1 = barely related to the question or mostly unintelligible; 0 = no answer, not English, or off topic.
-MOST IMPORTANT: an answer that does not directly answer THIS question is off topic. Person rule: Steps 1-2 keep the question's subject (asked about "you" → I; about students/people/companies → that group); Step 3 ("people like me") switches to the speaker; the persona ends with one "So …" sentence linking back to the question; the closing restates the answer. Using "me/my" in Step 1 for a question about other people is a weakness to point out. The student may use the teacher's wording or natural spoken connectors (Honestly, The thing is, That's a big deal for someone like me, Long story short, That's why, At the end of the day, So yeah); both are fine for this interview task, do not mark them as too informal. The template must be bent to the question: the first sentence answers the question, and the persona part must link back to the question's subject (e.g., "So …") before the closing restates the answer.
+MOST IMPORTANT: an answer that does not directly answer THIS question is off topic. Person rule: Steps 1-2 keep the question's subject (asked about "you" → I; about students/people/companies → that group); Step 3 ("people like me") switches to the speaker; the persona ends with one "So …" sentence linking back to the question; the closing restates the answer. Using "me/my" in Step 1 for a question about other people is a weakness to point out. The student may use the teacher's wording or natural interview-style connectors (I'd have to go with, The way I see it, Here's why, That really resonates with me, I can speak to this from experience, Looking back, These days, That's why I firmly believe, Ultimately, All in all); both are fine for this interview task, do not mark them as too informal. The template must be bent to the question: the first sentence answers the question, and the persona part must link back to the question's subject (e.g., "So …") before the closing restates the answer.
 TEMPLATE "${A.n}: ${A.en}" steps: ${stepNames(a).map((n,i)=>`(${i+1}) ${n}`).join(' ')}. Example: ${exOf(a).join(' ')}
 QUESTION: "${q.text}"
 ${model?`MODEL ANSWER for reference (about 85 words, fits 45 seconds): ${model}`:''}
