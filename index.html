@@ -5289,9 +5289,9 @@ function renderWHist(){
   setCrumb(['Writing','응시 기록']);
   const H=[...W.hist].reverse();
   view.innerHTML=`<div class="cathead"><div><h1>Writing 응시 기록</h1><p>행을 누르면 그때의 답안과 채점·첨삭을 다시 볼 수 있어요.</p></div></div>
-    ${H.length?`<div class="panel"><table class="htab"><thead><tr><th>날짜</th><th>시험</th><th>Task 1</th><th>Task 2</th><th>Task 3</th><th>밴드</th></tr></thead><tbody>
-    ${H.map(h=>`<tr class="wrow" tabindex="0" data-ts="${h.ts}"><td>${new Date(h.ts).toLocaleDateString()}</td><td>${esc(h.title)}${h.partial?' <span class="small muted">(중간 종료)</span>':''}</td><td class="mono">${h.t1?h.t1.c+'/'+h.t1.n:'–'}</td><td class="mono">${h.t2??'–'}</td><td class="mono">${h.t3??'–'}</td><td class="mono">${h.band?h.band.toFixed(1):'–'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">아직 기록이 없어요. 모의고사를 한 번 풀면 여기에 쌓여요.</div>'}`;
-  $$('.wrow').forEach(r=>{r.onclick=()=>location.hash='w-r-'+r.dataset.ts;r.onkeydown=e=>{if(e.key==='Enter')r.click()}});
+    ${H.length?`<div class="panel tablewrap"><table class="hist"><thead><tr><th>날짜</th><th>시험</th><th>Task 1</th><th>Task 2</th><th>Task 3</th><th>밴드</th><th></th></tr></thead><tbody>
+    ${H.map(h=>`<tr class="wrow hrow" tabindex="0" data-ts="${h.ts}" data-w="1" title="결과 다시 보기"><td class="small">${new Date(h.ts).toLocaleDateString()}</td><td>${esc(h.title)}${h.partial?' <span class="small muted">(중간 종료)</span>':''}</td><td class="mono">${h.t1?h.t1.c+'/'+h.t1.n:'–'}</td><td class="mono">${h.t2??'–'}</td><td class="mono">${h.t3??'–'}</td><td class="mono">${h.band?h.band.toFixed(1):'–'}</td><td class="small" style="color:var(--accent);white-space:nowrap">보기 →</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">아직 기록이 없어요. 모의고사를 한 번 풀면 여기에 쌓여요.</div>'}`;
+  $$('.wrow').forEach(r=>{r.onclick=e=>{e.stopPropagation();location.hash='w-r-'+r.dataset.ts};r.onkeydown=e=>{if(e.key==='Enter')r.click()}});
 }
 
 /* ---------- template model answers ---------- */
