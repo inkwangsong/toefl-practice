@@ -1,6 +1,6 @@
 // app shell cache. GitHub Pages' CDN keeps index.html for ~10 minutes, so a tiny ver.txt (never cached) tells us when a new build is out;
 // then index.html is fetched with that version in the query string, which the CDN has never seen, so it comes fresh.
-const C='toefl-shell-xmas2026b',SHELL=['./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-180.png','./pretendard.woff2'];
+const C='toefl-shell-xmas2026c',SHELL=['./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-180.png','./pretendard.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL).catch(()=>{})));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
 const isIndex=u=>u.pathname.endsWith('/')||u.pathname.endsWith('/index.html');
