@@ -4687,7 +4687,7 @@ function renderWLnb(cur){
   const link=(href,ic,label,extra='')=>`<a class="nl" href="#${href}" ${cur===href?'aria-current="page"':''}><span class="ic" aria-hidden="true">${NAVIC(ic)}</span><span>${label}</span>${extra}</a>`;
   const catLink=c=>{const d=wdone(c),n=c.sets.length;return `<a class="nl sub" href="#${c.id}" ${cur===c.id?'aria-current="page"':''}><span>${esc(c.label)}<span class="sl">${esc(c.sub)}${catPages(c)?' · '+catPages(c):''}</span></span><span class="cnt ${n&&d===n?'full':''}">${d}/${n}</span></a>`};
   $('#lnb').innerHTML=`<a class="brand" href="#w"><span class="mk">iBT</span><span>TOEFL Practice<small>Writing · Hackers Intermediate</small></span></a>${secSwitch(true)}
-    ${link('w','◧','메인')}${link('w-mock','▶','실전 모의고사',`<span class="cnt">${WCATS.filter(c=>c.kind==='full').reduce((n,c)=>n+c.sets.length,0)+1}</span>`)}${(()=>{const n=Object.values(store.get('wnote',{})).filter(e=>!e.done).length;return link('w-note','✕','Task 1 오답 노트',n?`<span class="cnt">${n}</span>`:'')})()}${link('w-type','⌨','따라 쓰기 (템플릿 필사)')}
+    ${link('w','◧','메인')}${link('w-mock','▶','실전 모의고사',`<span class="cnt">${WCATS.filter(c=>c.kind==='full').reduce((n,c)=>n+c.sets.length,0)+1}</span>`)}${(()=>{const n=Object.values(store.get('wnote',{})).filter(e=>!e.done&&(e.mine||[]).some(v=>v!=null&&v!=='')).length;return link('w-note','✕','Task 1 오답 노트',n?`<span class="cnt">${n}</span>`:'')})()}${link('w-type','⌨','따라 쓰기 (템플릿 필사)')}
     ${[1,2,3].map(t=>`<div class="navgrp"><div class="gh">Task ${t} · ${WTASK[t]}</div>${t===2?link('w-tpl2','✎','이메일 템플릿 연습'):t===3?link('w-tpl3','✎','토론 템플릿 연습'):''}${WCATS.filter(c=>c.task===t).map(catLink).join('')}</div>`).join('')}
     <div class="navgrp"><div class="gh">내 학습</div>${link('w-hist','☰','응시 기록',`<span class="cnt">${W.hist.length}</span>`)}${link('settings','⚙','설정')}</div>
     <div class="lnbfoot">Hackers Updated TOEFL Writing Intermediate 교재 기반 연습용</div>`;
@@ -4730,16 +4730,18 @@ const wt1Type=it=>{const t=window.CX&&CX.why&&CX.why.wt1t;return (t&&t[it.q])||i
 const WN={get(){return store.get('wnote',{})},set(v){store.set('wnote',v)}};
 function wnoteSync(){   // 시험 기록에서 틀린 Task 1 문항을 모아요. 노트에서 맞혀야 “정복”돼요
   const N=WN.get();let ch=false;
-  W.hist.forEach(h=>(h.items||[]).forEach(x=>{if(x.task!==1||x.ok||!x.it||!x.it.q)return;const k=x.it.q,e=N[k];
+  const wAtt=x=>(x.mine||[]).some(v=>v!=null&&v!=='');Object.keys(N).forEach(k=>{if(!wAtt(N[k])){delete N[k];ch=true}});
+  W.hist.forEach(h=>(h.items||[]).forEach(x=>{if(x.task!==1||x.ok||!x.it||!x.it.q||!wAtt(x))return;const k=x.it.q,e=N[k];
     if(!e){N[k]={it:x.it,mine:x.mine,ts:h.ts,n:1,seen:[h.ts],ok:0};ch=true}
     else if(!(e.seen||[]).includes(h.ts)){e.seen=[...(e.seen||[]),h.ts].slice(-20);e.n++;e.ts=Math.max(e.ts,h.ts);e.mine=x.mine;e.ok=0;e.done=false;ch=true}}));
   if(ch)WN.set(N);return N}
 function renderWNote(){setCrumb(['Writing','Task 1 오답 노트']);
   const N=wnoteSync(),mode=store.get('wnmode','date');
   /* 시험별 틀린 기록(날짜순) */
-  const tests=[...W.hist].filter(h=>(h.items||[]).some(x=>x.task===1&&!x.ok&&x.it)).sort((a,b)=>b.ts-a.ts);
+  const wAt=x=>(x.mine||[]).some(v=>v!=null&&v!==''),wBad=x=>x.task===1&&!x.ok&&x.it&&wAt(x);
+  const tests=[...W.hist].filter(h=>(h.items||[]).some(wBad)).sort((a,b)=>b.ts-a.ts);
   const all=Object.values(N),open=all.filter(e=>!e.done);
-  const tyCnt={};tests.forEach(h=>h.items.forEach(x=>{if(x.task===1&&!x.ok&&x.it){const t=wt1Type(x.it);tyCnt[t]=(tyCnt[t]||0)+1}}));
+  const tyCnt={};tests.forEach(h=>h.items.forEach(x=>{if(wBad(x)){const t=wt1Type(x.it);tyCnt[t]=(tyCnt[t]||0)+1}}));
   const tyRank=Object.entries(tyCnt).sort((a,b)=>b[1]-a[1]),tot=tyRank.reduce((a,b)=>a+b[1],0),mx=tyRank.length?tyRank[0][1]:1;
   const dt=ts=>{const d=new Date(ts);return `${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]}) ${d.toTimeString().slice(0,5)}`};
   const st=it=>{const e=N[it.q];return e&&e.done?'<span class="wnst ok">정복</span>':'<span class="wnst">미해결</span>'};
@@ -4757,11 +4759,11 @@ function renderWNote(){setCrumb(['Writing','Task 1 오답 노트']);
         <div class="wnbars">${tyRank.slice(0,6).map(([t,n])=>`<button class="wnbar" data-goty="${t}"><span class="wnbl">${esc(WT1TY[t]||t)}</span><span class="wnbt"><i style="width:${Math.round(n/mx*100)}%"></i></span><b class="mono">${n}</b></button>`).join('')}</div></div></div>`;
   const tabs=`<div class="seg wnseg" role="tablist"><button role="tab" data-m="date" aria-selected="${mode==='date'}">날짜별</button><button role="tab" data-m="type" aria-selected="${mode==='type'}">유형별</button></div>`;
   let body='';
-  if(mode==='date')body=tests.map(h=>{const W1=h.items.filter(x=>x.task===1&&x.it),wr=W1.filter(x=>!x.ok);
+  if(mode==='date')body=tests.map(h=>{const W1=h.items.filter(x=>x.task===1&&x.it),wr=W1.filter(wBad);
       return `<section class="section"><div class="panel ph"><div class="wnth"><div><h2>${dt(h.ts)}</h2><p class="small muted">${esc(h.title||'Writing')} · Task 1 ${W1.length-wr.length}/${W1.length} · 틀린 ${wr.length}문항</p></div>
         <div class="wnbtn"><a class="btn sm quiet" href="#w-r-${h.ts}">시험 결과</a><button class="btn primary sm" data-rt="${h.ts}">이 시험 틀린 문항 다시 풀기</button></div></div>
         <ul class="wnlist">${wr.map(x=>row(x)).join('')}</ul></div></section>`}).join('');
-  else{const by={};tests.forEach(h=>h.items.forEach(x=>{if(x.task!==1||x.ok||!x.it)return;const t=wt1Type(x.it);(by[t]=by[t]||{});const e=by[t][x.it.q]=by[t][x.it.q]||{x,ts:[]};e.ts.push(h.ts)}));
+  else{const by={};tests.forEach(h=>h.items.forEach(x=>{if(!wBad(x))return;const t=wt1Type(x.it);(by[t]=by[t]||{});const e=by[t][x.it.q]=by[t][x.it.q]||{x,ts:[]};e.ts.push(h.ts)}));
     body=tyRank.map(([t])=>{const L=Object.values(by[t]||{}),ai=AIS[t],un=L.filter(e=>!(N[e.x.it.q]||{}).done).length;
       return `<section class="section" id="wnty-${t}"><div class="panel ph"><div class="wnth"><div><h2>${esc(WT1TY[t]||t)} <span class="small muted">${L.length}문항 · ${tyCnt[t]}번 틀림 · 미해결 ${un}</span></h2><p class="small muted">${esc(WT1TYD[t]||'')}</p></div>
         <div class="wnbtn"><button class="btn primary sm" data-re="${t}">틀린 문항 다시 풀기</button><button class="btn sm" data-ai="${t}">AI 유사 문제 10개${ai&&ai.items?` · 최고 ${ai.best||0}/${ai.items.length}`:''}</button></div></div>
@@ -4770,7 +4772,7 @@ function renderWNote(){setCrumb(['Writing','Task 1 오답 노트']);
   $$('.wnseg [data-m]').forEach(b=>b.onclick=()=>{store.set('wnmode',b.dataset.m);renderWNote()});
   $$('[data-goty]').forEach(b=>b.onclick=()=>{store.set('wnmode','type');renderWNote();setTimeout(()=>$('#wnty-'+b.dataset.goty)?.scrollIntoView({behavior:'smooth',block:'start'}),30)});
   const mark=it=>{const N=WN.get(),e=N[it.q];if(e){e.ok=(e.ok||0)+1;e.done=true;WN.set(N)}};
-  $$('[data-rt]').forEach(b=>b.onclick=()=>{const h=W.hist.find(h=>h.ts===+b.dataset.rt);wDrill(h.items.filter(x=>x.task===1&&!x.ok&&x.it).map(x=>x.it),{title:`${dt(h.ts)} 틀린 문항 다시 풀기`,onRight:mark,back:'#w-note'})});
+  $$('[data-rt]').forEach(b=>b.onclick=()=>{const h=W.hist.find(h=>h.ts===+b.dataset.rt);wDrill(h.items.filter(wBad).map(x=>x.it),{title:`${dt(h.ts)} 틀린 문항 다시 풀기`,onRight:mark,back:'#w-note'})});
   $$('[data-re]').forEach(b=>b.onclick=()=>{const t=b.dataset.re,L=all.filter(e=>wt1Type(e.it)===t&&!e.done);wDrill((L.length?L:all.filter(e=>wt1Type(e.it)===t)).map(e=>e.it),{title:`${WT1TY[t]} · 틀린 문항 다시 풀기`,onRight:mark,back:'#w-note'})});
   $$('[data-ai]').forEach(b=>b.onclick=()=>wNoteAI(b.dataset.ai,all.filter(e=>wt1Type(e.it)===b.dataset.ai)));
   $('#wnreset')?.addEventListener('click',()=>{const N=WN.get();Object.values(N).forEach(e=>e.done=false);WN.set(N);renderWNote()});
@@ -5996,7 +5998,7 @@ const RLN={get(){return store.get('rlnote',{})},set(v){store.set('rlnote',v)}};
 function rlNoteItems(sec){   // 기록에서 틀린 문항을 모아요: 시험(ts)별 묶음
   const sets=RLD[sec]||[],byId=new Map(sets.map(s=>[s.id,s])),out=[];
   RLH.hist.filter(h=>h.sec===sec&&h.res).sort((a,b)=>b.ts-a.ts).forEach(h=>{const set=byId.get(h.set);if(!set)return;
-    const wr=h.res.filter(r=>!r.ok);if(!wr.length)return;
+    const wr=h.res.filter(r=>!r.ok&&r.my!=null&&String(r.my).trim()!=='');if(!wr.length)return;
     const items=wr.map(r=>{const b=set.blocks.find(b=>b.qs.some(q=>q.n===r.n));if(!b)return null;const q=b.qs.find(q=>q.n===r.n);return {key:sec+'|'+set.id+'|'+q.n,set,b,q,my:r.my,t:rlTyK(q.t)}}).filter(Boolean);
     if(items.length)out.push({h,set,items})});
   return out}
