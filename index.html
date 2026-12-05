@@ -3674,15 +3674,22 @@ function renderCat(c){
 /* 페르소나 세 가지: MBA / AI 석사 / 신학 (아직 정하지 못해서 모두). 듣고 싶은 수업을 하나씩 콕 집어 넣었어요 */
 const PTRACK={
  mba:{l:'MBA',p:"As an IT product manager with ten years of experience, I'm aiming for a Stanford MBA, where I want to take Interpersonal Dynamics to become a better leader. Every day after work, I study for the TOEFL and GRE.",
-  p6:"This works for me because, as an IT product manager aiming for a Stanford MBA, I study for the TOEFL and GRE every day after work.",
+  p6:"This works for me because I study for an MBA every day after work.",
   hook:{1:" So every dollar counts for that tuition.",2:" So getting information fast is everything.",3:" So my career always comes first.",4:" And an MBA is all about networking.",5:" So every minute really counts."}},
  ai:{l:'AI 석사',p:"As an IT product manager with ten years of experience, I'm applying to the Oxford Internet Institute, where I want to take Digital Ethics to learn how AI should be governed. Every day after work, I study for the TOEFL.",
-  p6:"This works for me because, as an IT product manager applying for a master's in AI and society, I study for the TOEFL every day after work.",
+  p6:"This works for me because I study for a master's in AI every day after work.",
   hook:{1:" So every dollar counts, because tuition in the UK isn't cheap.",2:" So keeping up with AI news fast is everything.",3:" So my next career step always comes first.",4:" And grad school is all about meeting the right people.",5:" So every minute really counts."}},
  th:{l:'신학',p:"As an IT product manager with ten years of experience, I'm applying to Westminster Theological Seminary, where I want to take apologetics to learn how faith answers today's questions. Every day after work, I study for the TOEFL.",
-  p6:"This works for me because, as an IT product manager applying to seminary, I study for the TOEFL every day after work.",
+  p6:"This works for me because I prepare for seminary every day after work.",
   hook:{1:" So every dollar counts, because seminary isn't cheap.",2:" So finding trustworthy information fast is everything.",3:" So my next calling always comes first.",4:" And seminary is all about community.",5:" So every minute really counts."}}};
 const ptrack=()=>{const v=store.get('ptrack','mba');return PTRACK[v]?v:'mba'};
+/* 모범 답안 Step 4는 짧은 소개 한 문장 + 질문에 맞춘 한 문장. 긴 페르소나(과목 이름·학교)는 질문과 상관없는 이야기로 새기 쉬워서 설정의 내 페르소나를 쓸 때만 넣어요 */
+const PLEAD={mba:"I'm an IT product manager preparing for an MBA after work.",ai:"I'm an IT product manager preparing for a master's in AI after work.",th:"I'm an IT product manager preparing for seminary after work."};
+const pLead=()=>(S.cfg['persona'+PTK()]||'').trim()||PLEAD[ptrack()];
+const pLink=l=>String(l||'').replace(/^So,? (as an IT PM|as a PM|as an IT product manager), /i,'So ').replace(/^As (an IT PM|a PM), /,'').replace(/^So ([a-z])/,(m,c)=>'So '+c);
+/* 질문이 나 자신에 대한 것인지(내 선호·습관) 사람들·사회에 대한 것인지에 따라 Step 3 다리를 골라요 */
+const tplPersonal=t=>/\b(me|my|us|our)\b/i.test(t)||/^Well, (yes, )?(I|my friends and I)('d| usually| generally| want| keep| like| watch| prefer| pick| start| shop| contact| focus)\b(?! say)(?! think)/.test(t);
+const TBR_GEN='Let me talk about my personal experience.';
 const PTK=()=>({mba:'',ai:'Ai',th:'Th'})[ptrack()];
 const pdef=()=>PTRACK[ptrack()].p,p6def=()=>PTRACK[ptrack()].p6;
 const personaBase=()=>(S.cfg['persona'+PTK()]||'').trim()||pdef();
@@ -3722,7 +3729,7 @@ const BA_BANK=[['Bridge (경험담으로 넘어가기)',BA_BRIDGES.slice()],
   ['Before: 왜 별로였는지',['But looking back, it was terrible because …','But looking back, it was not time-efficient because …','But looking back, it was not cost-efficient because …','But looking back, it was detrimental to my grades because …','But looking back, it would be detrimental to my health / career.']],
   ['After: 지금 + 내 목표 연결',["These days, I … every day,","because I'm preparing for a Stanford MBA.","and it really helps me reach my goal."]]];
 function baBankHTML(){return `<details class="babank"><summary><b>표현 바꿔 끼우기</b> <span class="small muted">수업에서 배운 Bridge·평가 표현</span></summary>${BA_BANK.map(([h,L])=>`<div class="babk"><span class="small muted">${esc(h)}</span><div>${L.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div></div>`).join('')}</details>`}
-const exOf=a=>ADDON[a].ex.map(v=>v.startsWith('§P|')?personaBase()+' '+v.slice(3):v.replace('§P6',persona6())).map(v=>aiSw(v)).map(v=>tplStyle()==='nat'?natTpl(v,+a):v);
+const exOf=a=>ADDON[a].ex.map(v=>v.startsWith('§P|')?pLead()+' '+v.slice(3):v.replace('§P6',persona6())).map(v=>aiSw(v)).map(v=>tplStyle()==='nat'?natTpl(v,+a):v);
 const STEPN={ba:['Topic','Add-on Bridge','Experience Bridge','Before & After + 내 목표','Closing'],1:['Topic','Add-on Bridge','Transition Bridge','Persona Story','Closing'],5:['Topic','Connection','Transition Bridge','Persona Story','Closing'],6:['Topic','Connection','Transition Bridge','Before','After','Closing']};
 const stepNames=a=>STEPN[a]||STEPN[1];
 /* 템플릿 보기 방식: basic(선생님 원본) · nat(원어민이 자주 쓰는 쉬운 말) · ba(Step 4를 Before & After로) */
@@ -3731,7 +3738,7 @@ const tplBAOn=a=>a!==6&&tplStyle()==='ba';
 /* 선생님 문장 → 자연스러운 말. 뼈대·예시·질문별 모범 답안에 같은 규칙을 써요 */
 function natTpl(v,a){if(!v)return v;let x=String(v)
   .replace('This is extremely important for people like me.','That really resonates with me.')
-  .replace('This reminds me of a personal experience that I had.','I can speak to this from experience.')
+  .replace('This reminds me of a personal experience that I had.','I can speak to this from experience.').replace('Let me talk about my personal experience.','I can speak to this from experience.')
   .replace(/^Well, if I have to choose, /,'If I had to choose, ').replace("Well, I totally agree / I'd prefer","Well, I totally agree / I'd have to go with").replace(/^Well, I'd prefer (?!to )/,"I'd have to go with ")
   .replace(/^The main reason is that /,'The way I see it, ').replace(/^The rationale behind this is that /,"Here's why: ")
   .replace(/However, it was/g,'But looking back, it was').replace(/So now, /g,'These days, ');
@@ -3742,7 +3749,7 @@ function natTpl(v,a){if(!v)return v;let x=String(v)
 function tplSteps(q){
   const t=q&&q.tpl;if(!t)return null;const A=ADDON[t.a],N=v=>{v=aiSw(v);return tplStyle()==='nat'?natTpl(v,t.a):v};
   if(t.a===6)return [t.t,t.b,A.tr,t.be,t.af+' '+persona6()+(t.l?' '+t.l:''),t.c].map(N);
-  return [t.t,t.b,A.tr,personaBase()+(t.l?' '+t.l:''),t.c].map(N);
+  return [t.t,t.b,tplPersonal(t.t)?A.tr:TBR_GEN,pLead()+(t.l?' '+pLink(t.l):''),t.c].map(N);
 }
 function stepsHtml(a,steps,cls=''){return `<ol class="tsteps ${cls}">${steps.map((v,i)=>`<li data-k="${i}"><span class="tsn">Step ${i+1}. ${esc(stepNames(a)[i])}</span><span class="tsv">${esc(v)}</span></li>`).join('')}</ol>`}
 const STEPRE=[/\b(honestly|if i (have|had) to (choose|pick)|i'?d say|i'?d (have to )?go with|i totally agree|i (would )?prefer|i'?d prefer|i agree|i disagree|well,)/i,/(the main reason is|the rationale behind|the thing is|the way i see it|here'?s why|this is mainly because|mainly because|largely because)/i,/(extremely important for (people|someone) like me|big deal for (people|someone) like me|resonates with me|speak to this from experience|hits home|reminds me of|let me (tell|talk)|personal experience)/i,/(product manager|project manager|stanford|\bmba\b)/i,/(all things considered|for (all )?these reasons|that'?s why|the way to go|at the end of the day|so yeah|firmly believe|ultimately|all in all)/i];
@@ -3800,14 +3807,8 @@ function renderTplPractice(a){
         <div class="panel ph tplq" id="tplq"><div class="row"><span class="small muted">${esc(catOf(cur.set).label)} · ${esc(setName(cur.set))} · Q${qn+1} · 교재 ${esc(cur.set.page||'')}</span><span style="margin-left:auto;display:flex;gap:6px"><button class="btn sm" id="pickq">☰ 질문 목록에서 고르기</button><button class="btn sm quiet" id="nextq">랜덤 ↻</button></span></div>
           <div class="tplqrow"><button class="btn" id="playq">▶ 질문 듣기</button><button class="btn quiet sm" id="showq">${store.get('tplQHide',false)?'질문 글 보기':'질문 글 숨기기'}</button></div>
           <p class="tqq" id="qtext" ${store.get('tplQHide',false)?'hidden':''}>${esc(cur.q.text)}</p>${cur.q.tpl.a!==a?`<p class="small" style="margin:8px 0 0;color:var(--burg)">이 질문의 모범 답안은 ${esc(ADDON[cur.q.tpl.a].n)} (${esc(ADDON[cur.q.tpl.a].k)})로 만들어졌어요. 지금은 ${esc(A.n)} 뼈대로 연습해요.</p>`:''}</div>
-        <div class="panel ph tplskel"><h3 class="tplh"><span class="tpln">1</span>템플릿 뼈대 떠올리기 <span class="small muted">(굵은 부분은 그대로 말해요)</span></h3>
-          <p class="small rule">${ba?'<b>인칭 규칙</b> Step 1·2는 <b>질문의 주어 그대로</b>, Step 3 Bridge(Let me talk about my personal experience.)부터 <b>나로 전환</b>해 Before → After로 말하고, After 끝에서 <b>내 목표</b>와 이어요. Step 5에서 질문에 대한 답을 다시 말해요.':a===6?'<b>인칭 규칙</b> 경험 질문이라 처음부터 "나"로 말해요. After 끝의 페르소나로 지금 습관을 정당화하고, Closing에서 질문에 대한 답을 다시 말해요.':'<b>인칭 규칙</b> Step 1·2는 <b>질문의 주어 그대로</b> (Do you…? → I / Should students…? → students / Do people…? → people). Step 3 "people like me"에서 <b>나로 전환</b>, Step 4 끝 "So …" 한 문장으로 질문 주제에 다시 연결, Step 5에서 질문에 대한 답을 다시 말해요.'}</p>
-          <div class="tplsty"><span class="small muted">뼈대·모범 답안</span><div class="seg" id="tplsty" role="group" aria-label="뼈대와 모범 답안 보기 방식">${[['basic','기본'],['nat','자연스럽게'],...(a!==6?[['ba','Before & After']]:[])].map(([v,l])=>`<button data-v="${v}" aria-pressed="${(ba?'ba':sty==='nat'?'nat':'basic')===v}">${l}</button>`).join('')}</div>
-            <span class="small muted">내 목표</span><div class="seg" id="tpltrk" role="group" aria-label="페르소나 목표">${Object.entries(PTRACK).map(([k,v])=>`<button data-v="${k}" aria-pressed="${ptrack()===k}">${v.l}</button>`).join('')}</div>
-            <span class="small muted tplstyhint">${ba?'Step 4를 질문마다 맞춘 경험담 + 내 목표로 말해요 (Looking back · These days)':sty==='nat'?'선생님 뼈대 그대로, 인터뷰·발표에서 원어민이 자주 쓰는 표현으로 바꿨어요 (The way I see it · That really resonates with me · That\'s why I firmly believe…)':'선생님 템플릿 원문 그대로예요'}</span></div>${ba||a===6?baBankHTML():''}
-          <ol class="tsteps skel">${stepNames(SK).map((nm,i)=>`<li data-k="${i}"><span class="tsn">Step ${i+1}. ${esc(nm)}</span><span class="tsv">${esc(skel(i))}</span></li>`).join('')}</ol></div>
         <div class="panel ph" id="recbox">
-          <h2 class="tplh"><span class="tpln">2</span>45초 답변 녹음</h2>
+          <h2 class="tplh"><span class="tpln">1</span>45초 답변 녹음</h2>
           <div class="row"><span class="small">준비 시간</span><div class="seg" id="prep">${[0,15,30].map(v=>`<button data-v="${v}" aria-pressed="${prep===v}">${v?v+'초':'없음(실전)'}</button>`).join('')}</div></div>
           <div class="recstate" id="rs"><div class="rt" id="rt"><div class="h">RESPONSE TIME</div><div class="v" id="rtv">00:00:45</div></div><div class="meter" id="meter" hidden>${'<i></i>'.repeat(12)}</div><div class="cue" id="cue"></div></div>
           <div class="recbtns"><button class="btn primary lg" id="recgo">${rec?'● 다시 답변하기':'● 답변 시작'}</button>
@@ -3815,8 +3816,14 @@ function renderTplPractice(a){
           <p class="small muted" id="rechint" style="margin:0;text-align:center"></p>
           <div id="fbk"></div>
         </div>
-        <div class="panel ph tplans"><h3 class="tplh"><span class="tpln">3</span>모범 답안과 비교 <span class="small muted">(녹음한 뒤에 열어 보세요)</span></h3>
-          <details id="tplans" ${rec&&!rec.busy?'open':''}><summary><b>모범 답안 보기</b> <span class="small muted">(${norm(steps.join(' ')).length}단어 · 보통 속도로 약 ${secOf(steps.join(' '))}초)</span></summary>${stepsHtml(ba&&cur.q.tpl.a!==6?'ba':cur.q.tpl.a,steps)}</details></div>
+        <div class="panel ph tplskel"><details id="tplskd" ${store.get('tplSkelOpen',false)?'open':''}><summary class="tplh"><span class="tpln">2</span>템플릿 뼈대 <span class="small muted">(굵은 부분은 그대로 말해요 · 눌러서 펼치기)</span></summary>
+          <p class="small rule">${ba?'<b>인칭 규칙</b> Step 1·2는 <b>질문의 주어 그대로</b>, Step 3 Bridge(Let me talk about my personal experience.)부터 <b>나로 전환</b>해 Before → After로 말하고, After 끝에서 <b>내 목표</b>와 이어요. Step 5에서 질문에 대한 답을 다시 말해요.':a===6?'<b>인칭 규칙</b> 경험 질문이라 처음부터 "나"로 말해요. After 끝의 페르소나로 지금 습관을 정당화하고, Closing에서 질문에 대한 답을 다시 말해요.':'<b>인칭 규칙</b> Step 1·2는 <b>질문의 주어 그대로</b> (Do you…? → I / Should students…? → students / Do people…? → people). Step 3 "people like me"에서 <b>나로 전환</b>, Step 4 끝 "So …" 한 문장으로 질문 주제에 다시 연결, Step 5에서 질문에 대한 답을 다시 말해요.'}</p>
+          <div class="tplsty"><span class="small muted">뼈대·모범 답안</span><div class="seg" id="tplsty" role="group" aria-label="뼈대와 모범 답안 보기 방식">${[['basic','기본'],['nat','자연스럽게'],...(a!==6?[['ba','Before & After']]:[])].map(([v,l])=>`<button data-v="${v}" aria-pressed="${(ba?'ba':sty==='nat'?'nat':'basic')===v}">${l}</button>`).join('')}</div>
+            <span class="small muted">내 목표</span><div class="seg" id="tpltrk" role="group" aria-label="페르소나 목표">${Object.entries(PTRACK).map(([k,v])=>`<button data-v="${k}" aria-pressed="${ptrack()===k}">${v.l}</button>`).join('')}</div>
+            <span class="small muted tplstyhint">${ba?'Step 4를 질문마다 맞춘 경험담 + 내 목표로 말해요 (Looking back · These days)':sty==='nat'?'선생님 뼈대 그대로, 인터뷰·발표에서 원어민이 자주 쓰는 표현으로 바꿨어요 (The way I see it · That really resonates with me · That\'s why I firmly believe…)':'선생님 템플릿 원문 그대로예요'}</span></div>${ba||a===6?baBankHTML():''}
+          <ol class="tsteps skel">${stepNames(SK).map((nm,i)=>`<li data-k="${i}"><span class="tsn">Step ${i+1}. ${esc(nm)}</span><span class="tsv">${esc(skel(i))}</span></li>`).join('')}</ol></details></div>
+        <div class="panel ph tplans"><h3 class="tplh"><span class="tpln">3</span>모범 답안</h3>
+          <details id="tplans" ${store.get('tplAnsOpen',true)?'open':''}><summary><b>모범 답안 보기</b> <span class="small muted">(${norm(steps.join(' ')).length}단어 · 보통 속도로 약 ${secOf(steps.join(' '))}초)</span></summary>${stepsHtml(ba&&cur.q.tpl.a!==6?'ba':cur.q.tpl.a,steps)}</details></div>
       </div>`;
     {const tb=document.querySelector('.topbar');document.documentElement.style.setProperty('--tbh',(tb?tb.offsetHeight:0)+'px');
      /* 스크롤해서 질문이 위에 붙으면 작게 접어요(질문 글 + ▶만) */
@@ -3825,6 +3832,7 @@ function renderTplPractice(a){
      window._tplStk=()=>{if(!document.body.contains(q)){window.removeEventListener('scroll',window._tplStk);return}const st=ph.getBoundingClientRect().top<(tb?tb.offsetHeight:0);if(st!==q.classList.contains('stuck'))q.classList.toggle('stuck',st)};
      window.addEventListener('scroll',window._tplStk,{passive:true})}
     $$('#tpltrk button').forEach(b=>b.onclick=()=>{store.set('ptrack',b.dataset.v);paint()});
+    $('#tplskd')?.addEventListener('toggle',e=>store.set('tplSkelOpen',e.target.open));$('#tplans')?.addEventListener('toggle',e=>store.set('tplAnsOpen',e.target.open));
     $$('#tplsty button').forEach(b=>b.onclick=()=>{store.set('tplStyle',b.dataset.v);store.set('tplBA',b.dataset.v==='ba');paint()});
     if(setMode){$('#nextq').hidden=true;$('#pickq').hidden=true;const st=setMode.set;$('#tsprev').onclick=()=>tplSetGo(st,setMode.i-1);
       $('#tsnext').onclick=()=>{if(setMode.i+1<st.questions.length)tplSetGo(st,setMode.i+1);else{TPLSET=null;toast('연습을 마쳤어요. 실전 모드로 한 번 풀어 보세요!',2600);location.hash='#'+catOf(st).id}};
@@ -3845,7 +3853,7 @@ function renderTplPractice(a){
   function skel0(i){
     if(a===6)return ['Well, (질문에 대한 내 답) …','This is mainly because …',A.tr,'… years ago, I … However, it was terrible because …','So now, I … '+persona6(),A.end][i];
     const t=[ a===5?'Well, if I have to choose, (질문에 대한 내 답) really helps me …':'Well, I totally agree / I\'d prefer (질문에 대한 내 답), '+A.key+'.',
-      a===5?'The rationale behind this is that …':'The main reason is that …', A.tr, personaBase()+' So … (질문 주제로 돌아오는 한 문장)', A.end];
+      a===5?'The rationale behind this is that …':'The main reason is that …', A.tr+'  /  (사람들·사회 질문이면) '+TBR_GEN, pLead()+' So … (질문 주제로 돌아오는 한 문장)', A.end];
     return t[i];
   }
   let sess=null;
@@ -7031,7 +7039,7 @@ function vcDayPage(d,mode){mode=mode&&VCM[mode]?mode:store.get('vcmode','card');
   host.insertAdjacentHTML('beforebegin','<div id="vcdf"></div>');const fb=$('#vcdf');
   const run=()=>{const f=store.get('vcfilt','all'),sub=vcFiltered(ws,f);fb.innerHTML=vcFiltHTML(f);
     $$('[data-filt]',fb).forEach(b=>b.onclick=()=>{store.set('vcfilt',b.dataset.filt);run()});
-    if(!sub.length){host.innerHTML='<div class="empty">이 범위에 맞는 단어가 없어요.</div>';return}
+    if(!sub.length){const lab={wrong:'모름·애매',notknown:'아직 못 외운',new:'새',miss:'모름',meh:'애매'}[f]||'';host.innerHTML=`<div class="empty">이 Day에는 ${lab} 단어가 없어요.<br><button class="btn primary" id="vcfall" style="margin-top:12px">전체 ${ws.length}단어 보기</button></div>`;$('#vcfall').onclick=()=>{store.set('vcfilt','all');run()};return}
     if(mode==='quiz')vcQuiz(host,sub,{pos:'d'+d+':quiz:'+f,pool:ws,exit:'#vc'});else if(mode==='spell')vcSpell(host,sub,{pos:'d'+d+':spell:'+f,exit:'#vc'});else if(mode==='kamji')vcKamji(host,sub,{pos:'d'+d+':kamji:'+f});else if(mode==='note')vcNote(host,sub,{day:d,f});else vcList(host,sub)};
   run()}
 function vcStudy(kind){const ws=kind==='rev'?vcDue():VC.data.filter(w=>vcSt(w)==='learning'||vcSt(w)==='unsure');setCrumb(['Vocab',kind==='rev'?'오늘의 복습':'모르는 단어']);
@@ -7068,7 +7076,7 @@ function vcCards(host,ws,{scope,pos,pool}){/* 카드 범위 필터는 Day 화면
   let deck=deckOf(),i=0,auto=false,okN=0,noN=0,mehN=0,apOpen=false,BT=0,held=false,resumed=false;
   const posLoad=()=>{const k=PK(),sv=k&&store.get(k,null);if(sv&&sv.n===deck.length&&sv.i>0&&sv.i<deck.length){i=sv.i;resumed=true}};posLoad();
   const draw=()=>{vcStop();BT++;held=false;
-    if(!deck.length){host.innerHTML=`${useF?vcFiltHTML(filt):''}<div class="empty">이 조건에 맞는 단어가 없어요.</div>`;wireFilt();return}
+    if(!deck.length){host.innerHTML=`${useF?vcFiltHTML(filt):''}<div class="empty">${useF&&filt!=='all'?`이 범위에는 ${({wrong:'모름·애매',notknown:'아직 못 외운',new:'새',miss:'모름',meh:'애매'})[filt]||''} 단어가 없어요.<br><button class="btn primary" data-filt="all" style="margin-top:12px">전체 보기</button>`:'이 조건에 맞는 단어가 없어요.'}</div>`;wireFilt();return}
     if(i>=deck.length){if(PK())localStorage.removeItem(PK());const p=okN/(okN+noN||1);host.innerHTML=`${useF?vcFiltHTML(filt):''}<div class="panel ph vcdone"><h2>🎉 ${deck.length}단어 끝!</h2><p>외움 <b>${okN}</b> · 애매 <b>${mehN}</b> · 모름 <b>${noN}</b></p><div class="row"><button class="btn primary" id="vcagain">모름·애매만 다시</button><button class="btn" id="vcall">처음부터</button></div></div>`;
       if(p>=.8){try{rlConfetti();SFX.done()}catch(e){}}wireFilt();
       $('#vcagain').onclick=()=>{deck=deck.filter(w=>vcSt(w)==='learning'||vcSt(w)==='unsure');i=0;okN=noN=mehN=0;draw()};$('#vcall').onclick=()=>{deck=deckOf();i=0;okN=noN=mehN=0;draw()};return}
