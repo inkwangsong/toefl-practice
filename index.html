@@ -320,7 +320,7 @@ table.hist{width:100%;border-collapse:collapse;font-size:16px}
 .tplprac{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto auto min-content min-content 1fr;gap:16px;align-items:start}
 .tplq{grid-column:1/-1;position:sticky;top:calc(var(--tbh,64px) + 6px);z-index:5;box-shadow:0 6px 18px rgba(20,30,60,.10)}
 .tplq .tqq{margin:8px 0 0}.tplqph{grid-column:1/-1;height:0;margin-bottom:-16px}.tplq.stuck{padding:10px 14px!important}.tplq.stuck>.row,.tplq.stuck #showq,.tplq.stuck>.small{display:none}.tplq.stuck .tplqrow{float:left;margin:2px 10px 0 0}.tplq.stuck #playq{padding:6px 10px;font-size:13px}.tplq.stuck .tqq{font-size:14.5px;line-height:1.45;margin:0;max-height:none}.tplqrow{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
-.tplqph{grid-row:1}.tplq{grid-row:2}.tplskel{grid-column:1;grid-row:3}.tplans{grid-column:1;grid-row:4}#recbox{grid-column:2;grid-row:3/span 3;position:sticky;top:calc(var(--tbh,64px) + 100px)}
+.tplqph{grid-row:1}.tplq{grid-row:2}.tplskel{grid-column:1;grid-row:3}.tplans{grid-column:1;grid-row:4}#recbox{grid-column:2;grid-row:3/span 3;position:sticky;top:calc(var(--tbh,64px) + var(--tqh,100px) + 14px)}
 .tplh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}.tpln{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700;flex:none}
 @media (max-width:900px){.tplqph,.tplq,.tplskel,.tplans,#recbox{grid-column:1;grid-row:auto}#recbox{position:static}.tplq .row .small.muted{font-size:12px}.tplq .tqq{font-size:16px;max-height:30vh;overflow:auto}}
 @media (max-width:900px){.tplprac{grid-template-columns:1fr;grid-template-rows:none}}
@@ -3866,7 +3866,7 @@ function renderTplPractice(a){
      if(window._tplStk)window.removeEventListener('scroll',window._tplStk);
      window._tplStk=()=>{if(!document.body.contains(q)){window.removeEventListener('scroll',window._tplStk);return}const y=ph.getBoundingClientRect().top,T=tb?tb.offsetHeight:0,was=q.classList.contains('stuck'),st=was?y<T+12:y<T;if(st===was)return;
        /* 접힐 때 줄어든 높이만큼 아래 여백을 남겨 화면 길이가 그대로이게 해요. 안 그러면 길이가 바뀌면서 접힘·펼침이 계속 반복돼 화면이 흔들려요 */
-       const h0=q.offsetHeight;q.classList.toggle('stuck',st);q.style.marginBottom=st?Math.max(0,h0-q.offsetHeight)+'px':''};
+       const h0=q.offsetHeight;q.classList.toggle('stuck',st);q.style.marginBottom=st?Math.max(0,h0-q.offsetHeight)+'px':'';document.documentElement.style.setProperty('--tqh',(st?q.offsetHeight+6:100)+'px')};
      window.addEventListener('scroll',window._tplStk,{passive:true})}
     $$('#tpltrk button').forEach(b=>b.onclick=()=>{store.set('ptrack',b.dataset.v);paint()});
     $('#tplskd')?.addEventListener('toggle',e=>store.set('tplSkelOpen',e.target.open));$('#tplans')?.addEventListener('toggle',e=>store.set('tplAnsOpen',e.target.open));
