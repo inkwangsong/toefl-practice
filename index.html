@@ -3864,7 +3864,9 @@ function renderTplPractice(a){
      /* 스크롤해서 질문이 위에 붙으면 작게 접어요(질문 글 + ▶만) */
      const q=$('#tplq'),ph=document.createElement('div');ph.className='tplqph';q.before(ph);
      if(window._tplStk)window.removeEventListener('scroll',window._tplStk);
-     window._tplStk=()=>{if(!document.body.contains(q)){window.removeEventListener('scroll',window._tplStk);return}const st=ph.getBoundingClientRect().top<(tb?tb.offsetHeight:0);if(st!==q.classList.contains('stuck'))q.classList.toggle('stuck',st)};
+     window._tplStk=()=>{if(!document.body.contains(q)){window.removeEventListener('scroll',window._tplStk);return}const y=ph.getBoundingClientRect().top,T=tb?tb.offsetHeight:0,was=q.classList.contains('stuck'),st=was?y<T+12:y<T;if(st===was)return;
+       /* 접힐 때 줄어든 높이만큼 아래 여백을 남겨 화면 길이가 그대로이게 해요. 안 그러면 길이가 바뀌면서 접힘·펼침이 계속 반복돼 화면이 흔들려요 */
+       const h0=q.offsetHeight;q.classList.toggle('stuck',st);q.style.marginBottom=st?Math.max(0,h0-q.offsetHeight)+'px':''};
      window.addEventListener('scroll',window._tplStk,{passive:true})}
     $$('#tpltrk button').forEach(b=>b.onclick=()=>{store.set('ptrack',b.dataset.v);paint()});
     $('#tplskd')?.addEventListener('toggle',e=>store.set('tplSkelOpen',e.target.open));$('#tplans')?.addEventListener('toggle',e=>store.set('tplAnsOpen',e.target.open));
