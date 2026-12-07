@@ -6197,7 +6197,7 @@ function rlRun(sec,set,mode){if(mode==='exam')return rlExam(sec,set);
     $('#rln').onclick=async()=>{if(st.i===set.blocks.length-1){const miss=rlQs(set).filter(q=>st.ans[q.n]==null||st.ans[q.n]==='').length;if(miss&&!await rlAsk(`답하지 않은 문항이 <b>${miss}개</b> 있어요. 그래도 채점할까요?`,'채점하기','계속 풀기'))return;finish()}else{st.i++;rlStopAudio();frame()}};
     $$('.rldots button').forEach(x=>x.onclick=()=>{st.i=+x.dataset.k;rlStopAudio();frame()});
     if(rlIsR(sec)&&mode==='exam'){const tick=()=>{const e=$('#rltm');if(e)e.textContent='⏱ '+Math.floor(st.left/60)+':'+String(st.left%60).padStart(2,'0');e?.classList.toggle('warn',st.left<=60)};tick();clearInterval(st.tm);st.tm=setInterval(()=>{st.left--;tick();if(st.left<=0){clearInterval(st.tm);toast('시간이 끝났어요. 채점할게요.');finish()}},1000)}
-    rlBlock($('#rlbody'),sec,b,st,mode)}
+    rlBlock($('#rlbody'),sec,b,st,mode);rlTop()}
   function finish(part){leave();const qs=rlQs(set).filter(q=>!part||(st.ans[q.n]!=null&&st.ans[q.n]!=='')),res=qs.map(q=>({n:q.n,t:q.t,my:st.ans[q.n]??null,ok:rlCorrect(q,st.ans[q.n])}));
     if(set.note){set.onDone(res);window.scrollTo(0,0);return}
     const rec={ts:Date.now(),sec,set:set.id,title:set.title+(part?' (중간 저장)':''),partial:!!part,mode,n:qs.length,ok:res.filter(r=>r.ok).length,res,sec_used:rlIsR(sec)&&mode==='exam'?rlTime(set)-st.left:null};
@@ -6266,7 +6266,7 @@ function rlExam(sec,set){const S_=RLSEC[sec],isL=sec==='l',st={ans:{},mode:'exam
         if(wait){const box=document.createElement('div');let said=false;const after=()=>{if(said)return;said=true;setTimeout(say,250)};rlPlayer(box,qa,{auto:true,once:true,onEnd:after}).then(a=>{a.addEventListener('error',after);a.play().catch(()=>setTimeout(after,800))});setTimeout(after,5000)}
         else say()}
       return}
-    rlBlock(host,sec,s.b.kind==='cw'?s.b:Object.assign({},s.b,{qs:s.qs}),st,'exam');$$('.rldots button').length}
+    rlBlock(host,sec,s.b.kind==='cw'?s.b:Object.assign({},s.b,{qs:s.qs}),st,'exam');rlTop();$$('.rldots button').length}
   function finish(part){leave();const qs=rlQs(set).filter(q=>!part||(st.ans[q.n]!=null&&st.ans[q.n]!=='')),res=qs.map(q=>({n:q.n,t:q.t,my:st.ans[q.n]??null,ok:rlCorrect(q,st.ans[q.n])}));
     const rec={ts:Date.now(),sec,set:set.id,title:set.title+(part?' (중간 저장)':''),partial:!!part,mode:'exam',n:qs.length,ok:res.filter(r=>r.ok).length,res,sec_used:isL?null:rlTime(set)-st.left};
     RLH.hist.push(rec);rlSave();location.hash='#'+S_.pre+'-r-'+rec.ts}
@@ -6495,6 +6495,8 @@ function pinkWire(){const v=pinkView();let tid=null,pid=null,t0=0,x0=0,y0=0,far=
   if(window.ResizeObserver)new ResizeObserver(sched).observe(v);
   new MutationObserver(ms=>{if(ms.every(m=>m.target.id==='pinkcv'||m.target.id==='pinklv'))return;sched()}).observe(v,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden','class']});
   addEventListener('resize',sched);document.addEventListener('toggle',sched,true);document.addEventListener('scroll',e=>{if(e.target!==document&&v.contains(e.target))sched()},true)}
+/* 다음 세트로 넘어가면 맨 위(지문·문제 칸 포함)로 올려요. 가로 모드에서 화면이 중간에 머물던 문제 */
+function rlTop(){try{window.scrollTo(0,0);(document.scrollingElement||document.documentElement).scrollTop=0;$$('.rlsplit>*,#test').forEach(e=>e.scrollTop=0)}catch(e){}}
 function rlBlock(host,sec,b,st,mode){const prac=mode==='prac';
   const qhtml=q=>`<div class="rlq" data-n="${q.n}"><div class="rlqh"><span class="rlqn">${q.n}</span><div>${q.q?rlTx(q.q).replace(/\n/g,'<br>'):'<span class="muted small">음성을 듣고 가장 알맞은 응답을 고르세요.</span>'}</div></div>
     <div class="rlopts" role="radiogroup">${q.o.map((o,k)=>`<label class="rlopt"><input type="radio" name="q${q.n}" value="${k}" ${st.ans[q.n]==k?'checked':''}><span class="rlL">${LET[k]}</span><span>${esc(o)}</span></label>`).join('')}</div>
