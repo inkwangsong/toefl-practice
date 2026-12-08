@@ -6118,7 +6118,7 @@ function rlSetPage(sec,id){const set=rlSets(sec).find(s=>s.id===id);if(!set){vie
   const bak=store.get('inkbak:'+sec+':'+set.id,null);
   if(bak&&!inkKeys.length){view.querySelector('.rlmodes').insertAdjacentHTML('afterend',`<p class="small rlfresh">지난번에 필기를 지우고 풀었어요. <button type="button" class="btn sm quiet" id="rlrestore">지운 필기 되살리기</button></p>`);
     $('#rlrestore').onclick=()=>{Object.entries(bak).forEach(([k,v])=>localStorage.setItem(k,v));store.set('inkbak:'+sec+':'+set.id,null);toast('필기를 되살렸어요');rlSetPage(sec,id)}}}
-/* 세트 단어 미리 보기 캐러셀: 화면 너비에 따라 2~5장, 4.5초마다 자동으로 넘김 (손대면 멈춤) */
+/* 세트 단어 미리 보기 캐러셀: 화면 너비에 따라 2~5장, 7초마다 자동으로 넘김 (손대면 멈춤) */
 function rlSvWire(host){
   const vp=host.querySelector('.rlsvvp');if(!vp)return;
   const tr=vp.querySelector('.rlsvtr'),items=[...tr.children],dots=host.querySelector('.rlsvdots'),pg=host.querySelector('#rlsvpg'),pb=host.querySelector('#rlsvplay');
@@ -6143,7 +6143,7 @@ function rlSvWire(host){
   const mb=host.querySelector('#rlsvmore'),ls=host.querySelector('.rlsvl');
   mb.onclick=()=>{const open=ls.hidden;ls.hidden=!open;c.hidden=open;host.querySelector('.rlsvbar').querySelectorAll('.rlsvdots,#rlsvpg,#rlsvplay').forEach(x=>x.hidden=open);mb.textContent=open?'카드로 넘겨 보기 ▴':`전체 ${items.length}개 목록 보기 ▾`};
   if(rm)pb.hidden=true;
-  paint();fit();new ResizeObserver(()=>fit()).observe(vp);timer=setInterval(tick,4500)}
+  paint();fit();new ResizeObserver(()=>fit()).observe(vp);timer=setInterval(tick,7000)}
 /* ---------- Reading·Listening 오답 노트: 날짜별·유형별, 다시 풀기, (Reading) 같은 유형 AI 문제를 다 맞힐 때까지 ---------- */
 const RLTY={'Complete the Words':'빈칸 단어 완성','Vocabulary':'어휘','Detail':'세부 정보','Fact':'사실 확인','Negative Fact':'틀린 정보 (NOT)','Inference':'추론','Reference':'지시어','Intention':'의도','Purpose':'목적','Main Purpose':'목적','Main Topic':'주제','Organization':'글의 구조','Sentence Simplification':'문장 요약','Insertion':'문장 삽입','Attitude':'태도','Click':'문장 클릭','Function':'말의 의도','Connecting Content':'내용 연결','Main Idea':'주제'};
 const RLTYD={'Complete the Words':'빈칸 앞뒤 품사·문법으로 단어를 먼저 정하고, 주어진 앞 글자로 철자를 맞춰요','Vocabulary':'지문 속 뜻(문맥)으로 바꿔 넣어도 뜻이 같은 단어','Detail':'질문의 키워드를 지문에서 찾아 그 문장을 바꿔 말한 보기','Fact':'지문에 쓰인 내용을 그대로 바꿔 말한 보기','Negative Fact':'보기 4개를 지문과 하나씩 대조해서 없는 것·틀린 것','Inference':'지문 근거로 확실히 말할 수 있는 것만, 과장·반대 주의','Reference':'대명사 앞에서 수·의미가 맞는 명사','Intention':'그 말을 한 이유(앞뒤 맥락)','Purpose':'글의 첫머리·요청 문장에서 목적','Main Topic':'전체를 덮는 주제, 세부 내용 보기는 함정','Organization':'문단·글이 어떤 방식으로 전개되는지','Sentence Simplification':'핵심 요소를 빠짐없이, 뜻을 바꾸지 않은 문장','Insertion':'넣을 문장의 지시어·연결어가 가리키는 앞 문장','Attitude':'글쓴이·화자의 태도를 드러내는 표현','Click':'질문이 가리키는 문장을 지문에서 찾기'};
