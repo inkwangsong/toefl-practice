@@ -101,6 +101,26 @@ body.rltest .topbar{background:var(--paper)!important;-webkit-backdrop-filter:no
 .tplq.stuck #recbox.inq .recbtns{margin:0;display:flex;gap:6px;flex:none}.tplq.stuck #recbox.inq .recbtns .btn{min-height:0;padding:8px 14px;font-size:14px;width:auto}
 .tplq.stuck .tqq{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:900px){#tplq>.row{flex-wrap:wrap;gap:8px}#tplq>.row>span:last-child{margin-left:0!important;width:100%;flex-wrap:wrap}#tplq>.row>span:last-child .btn{flex:none}}
+
+.lphome h2{font-size:19px}.lplist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.lplist li{display:grid;grid-template-columns:96px minmax(0,1fr) 120px 48px auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--sc) 7%,var(--surface));border-left:4px solid var(--sc)}
+.lplist li:has(>.btn){grid-template-columns:96px minmax(0,1fr) auto}
+.lpnm{font-size:15px}.lpnow{min-width:0}.lpnow b{color:var(--sc)}
+.lpbar{display:block;height:6px;border-radius:4px;background:color-mix(in srgb,var(--mute) 22%,transparent);overflow:hidden}.lpbar i{display:block;height:100%;background:var(--sc,var(--accent));border-radius:4px}
+.lpacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.lpchk{display:inline-flex;gap:10px}.lpchk label{display:inline-flex;gap:4px;align-items:center;font-size:14px;cursor:pointer;white-space:nowrap}.lpchk input{width:18px;height:18px;accent-color:var(--accent)}
+.lpbehind{color:#dc2626;font-weight:600;font-size:13px}.lpahead{color:var(--ok);font-weight:600;font-size:13px}
+.lpseg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.lpseg a{text-decoration:none;color:inherit;padding:8px 14px;border-radius:999px}.lpseg a[aria-selected="true"]{background:var(--accent);color:#fff}
+.lptop{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}.lptop input[type=date]{margin-left:6px}.lpprog{display:flex;align-items:center;gap:8px;margin-left:auto;min-width:200px}.lpprog .lpbar{flex:1}
+.lpweek{margin-top:18px}.lpweek h3{margin:0 0 8px;font-size:16px;color:var(--mute)}
+.lpdays{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.lpday{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.lpday p{margin:0;font-size:14.5px;line-height:1.4;flex:1}.lph{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.lpday.ok{background:color-mix(in srgb,var(--ok) 10%,var(--surface));border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}.lpday.ok .lph b::after{content:' ✓';color:var(--ok)}
+.lpday.today{outline:2px solid var(--accent);outline-offset:1px}.lpday.late .lph b{color:#dc2626}.lpday.next:not(.today){border-color:var(--accent)}
+.lplinks{display:flex;flex-wrap:wrap;gap:4px}.lplinks .btn{padding:4px 8px;font-size:12.5px}
+@media (max-width:1000px){.lpdays{grid-template-columns:repeat(2,minmax(0,1fr))}.lplist li{grid-template-columns:1fr auto;grid-template-areas:'n s' 'w w' 'b b' 'a a'}.lplist li>.lpnm{grid-area:n}.lplist li>.lpnow{grid-area:w}.lplist li>.lpbar{grid-area:b}.lplist li>.mono{grid-area:s}.lplist li>.lpacts{grid-area:a;justify-content:flex-start}.lplist li:has(>.btn){display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.lplist li:has(>.btn)>*{grid-area:auto}.lplist li:has(>.btn)>.lpnm{width:100%}}
+@media (max-width:560px){.lpdays{grid-template-columns:1fr}.lpprog{margin-left:0;width:100%}}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
@@ -7657,6 +7677,7 @@ function renderHome(){
         <div><b class="mono">${Object.keys(byDay).length}</b><span>총 학습일</span></div>
       </div>`:''}
     </section>
+    ${typeof lpHomeHTML==='function'?lpHomeHTML():''}
     ${hmPlanHTML()}
     ${Array.isArray(window.BG)&&BG.length?`<a class="panel hmbg" href="#bg"><span class="hmbgic">${ICON('book')}</span><span><b>배경지식</b><small>리딩·리스닝 학술 지문 ${BG.reduce((a,t)=>a+t.ps.length,0)}개를 ${BG.length}개 주제로 정리 · 개요·그림·영상</small></span><span class="hmbgt">${BG.length}개 주제</span><span class="hmgo">→</span></a>`:''}
     ${ntHomeCard()}
@@ -7678,7 +7699,7 @@ function renderHome(){
       </div></div></section>
   </div>`;
   const a=$('.hmact .hmscroll'),tc=a&&$('.hmhead .hmtd',a);if(a&&tc)a.scrollLeft=Math.max(0,tc.offsetLeft-a.clientWidth*.6);
-  hmPlanWire();hmBoardWire($('.hmboard'));
+  hmPlanWire();hmBoardWire($('.hmboard'));try{const lh=$('.lphome');if(lh)lpWire(lh,()=>{const y=scrollY;renderHome();scrollTo(0,y)})}catch(e){}
   const hfi=$('#hmfrom');if(hfi)hfi.onchange=()=>{if(hfi.value){store.set('hmfrom',hfi.value);const y=scrollY;renderHome();scrollTo(0,y)}};
 }
 /* landing route: empty hash or #start; the brand logo in every menu goes here */
@@ -7960,6 +7981,61 @@ addEventListener('cxready',()=>{const h=location.hash.slice(1);if(h==='cx'||h.st
 /* ---------- boot ---------- */
 route();
 try{splashOff()}catch(e){}
+
+/* ===== 인강 스케줄 (해커스 인강 스터디 플랜): 비공개 데이터 CX.lplan, 진도는 store 'lplan' ===== */
+function lpS(){return [['r','Reading','리딩','var(--k-r)'],['l','Listening','리스닝','var(--k-l)'],['s','Speaking','스피킹','var(--k-s)'],['w','Writing','라이팅','var(--k-w)']]}
+function lpData(){return window.CX&&CX.lplan||null}
+function lpGet(){return Object.assign({start:{},chk:{}},store.get('lplan',{}))}function lpSet(v){store.set('lplan',v)}
+function lpKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function lpDate(s){const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)}
+/* 시작일부터 k번째 평일(0부터) 날짜 */
+function lpDay(start,k){const d=lpDate(start);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);let n=0;while(n<k){d.setDate(d.getDate()+1);if(d.getDay()!==0&&d.getDay()!==6)n++}return d}
+/* 오늘까지 지난 평일 수(오늘 포함) = 오늘까지 들어야 하는 강의 수 */
+function lpDue(start){const t=new Date();t.setHours(0,0,0,0);const d=lpDate(start);if(t<d)return 0;let n=0;for(const x=new Date(d);x<=t;x.setDate(x.getDate()+1))if(x.getDay()!==0&&x.getDay()!==6)n++;return n}
+function lpStat(k){const D=lpData(),P=lpGet(),it=D&&D[k]&&D[k].items||[],st=P.start[k];
+  const done=it.map((_,i)=>!!(P.chk[k+':'+(i+1)]||{}).l),rev=it.map((_,i)=>!!(P.chk[k+':'+(i+1)]||{}).v);
+  const due=st?Math.min(it.length,lpDue(st)):0,next=done.indexOf(false);
+  return {it,st,done,rev,due,next:next<0?null:next+1,n:done.filter(Boolean).length,behind:st?done.slice(0,due).filter(x=>!x).length:0}}
+function lpMD(d){return `${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})`}
+function lpLinks(x){return (x.a||[]).map(([t,h])=>`<a class="btn sm quiet" href="${h}">${esc(t)} →</a>`).join('')}
+function lpChecks(k,n){const c=lpGet().chk[k+':'+n]||{};return `<span class="lpchk"><label><input type="checkbox" data-lp="${k}:${n}:l" ${c.l?'checked':''}>강의</label><label><input type="checkbox" data-lp="${k}:${n}:v" ${c.v?'checked':''}>복습</label></span>`}
+function lpWire(host,redraw){$$('[data-lp]',host).forEach(c=>c.onchange=()=>{const [k,n,f]=c.dataset.lp.split(':'),P=lpGet(),o=P.chk[k+':'+n]||{};o[f]=c.checked?1:0;if(f==='v'&&c.checked)o.l=1;P.chk[k+':'+n]=o;lpSet(P);if(c.checked&&f==='l')try{SFX.ok()}catch(e){}redraw()})}
+/* 대시보드 카드 */
+function lpHomeHTML(){const D=lpData();if(!D)return '';const P=lpGet();
+  const rows=lpS().filter(([k])=>D[k]).map(([k,nm,ko,c])=>{const S=lpStat(k),n=S.next,x=n?S.it[n-1]:null;
+    if(!S.st)return `<li style="--sc:${c}"><b class="lpnm">${nm}</b><span class="small muted">시작일을 정하면 오늘 들을 강의를 알려 줘요</span><a class="btn sm" href="#lplan-${k}">시작일 정하기</a></li>`;
+    return `<li style="--sc:${c}"><b class="lpnm">${nm}</b><span class="lpnow">${x?`<b>${n}강</b> ${esc(x.t)}`:'🎉 모든 강의를 들었어요'}${S.behind?` <span class="lpbehind">밀림 ${S.behind}</span>`:n&&n>S.due&&S.due>0?' <span class="lpahead">앞서가요</span>':''}</span><span class="lpbar" title="${S.n}/${S.it.length}강"><i style="width:${S.n/S.it.length*100}%"></i></span><span class="small mono">${S.n}/${S.it.length}</span>${x?`<span class="lpacts">${lpChecks(k,n)}${lpLinks(x).split('</a>')[0]}${x.a&&x.a.length?'</a>':''}</span>`:''}</li>`}).join('');
+  return `<section class="panel ph lphome"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">📺 인강 스케줄 <span class="small muted" style="font-weight:500">평일 하루 1강 · 강의 들으면 체크</span></h2><a class="btn sm quiet" href="#lplan">전체 일정 →</a></div><ul class="lplist">${rows}</ul></section>`}
+/* 전체 일정 화면 */
+function lpPage(k){const D=lpData();setCrumb(['인강 스케줄']);
+  if(!D){view.innerHTML='<div class="empty">인강 스케줄 데이터를 아직 받지 못했어요. 잠시 뒤 다시 열어 주세요.</div>';return}
+  k=D[k]?k:store.get('lplast','r');store.set('lplast',k);const S=lpStat(k),P=lpGet(),meta=D[k],today=lpKey(new Date());
+  const wk=[];S.it.forEach((x,i)=>{(wk[Math.floor(i/5)]=wk[Math.floor(i/5)]||[]).push([x,i+1])});
+  view.innerHTML=`<div class="cathead"><div><span class="badge">해커스 인강 스터디 플랜</span><h1>📺 인강 스케줄</h1><p>${esc(meta.book||'')} · 전체 ${S.it.length}강 · 평일 하루 1강</p></div></div>
+   <div class="seg lpseg" role="tablist">${lpS().filter(([x])=>D[x]).map(([x,nm])=>{const s=lpStat(x);return `<a role="tab" href="#lplan-${x}" aria-selected="${x===k}">${nm} <span class="small mono">${s.n}/${s.it.length}</span></a>`}).join('')}</div>
+   <section class="panel ph lptop"><label>시작일 <input type="date" id="lpst" value="${S.st||''}"></label>
+     ${S.st?`<span class="small">${S.next?`다음 강의 <b>${S.next}강</b> · `:''}${S.behind?`<span class="lpbehind">오늘까지 ${S.due}강 중 ${S.behind}강 밀렸어요</span>`:S.due?`오늘까지 일정 ${S.due}강 · 잘 따라가고 있어요 👍`:'시작 전이에요'}</span>
+     <button class="btn sm quiet" id="lpshift" ${S.behind?'':'hidden'}>밀린 만큼 일정 미루기</button>`:'<span class="small muted">처음 강의를 들은(들을) 날을 고르면 평일마다 1강씩 날짜를 붙여 줘요</span>'}
+     <span class="lpprog"><span class="lpbar"><i style="width:${S.n/S.it.length*100}%"></i></span><span class="small mono">${S.n}/${S.it.length}강</span></span></section>
+   ${wk.map((w,wi)=>`<section class="lpweek"><h3>${wi+1}주차</h3><div class="lpdays">${w.map(([x,n])=>{const d=S.st?lpDay(S.st,n-1):null,dk=d?lpKey(d):'',ok=S.done[n-1],cls=[ok?'ok':'',dk===today?'today':'',!ok&&dk&&dk<today?'late':'',n===S.next?'next':''].join(' ');
+     return `<article class="lpday ${cls}"><div class="lph"><b>${n}강</b>${d?`<span class="small muted">${lpMD(d)}${dk===today?' · 오늘':''}</span>`:''}</div><p>${esc(x.t)}</p>${lpChecks(k,n)}<div class="lplinks">${lpLinks(x)}</div></article>`}).join('')}</div></section>`).join('')}`;
+  const redraw=()=>{const y=scrollY;lpPage(k);scrollTo(0,y)};lpWire(view,redraw);
+  $('#lpst').onchange=e=>{const P2=lpGet();if(e.target.value)P2.start[k]=e.target.value;else delete P2.start[k];lpSet(P2);redraw()};
+  $('#lpshift')?.addEventListener('click',async()=>{const s2=lpStat(k);if(!await rlAsk(`일정을 ${s2.behind}일(평일) 뒤로 미룰까요?<br><span class="small muted">다음 강의(${s2.next}강)가 오늘 날짜가 되도록 시작일을 옮겨요</span>`,'미루기','취소'))return;
+    /* 다음 강의가 오늘이 되도록: 시작일 = 오늘에서 (next-1) 평일 전 */
+    const t=new Date();t.setHours(0,0,0,0);while(t.getDay()===0||t.getDay()===6)t.setDate(t.getDate()+1);let m=s2.next-1;while(m>0){t.setDate(t.getDate()-1);if(t.getDay()!==0&&t.getDay()!==6)m--}
+    const P2=lpGet();P2.start[k]=lpKey(t);lpSet(P2);redraw()});
+  const nx=$('.lpday.next');if(nx&&!sessionStorage.getItem('lpscrolled'+k)){sessionStorage.setItem('lpscrolled'+k,1);setTimeout(()=>nx.scrollIntoView({block:'center'}),50)}}
+{const _rLP=route;route=function(){const h=location.hash.slice(1);if(h==='lplan'||/^lplan-[rlsw]$/.test(h)){if(RUN.active||document.body.classList.contains('testing'))return;try{stopPlay()}catch(e){}
+    $('#lnb').innerHTML=`<a class="brand" href="#start"><span class="mk">iBT</span><span>TOEFL Practice<small>인강 스케줄</small></span></a>${secSwitch('')}
+      <a class="nl" href="#start"><span class="ic" aria-hidden="true">${ICON('grid')}</span><span>대시보드</span></a><div class="navgrp"><div class="gh">인강 스케줄</div>${lpS().map(([x,nm])=>`<a class="nl" href="#lplan-${x}" ${h==='lplan-'+x||(h==='lplan'&&store.get('lplast','r')===x)?'aria-current="page"':''}><span class="ic" aria-hidden="true">📺</span><span>${nm}</span></a>`).join('')}</div>`;
+    $$('#lnb a').forEach(a=>a.addEventListener('click',()=>toggleLnb(false)));try{lnbEnhance()}catch(e){}
+    const c=$('#env');if(c){c.className='envchip';c.innerHTML='<i></i><span>인강 스케줄 · 해커스 스터디 플랜</span>'}
+    {const t=$('.btabs');if(t)t.innerHTML=`<a href="#lplan" data-tab="lplan" aria-current="page">📺 인강</a>`}
+    document.documentElement.dataset.sec='';
+    lpPage(h.slice(6));window.scrollTo(0,0);try{hmMsec()}catch(e){}return}_rLP()};
+  window.removeEventListener('hashchange',_rLP);window.addEventListener('hashchange',route)}
+addEventListener('cxready',()=>{if(/^#lplan/.test(location.hash))route();else if($('.hmplan,.hmhero')&&!$('.lphome')&&typeof renderHome==='function'&&/^#(start)?$/.test(location.hash))renderHome()});
 </script>
 <script>/* 받아쓰기(Whisper)를 별도 스레드(Worker)에서 돌려요. 화면 스크롤·터치가 멈추지 않게.
    Worker를 못 쓰는 브라우저면 예전처럼 페이지 안(WHX_IN)에서 돌려요. */
