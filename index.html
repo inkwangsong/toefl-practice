@@ -121,6 +121,16 @@ body.rltest .topbar{background:var(--paper)!important;-webkit-backdrop-filter:no
 .lplinks{display:flex;flex-wrap:wrap;gap:4px}.lplinks .btn{padding:4px 8px;font-size:12.5px}
 @media (max-width:1000px){.lpdays{grid-template-columns:repeat(2,minmax(0,1fr))}.lplist li{grid-template-columns:1fr auto;grid-template-areas:'n s' 'w w' 'b b' 'a a'}.lplist li>.lpnm{grid-area:n}.lplist li>.lpnow{grid-area:w}.lplist li>.lpbar{grid-area:b}.lplist li>.mono{grid-area:s}.lplist li>.lpacts{grid-area:a;justify-content:flex-start}.lplist li:has(>.btn){display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.lplist li:has(>.btn)>*{grid-area:auto}.lplist li:has(>.btn)>.lpnm{width:100%}}
 @media (max-width:560px){.lpdays{grid-template-columns:1fr}.lpprog{margin-left:0;width:100%}}
+
+/* 필기 도구: 두 줄 (1줄 색·지우개, 2줄 굵기·설정) */
+.rlinkbar.two{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex-wrap:nowrap}
+.rlinkbar.two .inkrow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rlinkbar.two .inkrow::-webkit-scrollbar{display:none}
+.rlinkbar.two .inkrow .inkg{flex:none}.rlinkbar.two .inkrow .inkg:last-child{border-right:0}
+.rlinkbar.two .inkopt{display:flex;align-items:center;gap:6px 14px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0;padding-top:6px;border-top:1px solid var(--line)}.rlinkbar.two .inkopt::-webkit-scrollbar{display:none}
+.rlinkbar.two .inkopt>*{flex:none}.rlinkbar.two .inkh{display:none}
+.rlinkbar.two .inkt{white-space:nowrap}
+.inkdk-p .rlinkbar.two{max-width:min(720px,calc(100vw - 32px));width:max-content}
+.inkbox{isolation:isolate}.inkcv.inkhv{z-index:-1}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
@@ -6471,8 +6481,8 @@ const RLPENW={thin:1.3,mid:1.7,bold:2.4};const rlPenW=()=>RLPENW[store.get('rlin
 function rlInkBar(){const t=store.get('rlinkt','k'),touch=rlCoarse(),pw=store.get('rlinkw','mid');
   const pen=[['k','기본 펜 (밝은 화면 검정 · 어두운 화면 흰색)'],['r','빨강 펜'],['b','파랑 펜'],['o','주황 펜'],['y','노랑 펜']],hl=[['h','노랑 형광펜'],['hg','초록 형광펜'],['hp','분홍 형광펜'],['hs','하늘 형광펜']];
   const btn=([k,l])=>`<button type="button" class="inkc ${RLINKHL.has(k)?'hl':''}" data-ink="${k}" aria-pressed="${t===k}" aria-label="${l}" title="${l}"><i style="background:${RLINKC[k]}"></i></button>`;
-  return `<div class="rlinkbar" role="toolbar" aria-label="필기 도구"><span class="inkg">${pen.map(btn).join('')}</span><span class="inkg">${hl.map(btn).join('')}</span>
-    <span class="inkg"><button type="button" class="inkt" data-ink="e" aria-pressed="${t==='e'}">🧽 지우개</button><button type="button" class="inkt" data-inkundo>↶ 되돌리기</button><button type="button" class="inkt" data-inkclr>이 화면 모두 지우기</button></span>
+  return `<div class="rlinkbar two" role="toolbar" aria-label="필기 도구"><div class="inkrow"><span class="inkg">${pen.map(btn).join('')}</span><span class="inkg">${hl.map(btn).join('')}</span>
+    <span class="inkg"><button type="button" class="inkt" data-ink="e" aria-pressed="${t==='e'}">🧽 지우개</button><button type="button" class="inkt" data-inkundo>↶ 되돌리기</button><button type="button" class="inkt" data-inkclr title="이 화면 필기 모두 지우기">🗑 모두 지우기</button></span></div>
     <div class="inkopt"><span class="inkw" role="group" aria-label="펜 굵기"><span class="small muted">굵기</span>${[['thin','가늘게'],['mid','보통'],['bold','굵게']].map(([k,l])=>`<button type="button" class="inkt" data-inkw="${k}" aria-pressed="${pw===k}"><i style="height:${RLPENW[k]}px"></i>${l}</button>`).join('')}</span><label class="small inkm"><input type="checkbox" data-inkdbl ${store.get('rlinkdbl',true)?'checked':''}> 빈 곳 두 번 탭 = 지우개 전환</label>${touch?`<label class="small inkm"><input type="checkbox" data-inkfinger ${store.get('rlinkf',false)?'checked':''}> 노트에 손가락으로 쓰기</label>`:`<label class="small inkm"><input type="checkbox" data-inkmouse ${store.get('rlinkm',false)?'checked':''}> 마우스로 쓰기</label>`}
     <span class="small muted inkh">${touch?'점선 안 어디든 펜슬로 쓰세요 · 펜슬로 빈 곳 톡톡 두 번 = 지우개 ↔ 펜 · 손가락은 스크롤':'점선 안에 펜(태블릿)이나 마우스로 쓸 수 있어요'}</span></div></div>`}
 function inkFace(){const f=$('.inkdock .inkdk-t');if(!f)return;const t=store.get('rlinkt','k');f.innerHTML=t==='e'?'🧽':`<i style="background:${RLINKC[t]||RLINKC.k}" class="${RLINKHL.has(t)?'hl':''}"></i>✏️`}
@@ -6554,21 +6564,23 @@ function inkFromText(root,s,ox,oy,unit){try{if(!root)return [];
   const ch=taChar(root,s.x.o);if(!ch)return [];const {r,fs}=ch;return [{t:'p',c:s.c,w:s.w*fs/unit,p:s.p.map((v,i)=>((i%2?r.top:r.left)+v*fs-(i%2?oy:ox))/unit)}]}catch(e){return []}}
 function rlInk(bar,box,key,opt={}){if(!box)return;box.classList.add('inkbox');
   /* 두 장: 아래(cv)는 저장된 획, 위(lv)는 지금 긋는 획과 지우개 동그라미 — 긋는 동안 전체를 다시 그리지 않아서 빨라요 */
-  const cv=document.createElement('canvas'),lv=document.createElement('canvas');cv.className='inkcv';lv.className='inkcv';box.append(cv,lv);const ctx=cv.getContext('2d'),lx=lv.getContext('2d');
+  const cv=document.createElement('canvas'),lv=document.createElement('canvas'),hv=document.createElement('canvas');cv.className='inkcv';lv.className='inkcv';hv.className='inkcv inkhv';box.append(hv,cv,lv);const ctx=cv.getContext('2d'),lx=lv.getContext('2d'),hx=hv.getContext('2d');
   let strokes=store.get(key,[]),cur=null,erasing=false,eraser=null,esnap=null;const W=()=>box.clientWidth||1,ER=13;
   INK.areas.add({key,alive:()=>document.body.contains(box),get:()=>strokes.slice(),set:v=>{strokes=v;save();redraw()},redraw:()=>redraw()});inkDock();
   const save=()=>{strokes.length?store.set(key,strokes):localStorage.removeItem(key);window.inkMetaTouch&&inkMetaTouch(key)};
   const path=(c,s,w)=>{const p=s.p;c.beginPath();c.moveTo(p[0]*w,p[1]*w);if(p.length===2){c.lineTo(p[0]*w+.1,p[1]*w)}for(let i=2;i<p.length-2;i+=2){const mx=(p[i]+p[i+2])/2*w,my=(p[i+1]+p[i+3])/2*w;c.quadraticCurveTo(p[i]*w,p[i+1]*w,mx,my)}if(p.length>2)c.lineTo(p[p.length-2]*w,p[p.length-1]*w);c.stroke()};
   const dark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||((!t||t==='auto'||t==='system')&&matchMedia('(prefers-color-scheme: dark)').matches)};
   const drawS=(c,s,w)=>{c.save();c.lineCap=c.lineJoin='round';const pad=opt.pad&&!dark();
-    if(s.t==='h'){c.globalAlpha=dark()?.32:.42;c.globalCompositeOperation=dark()?'source-over':'multiply';c.strokeStyle=RLINKC[s.c]||RLINKC.h;c.lineWidth=s.w*w;c.lineCap='butt'}
+    if(s.t==='h'){c.globalAlpha=c===hx?(dark()?.5:.45):(dark()?.32:.42);c.globalCompositeOperation=c===hx||dark()?'source-over':'multiply';c.strokeStyle=RLINKC[s.c]||RLINKC.h;c.lineWidth=s.w*w;c.lineCap='butt'}
     else{c.strokeStyle=s.c==='k'&&dark()&&!pad?'#e5e7eb':RLINKC[s.c]||RLINKC.k;c.lineWidth=s.w*w}path(c,s,w);c.restore()};
   const size=()=>{const w=W(),d=devicePixelRatio||1;
     if(opt.pad){let my=0;strokes.forEach(s=>{if(!s.p)return;for(let i=1;i<s.p.length;i+=2)if(s.p[i]>my)my=s.p[i]});if(cur)for(let i=1;i<cur.p.length;i+=2)if(cur.p[i]>my)my=cur.p[i];const want=Math.max(320,Math.ceil((my*w+160)/32)*32);if(Math.abs(box.clientHeight-want)>4)box.style.height=want+'px'}
-    const h=box.scrollHeight;for(const c of [cv,lv])if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.width=w+'px';c.style.height=h+'px'}return [w,h,d]};
+    const h=box.scrollHeight;for(const c of [hv,cv,lv])if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.width=w+'px';c.style.height=h+'px'}return [w,h,d]};
   const ex=s=>{if(!s.x)return [s];const r=cv.getBoundingClientRect();return inkFromText(box,s,r.left,r.top,W())};
-  const redraw=()=>{const [w,h,d]=size();ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);const all=strokes.map(s=>[s,ex(s)]);all.filter(([s])=>s.t==='h').forEach(([,L])=>L.forEach(t=>drawS(ctx,t,w)));all.filter(([s])=>s.t!=='h').forEach(([,L])=>L.forEach(t=>drawS(ctx,t,w)));live()};
-  const live=()=>{const w=W(),d=devicePixelRatio||1;lx.setTransform(d,0,0,d,0,0);lx.clearRect(0,0,lv.width/d,lv.height/d);if(cur)drawS(lx,cur,w);
+  /* 형광펜은 글자 뒤(hv)에 칠해서 글자가 그대로 또렷하게 보여요 */
+  let hlist=[];const redrawH=()=>{const w=W(),d=devicePixelRatio||1;hx.setTransform(d,0,0,d,0,0);hx.clearRect(0,0,hv.width/d,hv.height/d);hlist.forEach(t=>drawS(hx,t,w));if(cur&&cur.t==='h')drawS(hx,cur,w)};
+  const redraw=()=>{const [w,h,d]=size();ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);const all=strokes.map(s=>[s,ex(s)]);hlist=all.filter(([s])=>s.t==='h').flatMap(([,L])=>L);all.filter(([s])=>s.t!=='h').forEach(([,L])=>L.forEach(t=>drawS(ctx,t,w)));redrawH();live()};
+  const live=()=>{const w=W(),d=devicePixelRatio||1;lx.setTransform(d,0,0,d,0,0);lx.clearRect(0,0,lv.width/d,lv.height/d);{const hl=!!(cur&&cur.t==='h');if(hl||live.h)redrawH();live.h=hl;if(cur&&!hl)drawS(lx,cur,w)}
     if(eraser){const [ex,ey]=eraser;lx.save();lx.beginPath();lx.arc(ex*w,ey*w,ER,0,Math.PI*2);lx.fillStyle=erasing?'rgba(225,29,72,.14)':'rgba(100,116,139,.10)';lx.fill();lx.lineWidth=1.5;lx.setLineDash([4,3]);lx.strokeStyle=erasing?'#e11d48':'#64748b';lx.stroke();lx.restore()}};
   const pt=(x,y)=>{const r=cv.getBoundingClientRect(),w=W();return [(x-r.left)/w,(y-r.top)/w]};
   const tool=()=>store.get('rlinkt','k');
