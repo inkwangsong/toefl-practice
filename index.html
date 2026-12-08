@@ -7619,11 +7619,13 @@ function hmRing(p,c){const r=27,C=2*Math.PI*r;return `<svg class="hmring" viewBo
 
 /* ---------- 학습 플랜 (교재 20·30일 완성 학습플랜, 10·40일은 교재 안내대로 20일 플랜을 압축/분할) ---------- */
 const HM_FROM=new Date(2026,10,1);   // 홈 학습 기록은 11월 1일부터
-const PLOPT=[{n:10,why:'진단 테스트 18~20개 · 20일 플랜 2일치를 하루에'},{n:20,why:'진단 테스트 12~17개 · 교재 20일 완성 플랜'},{n:30,why:'진단 테스트 6~11개 · 교재 30일 완성 플랜'},{n:40,why:'진단 테스트 0~5개 · 20일 플랜 1일치를 이틀에'}];
+const PLOPT=[{n:'lec',why:'지금 듣는 해커스 인강 진도대로 · 평일 하루 1강 (리딩·리스닝·스피킹·라이팅)'},{n:10,why:'진단 테스트 18~20개 · 20일 플랜 2일치를 하루에'},{n:20,why:'진단 테스트 12~17개 · 교재 20일 완성 플랜'},{n:30,why:'진단 테스트 6~11개 · 교재 30일 완성 플랜'},{n:40,why:'진단 테스트 0~5개 · 20일 플랜 1일치를 이틀에'}];
 let HMSEL=null;
 const plGet=()=>store.get('plan',null),plSet=p=>store.set('plan',p);
 const plDate=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
-function plDays(L){const P=window.PLAN;if(!P)return null;const B=L===30?'30':'20',src=s=>P[s][B],out=[];
+function plDays(L){if(L==='lec'){const D=lpData();if(!D)return null;const ks=['r','l','s','w'].filter(k=>D[k]),N=Math.max(...ks.map(k=>D[k].items.length)),out=[];
+    for(let i=0;i<N;i++)out.push(ks.filter(k=>D[k].items[i]).map(k=>{const x=D[k].items[i];return {s:k,t:`${i+1}강 · ${x.t}`,m:1,h:x.a&&x.a[0]&&x.a[0][1],note:'강의 + 복습',lec:1}}));return out}
+  const P=window.PLAN;if(!P)return null;const B=L===30?'30':'20',src=s=>P[s][B],out=[];
   for(let d=1;d<=L;d++){const items=[],add=(s,arr)=>(arr||[]).forEach(it=>items.push(Object.assign({s},it)));
     if(L===20||L===30)['r','l','w','s'].forEach(s=>add(s,src(s)[d-1]));
     else if(L===10)['r','l','w','s'].forEach(s=>add(s,[...src(s)[2*d-2],...src(s)[2*d-1]]));
@@ -7639,38 +7641,40 @@ function plIds(it){const ids=it.ids||[];try{
 function plDone(it,key,chk){if(it.m)return chk[key]===1;
   if(it.vd)return it.vd.every(d=>{const ws=vcDay(d);return ws.length&&ws.filter(w=>VCP[w.id]).length>=ws.length*.9});
   return !!(it.ids&&it.ids.length&&plIds(it)===it.ids.length)}
-function plState(){const p=plGet();if(!p||!window.PLAN)return null;const D=plDays(p.n);if(!D)return null;
-  const st=plDate(p.start),t0=new Date();t0.setHours(0,0,0,0);const cur=Math.floor((t0-st)/864e5)+1;
+function plState(){const p=plGet();if(!p||(!window.PLAN&&p.n!=='lec'))return null;const D=plDays(p.n);if(!D)return null;
+  const st=plDate(p.start),t0=new Date();t0.setHours(0,0,0,0);const lec=p.n==='lec';
+  /* 인강 플랜은 평일만 세요: 오늘까지 지난 평일 수 = 오늘 Day (주말엔 다음 평일 Day) */
+  const cur=lec?(t0<st?1-Math.ceil((st-t0)/864e5):(()=>{const d=new Date(t0);const wk=d.getDay()===0||d.getDay()===6;return lpDue(p.start)+(wk?1:0)})()):Math.floor((t0-st)/864e5)+1;
   const chk=p.chk||{},stat=D.map((items,i)=>items.map((it,j)=>plDone(it,(i+1)+':'+j,chk)));
   const total=stat.flat().length,done=stat.flat().filter(Boolean).length;
-  const behind=stat.slice(0,Math.max(0,Math.min(cur-1,p.n))).flat().filter(x=>!x).length;
+  const behind=stat.slice(0,Math.max(0,Math.min(cur-1,D.length))).flat().filter(x=>!x).length;
   return {p,D,stat,cur,total,done,behind,chk}}
-function hmPlanHTML(){const P=plState();
+function hmPlanHTML(){const P=plState();{const pg=plGet();if(pg&&pg.n==='lec'&&!lpData())return '<section class="panel ph hmplan"><h2>인강 스케줄 플랜</h2><p class="small muted">인강 일정을 받는 중이에요…</p></section>'}
   if(!window.PLAN)return '';
   if(!P){const td=hmKey(new Date());return `<section class="panel ph hmplan hmplan0"><h2>학습 플랜 정하기 <span class="small muted" style="font-weight:500">교재(해커스 Intermediate)의 학습플랜대로 날마다 할 일을 정해 줘요</span></h2>
-      <div class="plopts" role="radiogroup" aria-label="플랜 기간">${PLOPT.map((o,i)=>`<button type="button" class="plopt" role="radio" aria-checked="${o.n===20}" data-n="${o.n}"><b>${o.n}일</b><span>${esc(o.why)}</span></button>`).join('')}</div>
+      <div class="plopts" role="radiogroup" aria-label="플랜 기간">${PLOPT.filter(o=>o.n!=='lec'||lpData()).map((o,i)=>`<button type="button" class="plopt ${o.n==='lec'?'lec':''}" role="radio" aria-checked="${o.n===20}" data-n="${o.n}"><b>${o.n==='lec'?'📺 인강 스케줄':o.n+'일'}</b><span>${esc(o.why)}</span></button>`).join('')}</div>
       <div class="row plstart"><label>시작일 <input type="date" id="plst" value="${td}"></label><button class="btn primary" id="plgo">플랜 시작</button><span class="small muted">진단 테스트를 아직 안 봤다면 20일로 시작해도 좋아요.</span></div></section>`}
-  const {p,D,stat,cur,total,done,behind,chk}=P,L=p.n,sel=Math.min(L,Math.max(1,HMSEL||Math.min(Math.max(cur,1),L)));
-  const st=plDate(p.start),end=new Date(st);end.setDate(end.getDate()+L-1);const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
-  const dd=new Date(st);dd.setDate(dd.getDate()+sel-1);
+  const {p,D,stat,cur,total,done,behind,chk}=P,LEC=p.n==='lec',L=LEC?D.length:p.n,sel=Math.min(L,Math.max(1,HMSEL||Math.min(Math.max(cur,1),L)));
+  const st=plDate(p.start),end=LEC?lpDay(p.start,L-1):new Date(st);if(!LEC)end.setDate(end.getDate()+L-1);const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+  const dd=LEC?lpDay(p.start,sel-1):new Date(st);if(!LEC)dd.setDate(dd.getDate()+sel-1);
   const items=D[sel-1],S_=Object.fromEntries(HM_SUBJ.map(s=>[s.k,s]));
-  const head=cur<1?`시작까지 ${1-cur}일`:cur>L?'플랜 기간 끝 · 남은 항목을 마무리해요':`오늘은 <b>Day ${cur}</b> / ${L}`;
+  const head=cur<1?`시작까지 ${1-cur}일`:cur>L?'플랜 기간 끝 · 남은 항목을 마무리해요':LEC?`오늘은 <b>${cur}강</b> / ${L}강 · 평일 하루 1강`:`오늘은 <b>Day ${cur}</b> / ${L}`;
   const fold=store.get('plfold',false);
   return `<section class="panel ph hmplan ${fold?'fold':''}">
-    <div class="plhead"><div><h2><button type="button" class="plfold" id="plfold" aria-expanded="${!fold}" title="${fold?'펼치기':'접기'}">${L}일 완성 플랜 <span class="plcar" aria-hidden="true">▾</span></button></h2><p class="small muted" style="margin:2px 0 0">${md(st)} – ${md(end)} · ${head}</p></div>
+    <div class="plhead"><div><h2><button type="button" class="plfold" id="plfold" aria-expanded="${!fold}" title="${fold?'펼치기':'접기'}">${LEC?'📺 인강 스케줄 플랜':L+'일 완성 플랜'} <span class="plcar" aria-hidden="true">▾</span></button></h2><p class="small muted" style="margin:2px 0 0">${md(st)} – ${md(end)} · ${head}</p></div>
       <div class="plprog"><div class="bar"><i style="width:${total?done/total*100:0}%"></i></div><span class="small"><b class="mono">${done}</b> / ${total} 완료${behind?` · <span class="plbehind">밀린 항목 ${behind}개</span>`:''}</span></div>
       <label class="small hmfrom">시작일 <input type="date" id="plst2" value="${p.start}"></label><button class="btn sm quiet" id="plreset">플랜 바꾸기</button></div>
     <div class="pldays" role="tablist" aria-label="플랜 날짜">${D.map((_,i)=>{const n=i+1,a=stat[i],k=a.filter(Boolean).length,cls=k===a.length?'full':k?'part':n<cur?'miss':'';
-      return `<button type="button" role="tab" class="plday ${cls} ${n===cur?'today':''}" aria-selected="${n===sel}" data-d="${n}" title="Day ${n} · ${k}/${a.length}">${n}</button>`}).join('')}</div>
-    <div class="plsel"><h3>Day ${sel} <span class="small muted">${md(dd)}${sel===cur?' · 오늘':''} · ${stat[sel-1].filter(Boolean).length}/${items.length}</span></h3>
+      return `<button type="button" role="tab" class="plday ${cls} ${n===cur?'today':''}" aria-selected="${n===sel}" data-d="${n}" title="${LEC?n+'강':'Day '+n} · ${k}/${a.length}">${n}</button>`}).join('')}</div>
+    <div class="plsel"><h3>${LEC?sel+'강':'Day '+sel} <span class="small muted">${md(dd)}${LEC?'('+'일월화수목금토'[dd.getDay()]+')':''}${sel===cur?' · 오늘':''} · ${stat[sel-1].filter(Boolean).length}/${items.length}</span></h3>
       <ul class="plitems">${items.map((it,j)=>{const key=sel+':'+j,ok=stat[sel-1][j],sj=S_[it.s],part=it.ids&&it.ids.length>1?`<span class="small muted mono">${plIds(it)}/${it.ids.length}</span>`:'';
         const auto=!it.m,n=auto&&it.ids?plIds(it):0,mark=auto?`<span class="plst ${ok?'ok':n?'part':''}" role="img" aria-label="${ok?'완료 (자동)':'자동으로 체크돼요'}" title="${ok?'완료 · 자동 체크':'풀면 자동으로 체크돼요'}">${ok?'✓':''}</span>`:`<input type="checkbox" data-k="${key}" ${ok?'checked':''} title="직접 체크">`;
-        return `<li class="${ok?'ok':''} ${auto?'auto':'man'}" style="--sc:${sj.c}"><label>${mark}<span class="plsj" title="${sj.name}"><span class="nm"> ${sj.name}</span></span><span class="plt">${it.bk?'📕 ':''}${esc(it.t)}${it.note?` <small class="muted">${esc(it.note)}</small>`:''}</span>${auto?part:'<span class="pltag">직접 체크</span>'}</label>${it.h?`<a class="btn sm quiet" href="${it.h}" aria-label="${esc(it.t)} 하러 가기"><span class="gotx">하러 가기 </span>→</a>`:''}</li>`}).join('')}</ul>
-      <p class="small muted" style="margin:8px 0 0">동그라미 항목은 앱에서 풀면 자동으로 ✓가 돼요(반만 찬 동그라미 = 일부 완료). 체크 박스는 복습·📕교재 부록처럼 앱이 알 수 없는 항목이라 직접 체크해요. 그날 분량을 못 끝내면 진도를 나가되, 일주일이 지나기 전에 그 주 분량을 끝내요(교재 학습플랜 활용법).</p></div>
+        return `<li class="${ok?'ok':''} ${auto?'auto':'man'}" style="--sc:${sj.c}"><label>${mark}<span class="plsj" title="${sj.name}"><span class="nm"> ${sj.name}</span></span><span class="plt">${it.bk?'📕 ':''}${esc(it.t)}${it.note?` <small class="muted">${esc(it.note)}</small>`:''}</span>${auto?part:it.lec?'':'<span class="pltag">직접 체크</span>'}</label>${it.h?`<a class="btn sm quiet" href="${it.h}" aria-label="${esc(it.t)} 하러 가기"><span class="gotx">하러 가기 </span>→</a>`:''}</li>`}).join('')}</ul>
+      <p class="small muted" style="margin:8px 0 0">${LEC?'강의를 듣고 복습까지 했으면 체크해요. 늦어졌으면 시작일을 바꿔서 일정을 미뤄요.':''}</p><p class="small muted" ${LEC?'hidden':''} style="margin:8px 0 0">동그라미 항목은 앱에서 풀면 자동으로 ✓가 돼요(반만 찬 동그라미 = 일부 완료). 체크 박스는 복습·📕교재 부록처럼 앱이 알 수 없는 항목이라 직접 체크해요. 그날 분량을 못 끝내면 진도를 나가되, 일주일이 지나기 전에 그 주 분량을 끝내요(교재 학습플랜 활용법).</p></div>
   </section>`}
 function hmPlanWire(){const box=$('.hmplan');if(!box)return;
   $$('.plopt',box).forEach(b=>b.onclick=()=>{$$('.plopt',box).forEach(x=>x.setAttribute('aria-checked',String(x===b)))});
-  const go=$('#plgo');if(go)go.onclick=()=>{const n=+($('.plopt[aria-checked="true"]',box)||{}).dataset.n||20,st=$('#plst').value||hmKey(new Date());plSet({n,start:st,chk:{}});HMSEL=null;renderHome()};
+  const go=$('#plgo');if(go)go.onclick=()=>{const nv=($('.plopt[aria-checked="true"]',box)||{dataset:{}}).dataset.n,n=nv==='lec'?'lec':+nv||20,st=$('#plst').value||hmKey(new Date());plSet({n,start:st,chk:{}});HMSEL=null;renderHome()};
   const fb=$('#plfold');if(fb)fb.onclick=()=>{const f=!box.classList.contains('fold');box.classList.toggle('fold',f);fb.setAttribute('aria-expanded',String(!f));fb.title=f?'펼치기':'접기';store.set('plfold',f)};
   const rs=$('#plreset');if(rs)rs.onclick=()=>{if(confirm('지금 플랜을 그만두고 새로 정할까요? (체크 기록은 지워져요. 풀이 기록은 그대로예요)')){plSet(null);HMSEL=null;renderHome()}};
   const s2=$('#plst2');if(s2)s2.onchange=()=>{if(!s2.value)return;const p=plGet();p.start=s2.value;plSet(p);HMSEL=null;const y=scrollY;renderHome();scrollTo(0,y)};
@@ -7687,10 +7691,10 @@ function renderHome(){
   // recommendation: vocab review first if due, otherwise the subject left alone the longest
   const ranked=HM_SUBJ.filter(s=>s.k!=='v'&&ST[s.k]).sort((a,b)=>(ST[a.k].last||0)-(ST[b.k].last||0));
   let rec=ST.v&&ST.v.due>=10&&!(byDay[today]||{}).v?{s:HM_SUBJ.find(x=>x.k==='v'),why:`복습할 단어가 ${ST.v.due}개 쌓였어요`}:ranked[0]?{s:ranked[0],why:ST[ranked[0].k].last?`${hmAgo(ST[ranked[0].k].last)} 마지막으로 했어요 · 가장 오래 쉰 과목`:'아직 한 번도 안 해 본 과목이에요'}:null;
-  {const P=plState();if(P&&P.cur>=1&&P.cur<=P.p.n){const D=P.D[P.cur-1],j=P.stat[P.cur-1].findIndex(x=>!x);if(j>=0){const it=D[j],sj=HM_SUBJ.find(x=>x.k===it.s);rec={s:Object.assign({},sj,{href:it.h||sj.href}),why:`오늘 플랜 · ${it.t}`,plan:1}}}}
+  {const P=plState();if(P&&P.cur>=1&&P.cur<=P.D.length){const D=P.D[P.cur-1],j=P.stat[P.cur-1].findIndex(x=>!x);if(j>=0){const it=D[j],sj=HM_SUBJ.find(x=>x.k===it.s);rec={s:Object.assign({},sj,{href:it.h||sj.href}),why:`오늘 플랜 · ${it.t}`,plan:1}}}}
   const hr=new Date().getHours(),hi=hr<6?'늦은 밤에도 수고 많아요':hr<12?'좋은 아침이에요':hr<18?'좋은 오후예요':'좋은 저녁이에요';
   const pg=plGet(),hf=store.get('hmfrom',''),from=hf?plDate(hf):pg&&pg.start?plDate(pg.start):new Date(HM_FROM),t0=new Date();t0.setHours(0,0,0,0);
-  const pend=pg&&pg.start?(()=>{const e=plDate(pg.start);e.setDate(e.getDate()+pg.n-1);return e})():null,fend=new Date(from);fend.setDate(fend.getDate()+29);
+  const pend=pg&&pg.start?(pg.n==='lec'?(()=>{const D=lpData();const N=D?Math.max(...Object.values(D).map(x=>x.items.length)):29;return lpDay(pg.start,N-1)})():(()=>{const e=plDate(pg.start);e.setDate(e.getDate()+pg.n-1);return e})()):null,fend=new Date(from);fend.setDate(fend.getDate()+29);
   const until=new Date(Math.max(t0.getTime(),pend?pend.getTime():fend.getTime()));
   const N=Math.max(1,Math.round((until-from)/864e5)+1),days=Array.from({length:N},(_,i)=>{const d=new Date(from);d.setDate(d.getDate()+i);return d});
   view.innerHTML=`<div class="hm">
@@ -7704,7 +7708,6 @@ function renderHome(){
         <div><b class="mono">${Object.keys(byDay).length}</b><span>총 학습일</span></div>
       </div>`:''}
     </section>
-    ${typeof lpHomeHTML==='function'?lpHomeHTML():''}
     ${hmPlanHTML()}
     ${Array.isArray(window.BG)&&BG.length?`<a class="panel hmbg" href="#bg"><span class="hmbgic">${ICON('book')}</span><span><b>배경지식</b><small>리딩·리스닝 학술 지문 ${BG.reduce((a,t)=>a+t.ps.length,0)}개를 ${BG.length}개 주제로 정리 · 개요·그림·영상</small></span><span class="hmbgt">${BG.length}개 주제</span><span class="hmgo">→</span></a>`:''}
     ${ntHomeCard()}
@@ -8062,7 +8065,7 @@ function lpPage(k){const D=lpData();setCrumb(['인강 스케줄']);
     document.documentElement.dataset.sec='';
     lpPage(h.slice(6));window.scrollTo(0,0);try{hmMsec()}catch(e){}return}_rLP()};
   window.removeEventListener('hashchange',_rLP);window.addEventListener('hashchange',route)}
-addEventListener('cxready',()=>{if(/^#lplan/.test(location.hash))route();else if($('.hmplan,.hmhero')&&!$('.lphome')&&typeof renderHome==='function'&&/^#(start)?$/.test(location.hash))renderHome()});
+addEventListener('cxready',()=>{if(/^#lplan/.test(location.hash))route();else if($('.hmhero')&&typeof renderHome==='function'&&/^#(start)?$/.test(location.hash)){const y=scrollY;renderHome();scrollTo(0,y)}});
 </script>
 <script>/* 받아쓰기(Whisper)를 별도 스레드(Worker)에서 돌려요. 화면 스크롤·터치가 멈추지 않게.
    Worker를 못 쓰는 브라우저면 예전처럼 페이지 안(WHX_IN)에서 돌려요. */
