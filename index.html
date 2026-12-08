@@ -2337,6 +2337,7 @@ mark.rp2-ext{background:transparent;color:var(--mute);text-decoration:line-throu
 .plopt[aria-checked="true"]{border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 12%,var(--surface))!important;box-shadow:0 0 0 2px var(--accent)!important}
 .plopt[aria-checked="true"]::after{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat}
 .plopt[aria-checked="true"] b{color:var(--accent)}
+.wmine{margin:10px 0 4px}.wmres{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));display:grid;gap:6px}.wmres p{margin:0;line-height:1.6;font-size:15px}.wmres b{color:var(--accent);margin-right:4px}.wmrule{font-weight:600}.wmex{margin:0;padding-left:20px;font-size:14.5px;color:var(--mute)}.wmex li{all:revert;margin:2px 0}
 </style>
 </head>
 <body>
@@ -4913,7 +4914,7 @@ function renderWNote(){setCrumb(['Writing','Task 1 오답 노트']);
   const row=(x,extra='')=>`<li><div class="wnrh">${chip(x.it)}${st(x.it)}${extra}</div>
       <div class="small muted">A: ${esc(x.it.q)}</div>
       <div class="wnans"><span class="lab">정답</span> ${esc(wFull(x.it,x.it.ans))}</div>
-      <div class="wnans"><span class="lab">내 답</span> ${wMark(x)}</div></li>`;
+      <div class="wnans"><span class="lab">내 답</span> ${wMark(x)}</div>${wMineBox(x.it,x.mine)}</li>`;
   const AIS=store.get('wnoteai',{});
   const head=`<div class="cathead"><div><span class="badge">Task 1 · Build a Sentence</span><h1>오답 노트</h1>
       <p>틀린 문항을 시험 날짜별·문법 유형별로 모아요. 다시 풀어서 맞히면 「정복」, 같은 유형 AI 문제 10개는 다 맞힐 때까지 반복해요.</p></div></div>`;
@@ -4998,7 +4999,7 @@ function wDrill(items,o){
         $$('.wslot.on').forEach(b=>b.onclick=()=>{slots[+b.dataset.k]=null;paint()});
         $('#wdchk').onclick=()=>{const mine=slots.map(v=>it.tiles[v]),ok=mine.every((w,j)=>w===it.ans[j]);if(ok){right++;o.onRight&&o.onRight(it)}else wrong.push(it);
           paint(true);const why=it.why||(window.wt1Why&&wt1Why(it))||'';
-          $('#wdres').innerHTML=`<p class="wdv ${ok?'ok':'no'}">${ok?'⭕ 맞았어요':'❌ 틀렸어요'}</p>${ok?'':`<div class="lab">정답</div><p class="rp-sent">${esc(wFull(it,it.ans))}</p><div class="lab">내 답</div><p class="rp-sent">${wMark({it,mine,ok})}</p>`}${why?`<div class="wtipbox"><b>해설</b><p>${esc(why)}</p></div>`:''}`;
+          $('#wdres').innerHTML=`<p class="wdv ${ok?'ok':'no'}">${ok?'⭕ 맞았어요':'❌ 틀렸어요'}</p>${ok?'':`<div class="lab">정답</div><p class="rp-sent">${esc(wFull(it,it.ans))}</p><div class="lab">내 답</div><p class="rp-sent">${wMark({it,mine,ok})}</p>${wMineBox(it,mine)}`}${why?`<div class="wtipbox"><b>해설</b><p>${esc(why)}</p></div>`:''}`;
           $('#wdgo').onclick=()=>{i++;draw()}}}};
     paint()};
   draw()}
@@ -5502,7 +5503,7 @@ function renderWResults(r,fresh){
     const host=$('#wbody');host.innerHTML='';
     t1.forEach((x,i)=>{const d=el(`<details class="aitem"><summary><span class="sbadge sm" data-s="${x.ok?5:0}">${x.ok?'O':'X'}</span><span class="aq"><span class="small muted">Task 1 · Q${pad2(i+1)}</span><span class="atx">${esc(x.it.q)}</span></span></summary><div class="abody">
       <div class="lab">정답</div><p class="rp-sent">${esc(wFull(x.it,x.it.ans))}</p>
-      ${x.ok?'':`<div class="lab">내 답</div><p class="rp-sent">${wMark(x)}</p><p class="rp-tip">${esc(x.tip?x.tip.note:'')}</p>`}
+      ${x.ok?'':`<div class="lab">내 답</div><p class="rp-sent">${wMark(x)}</p><p class="rp-tip">${esc(x.tip?x.tip.note:'')}</p>${wMineBox(x.it,x.mine)}`}
       ${(window.wt1Why&&wt1Why(x.it))?`<div class="wtipbox"><b>해설</b><p>${esc(wt1Why(x.it))}</p></div>`:''}
       ${x.it.tip?`<div class="wtipbox"><b>이 문제 선생님 포인트</b><p>${esc(x.it.tip).replace(/ \/ /g,'<br>')}</p></div>`:''}</div></details>`);host.appendChild(d)});
     [t2,t3].forEach(x=>{if(!x)return;const j=x.sc||{},s=j.score;
@@ -5540,6 +5541,27 @@ function renderWResults(r,fresh){
   paint();
   if(fresh&&AI.ready()&&!r.ai)runAI();else aiBar(r.ai?'done':'idle');
 }
+
+/* ---- Writing Task 1: '내 답이 왜 틀렸는지' AI 설명 (내가 만든 문장을 직접 보고, 무엇을 헷갈렸는지까지) ---- */
+const WMINE={};
+function wMineKey(it,mine){return (it.q||'')+'|'+(it.ans||[]).join(' ')+'|'+(mine||[]).map(v=>v==null?'_':v).join(' ')}
+function wMineHTML(j){return `<div class="wmres"><p><b>정답 문장 뜻</b> ${esc(j.meaning||'')}</p>${j.mine?`<p><b>내 문장은</b> ${esc(j.mine)}</p>`:''}<p><b>왜 틀렸나</b> ${esc(j.why||'')}</p>${j.confused?`<p><b>헷갈린 지점</b> ${esc(j.confused)}</p>`:''}${j.rule?`<p class="wmrule">📌 ${esc(j.rule)}</p>`:''}${(j.examples||[]).length?`<ul class="wmex">${j.examples.slice(0,3).map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:''}</div>`}
+function wMineBox(it,mine){if(!it||!mine||!mine.some(v=>v!=null))return '';const k=wMineKey(it,mine);WMINE[k]={it,mine};const c=store.get('wmine',{})[k];
+  return `<div class="wmine" data-wm="${esc(k)}">${c?wMineHTML(c):`<button type="button" class="btn sm wmbtn">🤖 내 답이 왜 틀렸는지 설명 듣기</button>`}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('.wmine .wmbtn');if(!b)return;e.preventDefault();e.stopPropagation();
+  const box=b.closest('.wmine'),k=box.dataset.wm,d=WMINE[k];if(!d)return;
+  if(!AI.ready()){toast('설정에서 AI 키(Gemini 또는 Claude)를 넣으면 설명을 받을 수 있어요',4000);return}
+  b.disabled=true;b.textContent='설명을 만드는 중…';
+  const it=d.it,answer=wFull(it,it.ans),mine=wFull(it,d.mine);
+  const prompt=`You are a kind English grammar teacher for a Korean adult learner (TOEFL iBT Writing "Build a Sentence").
+Context sentence (A): ${it.q}
+Correct answer: ${answer}
+Learner's answer: ${mine}
+Word tiles given: ${(it.tiles||[]).join(' / ')}
+Explain in natural Korean (polite 해요체, short sentences). Compare the learner's sentence with the answer word by word. Say exactly which words are in the wrong place or wrong form, which grammar pattern the answer uses (e.g. "spend + 시간 + -ing", "How about + -ing", "over + 음식 = ~하면서"), and guess what the learner probably confused (e.g. a similar expression they know such as "time for school") and why that does not apply here. Also say whether the learner's sentence is grammatical at all and what it would mean if it is. Keep English examples in English.
+Reply ONLY JSON: {"meaning":"정답 문장의 자연스러운 한국어 뜻","mine":"내 문장이 문법적으로 가능한지, 가능하면 어떤 뜻으로 들리는지 (한두 문장)","why":"왜 틀렸는지 (2~4문장)","confused":"무엇을 헷갈렸을지와 그 표현이 여기 안 맞는 이유 (1~3문장)","rule":"기억할 패턴 한 줄","examples":["같은 패턴 영어 예문 + (뜻)", "..."]}`;
+  try{const j=await AI.json(prompt);if(!j||!j.why)throw new Error('empty');const C=store.get('wmine',{});C[k]=j;const ks=Object.keys(C);if(ks.length>300)delete C[ks[0]];store.set('wmine',C);box.innerHTML=wMineHTML(j)}
+  catch(err){b.disabled=false;b.textContent='🤖 다시 시도';toast('설명을 받지 못했어요. 잠시 뒤 다시 눌러 주세요',3500)}},true);
 function wMark(x){   // mark the student's words that sit in the wrong place
   /* 자리만 바뀐 단어는 빨간 밑줄만(정답 문장은 바로 위에 있어요). 쓰면 안 되는 단어만 지우고 고쳐 보여 줘요 */
   return (x.mine||[]).map((w,i)=>w==null?'<ins class="rp-add">___</ins>':w===x.it.ans[i]?esc(w):x.it.ans.includes(w)?`<span class="rp-moved">${esc(w)}</span>`:`<span class="rp-sub"><s>${esc(w)}</s><ins>${esc(x.it.ans[i]||'')}</ins></span>`).join(' ');
