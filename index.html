@@ -72,6 +72,22 @@ body.rltest .topbar{background:var(--paper)!important;-webkit-backdrop-filter:no
 #rllecd{position:fixed;top:calc(var(--tbh,64px) + 8px);right:12px;bottom:12px;width:min(440px,calc(100vw - 24px));overflow:auto;z-index:45;background:var(--paper);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.28)}#rllecd .rllec{box-shadow:none;margin:0}#rllecd .rllec h2{display:block;padding-right:70px;font-size:20px;white-space:normal}#rllecd .rllec h2 .small{display:block;margin-top:4px}#rllecd .rllecx{position:sticky;top:8px;float:right;margin:8px 8px 0 0;z-index:1}#rllecd .rllecv{grid-template-columns:1fr}
 @media (max-width:720px){.rlmodes:has(.rlmode:nth-child(3)){grid-template-columns:1fr}#rllecd{top:auto;height:70vh;left:8px;right:8px;width:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}}
 @media (max-width:600px){.rllecg dl{grid-template-columns:1fr;gap:2px}.rllecg dt{margin-top:8px}.rllecv li{flex-wrap:wrap}}
+
+/* 확인 창: 테마 색을 따르고, 두 버튼은 나란히 (안전한 선택은 왼쪽) */
+.scrim{background:rgba(8,10,16,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.scrim .modal:not(.gmodal){background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line,rgba(127,127,127,.18));border-radius:22px;max-width:400px;padding:26px 24px 20px;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:mdin .18s ease-out}
+.scrim .modal:not(.gmodal) h2{font-size:21px;line-height:1.35;margin:0 0 8px;color:var(--ink)!important}
+.scrim .modal:not(.gmodal) p{color:var(--mute)!important;font-size:15px;line-height:1.55;margin:0 0 4px}
+.scrim .modal:not(.gmodal) p .small{font-size:15px}
+.scrim .modal:not(.gmodal) .acts{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.scrim .modal:not(.gmodal) .acts.two{flex-direction:row}.scrim .modal:not(.gmodal) .acts.two .btn{flex:1}
+.scrim .modal:not(.gmodal) .btn{min-height:50px;border-radius:14px;font-size:16px;font-weight:600;background:color-mix(in srgb,var(--ink) 7%,var(--surface))!important;color:var(--ink)!important;border:1px solid var(--line,rgba(127,127,127,.25));box-shadow:none}
+.scrim .modal:not(.gmodal) .btn.primary{background:#2563eb!important;border-color:#2563eb;color:#fff!important}
+.scrim .modal:not(.gmodal) .btn.danger{background:#dc2626!important;border-color:#dc2626;color:#fff!important}
+@keyframes mdin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.scrim .modal:not(.gmodal){animation:none}}
+@media (max-width:600px){.rlsethist a{grid-template-columns:auto auto 1fr!important;grid-template-areas:'d d d' 't s l';row-gap:6px;padding:10px 8px}.rlsethist a>.small.muted{grid-area:d}.rlsethist a>.mtag{grid-area:t;justify-self:start}.rlsethist a>b{grid-area:s}.rlsethist a>.rlhbar{display:none}.rlsethist a>.small:last-child{grid-area:l;white-space:nowrap;justify-self:end;color:var(--accent)}.rlsethist li+li a{border-top:1px solid var(--line)}}
+.section .mtag{white-space:nowrap;display:inline-block}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
@@ -2861,13 +2877,13 @@ function toast(msg,ms=2600){$('.toast')?.remove();const t=el(`<div class="toast"
 function modal({title,body,actions}){
   return new Promise(res=>{
     const prev=document.activeElement;
-    const m=el(`<div class="scrim" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal"><h2 id="mt">${title}</h2><p>${body}</p><div class="acts"></div></div></div>`);
+    const m=el(`<div class="scrim" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal"><h2 id="mt">${title}</h2>${body?`<p>${body}</p>`:''}<div class="acts${actions.length===2?' two':''}"></div></div></div>`);
     const close=v=>{m.remove();document.removeEventListener('keydown',kd,true);prev&&prev.focus&&prev.focus();res(v)};
     actions.forEach(a=>{const b=el(`<button class="btn ${a.kind||''}">${esc(a.label)}</button>`);b.onclick=()=>close(a.value);m.querySelector('.acts').appendChild(b)});
     const kd=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close('cancel')}};
     document.addEventListener('keydown',kd,true);
     m.addEventListener('click',e=>{if(e.target===m)close('cancel')});
-    document.body.appendChild(m);m.querySelector('.btn').focus();
+    document.body.appendChild(m);(m.querySelector('.btn.primary')||m.querySelector('.btn')).focus();
   });
 }
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){
@@ -6279,7 +6295,7 @@ function rlNoteAIClean(bl,t){let n=0;const clean=s=>String(s||'').replace(/<(?!\
     return {kind:['passage','email','notice'].includes(b.kind)?b.kind:'passage',head:String(b.head||'Read the text.'),...(b.subject?{subject:String(b.subject)}:{}),text:t2,ko:String(b.ko||''),qs}}).filter(Boolean)}
 /* ---- runner ---- */
 /* 브라우저 기본 confirm 대신 앱 안의 대화상자로 물어요 (iPhone 홈 화면 앱에서 기본 대화상자가 안 뜨는 경우가 있어요) */
-async function rlAsk(body,yes='네',no='아니요'){return (await modal({title:'확인',body,actions:[{label:yes,value:'y',kind:'primary'},{label:no,value:'n',kind:'quiet'}]}))==='y'}
+async function rlAsk(body,yes='네',no='아니요'){const pt=String(body).split('<br>');const title=pt.length>1?pt[0]:String(body),rest=pt.length>1?pt.slice(1).join('<br>'):'';return (await modal({title,body:rest,actions:[{label:no,value:'n',kind:'quiet'},{label:yes,value:'y',kind:'primary'}]}))==='y'}
 function rlRun(sec,set,mode){if(mode==='exam')return rlExam(sec,set);
   const S_=RLSEC[sec],st={i:0,ans:{},mode,left:rlTime(set),tm:null,done:{},streak:0,pe:{},qe:0,qa:-1};
   const PC=rlPace(),pOn=mode==='prac'&&PC.on&&rlIsR(sec)&&!set.note;
