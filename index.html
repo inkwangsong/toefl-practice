@@ -6588,10 +6588,14 @@ function rlInk(bar,box,key,opt={}){if(!box)return;box.classList.add('inkbox');
     for(let i=2;i<s.p.length;i+=2){const ax=s.p[i-2],ay=s.p[i-1],bx=s.p[i],by=s.p[i+1],dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1e-9,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l));if(Math.hypot(ax+t*dx-px,ay+t*dy-py)<R+s.w/2)return true}return false};
   const eraseAt=(x,y)=>{const w=W(),[px,py]=pt(x,y);eraser=[px,py];const n=strokes.length;strokes=strokes.filter(s=>!ex(s).some(t=>hit(t,px,py,ER/w)));if(strokes.length!==n)redraw();else live()};
   const begin=(x,y)=>{t0=Date.now();x0=x;y0=y;far=false;const t=tool();if(t==='e'){erasing=true;esnap=strokes.slice();eraseAt(x,y);return}const w=W(),[px,py]=pt(x,y),hl=RLINKHL.has(t);cur={t:hl?'h':'p',c:t,w:(hl?16:rlPenW()*(opt.pad?1.1:1))/w,p:[+px.toFixed(4),+py.toFixed(4)]};live()};
-  const move=(x,y)=>{if(Math.hypot(x-x0,y-y0)>4)far=true;if(erasing){eraseAt(x,y);return}if(!cur)return;const [px,py]=pt(x,y),p=cur.p,w=W();if(Math.hypot((px-p[p.length-2])*w,(py-p[p.length-1])*w)<1.2)return;p.push(+px.toFixed(4),+py.toFixed(4));
+  /* 지문 칸 밖으로 선이 나가면 화면 필기로 넘겨서 문제 쪽까지 이어 그려요 */
+  let handed=false;
+  const move=(x,y)=>{if(handed){PINK.ext.move(x,y);return}if(Math.hypot(x-x0,y-y0)>4)far=true;if(erasing){eraseAt(x,y);return}if(!cur)return;
+    if(!opt.pad&&PINK.key&&PINK.ext){const br=box.getBoundingClientRect();if(x<br.left-8||x>br.right+8||y<br.top-8||y>br.bottom+8){const r=cv.getBoundingClientRect(),w=W(),P=cur.p.map((v,i)=>v*w+(i%2?r.top:r.left));PINK.ext.start(P,cur.t,cur.c,cur.w*w);cur=null;live();handed=true;PINK.ext.move(x,y);return}}
+    const [px,py]=pt(x,y),p=cur.p,w=W();if(Math.hypot((px-p[p.length-2])*w,(py-p[p.length-1])*w)<1.2)return;p.push(+px.toFixed(4),+py.toFixed(4));
     if(opt.pad&&py*w>box.clientHeight-120)redraw();else live()};
   let t0=0,x0=0,y0=0,far=false;
-  const end=(x,y)=>{const tap=!far&&Date.now()-t0<180&&x!=null;
+  const end=(x,y)=>{if(handed){handed=false;PINK.ext.end();return}const tap=!far&&Date.now()-t0<180&&x!=null;
     if(erasing){erasing=false;eraser=null;const snap=esnap;esnap=null;if(tap){strokes=snap;redraw();inkPress(x0,y0);return}live();if(snap.length!==strokes.length){save();inkPush(()=>{strokes=snap;save();redraw()})}return}
     if(!cur)return;if(tap&&inkPress(x0,y0)){cur=null;live();return}   /* 버튼·보기 위의 톡은 누르기, 빈 곳의 톡은 점으로 남겨요 */
     if(!opt.pad){const r=cv.getBoundingClientRect(),w=W(),P=cur.p.map((v,i)=>v*w+(i%2?r.top:r.left)),x=inkToText(box,cur,P,cur.w*w);if(x)cur=x}
@@ -6636,15 +6640,21 @@ function pinkItems(s){if(!s.x){const g=pinkGeo(s);return g?[{s,g}]:[]}const g0=p
   return inkFromText(el,s,vr.left,vr.top,1).map(t=>({s:t,g:{x:0,y:0,w:1,clip:g0.clip}}))}
 function pinkPts(s,g){const o=[];for(let i=0;i<s.p.length;i+=2)o.push(g.x+s.p[i]*g.w,g.y+s.p[i+1]*g.w);return o}
 function pinkStroke(c,s,g,dark){const p=pinkPts(s,g);c.save();if(g.clip){c.beginPath();c.rect(g.clip[0],g.clip[1],g.clip[2],g.clip[3]);c.clip()}c.lineCap=c.lineJoin='round';
-  if(s.t==='h'){c.globalAlpha=dark?.32:.42;c.globalCompositeOperation=dark?'source-over':'multiply';c.strokeStyle=RLINKC[s.c]||RLINKC.h;c.lineWidth=s.w*g.w;c.lineCap='butt'}else{c.strokeStyle=s.c==='k'&&dark?'#e5e7eb':RLINKC[s.c]||RLINKC.k;c.lineWidth=s.w*g.w}
+  if(s.t==='h'){c.globalAlpha=dark==='hv'?(pinkDark()?.55:.5):dark?.32:.42;c.globalCompositeOperation=dark==='hv'||dark?'source-over':'multiply';c.strokeStyle=RLINKC[s.c]||RLINKC.h;c.lineWidth=s.w*g.w;c.lineCap='butt'}else{c.strokeStyle=s.c==='k'&&dark?'#e5e7eb':RLINKC[s.c]||RLINKC.k;c.lineWidth=s.w*g.w}
   c.beginPath();c.moveTo(p[0],p[1]);if(p.length===2)c.lineTo(p[0]+.1,p[1]);for(let i=2;i<p.length-2;i+=2)c.quadraticCurveTo(p[i],p[i+1],(p[i]+p[i+2])/2,(p[i+1]+p[i+3])/2);if(p.length>2)c.lineTo(p[p.length-2],p[p.length-1]);c.stroke();c.restore()}
 const pinkDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||((!t||t==='auto'||t==='system')&&matchMedia('(prefers-color-scheme: dark)').matches)};
-function pinkSize(){const v=pinkView();let cv=$('#pinkcv'),lv=$('#pinklv');if(!v)return null;if(!cv||!v.contains(cv)){cv?.remove();lv?.remove();cv=document.createElement('canvas');cv.id='pinkcv';lv=document.createElement('canvas');lv.id='pinklv';cv.className=lv.className='pinkcv';v.append(cv,lv)}const d=devicePixelRatio||1;cv.style.width=lv.style.width='0px';cv.style.height=lv.style.height='0px';const w=v.scrollWidth,h=v.scrollHeight;
-  for(const c of [cv,lv]){if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}c.style.width=w+'px';c.style.height=h+'px'}return {cv,lv,w,h,d}}
+function pinkSize(){const v=pinkView();let cv=$('#pinkcv'),lv=$('#pinklv'),hv=$('#pinkhv');if(!v)return null;if(!cv||!v.contains(cv)){cv?.remove();lv?.remove();cv=document.createElement('canvas');cv.id='pinkcv';lv=document.createElement('canvas');lv.id='pinklv';cv.className=lv.className='pinkcv';v.append(cv,lv)}
+  /* 형광펜 전용 판: 글자색은 그대로 두고 바탕만 물들게 섞어요(밝은 화면 multiply · 어두운 화면 lighten) */
+  if(!hv||!v.contains(hv)){hv?.remove();hv=document.createElement('canvas');hv.id='pinkhv';hv.className='pinkcv';cv.before(hv)}hv.style.mixBlendMode=pinkDark()?'lighten':'multiply';
+  const d=devicePixelRatio||1;cv.style.width=lv.style.width=hv.style.width='0px';cv.style.height=lv.style.height=hv.style.height='0px';const w=v.scrollWidth,h=v.scrollHeight;
+  for(const c of [hv,cv,lv]){if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}c.style.width=w+'px';c.style.height=h+'px'}return {cv,lv,hv,w,h,d}}
 function pinkRedraw(){if(!PINK.key)return;const z=pinkSize();if(!z)return;PINK.mute=true;const c=z.cv.getContext('2d'),dk=pinkDark();c.setTransform(z.d,0,0,z.d,0,0);c.clearRect(0,0,z.w,z.h);
-  const hs=PINK.strokes.filter(s=>s.t==='h'),ps=PINK.strokes.filter(s=>s.t!=='h');for(const s of hs.concat(ps))for(const it of pinkItems(s))pinkStroke(c,it.s,it.g,dk);pinkLive();setTimeout(()=>PINK.mute=false,0)}
+  const hs=PINK.strokes.filter(s=>s.t==='h'),ps=PINK.strokes.filter(s=>s.t!=='h');PINK.hitems=hs.flatMap(s=>pinkItems(s));pinkHL();for(const s of ps)for(const it of pinkItems(s))pinkStroke(c,it.s,it.g,dk);pinkLive();setTimeout(()=>PINK.mute=false,0)}
+function pinkHL(){const hv=$('#pinkhv');if(!hv)return;const d=devicePixelRatio||1,c=hv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,hv.width/d,hv.height/d);hv.style.mixBlendMode=pinkDark()?'lighten':'multiply';
+  const one=(s,g)=>pinkStroke(c,s,g,'hv');(PINK.hitems||[]).forEach(it=>one(it.s,it.g));if(PINK.cur&&PINK.cur.t==='h'){const g=pinkGeo(PINK.cur);if(g)one(PINK.cur,g)}}
 function pinkLive(){const lv=$('#pinklv');if(!lv)return;const d=devicePixelRatio||1,c=lv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,lv.width/d,lv.height/d);
-  if(PINK.cur){const g=pinkGeo(PINK.cur);if(g)pinkStroke(c,PINK.cur,g,pinkDark())}
+  {const hl=!!(PINK.cur&&PINK.cur.t==='h');if(hl||PINK.hlLive)pinkHL();PINK.hlLive=hl}
+  if(PINK.cur&&PINK.cur.t!=='h'){const g=pinkGeo(PINK.cur);if(g)pinkStroke(c,PINK.cur,g,pinkDark())}
   if(PINK.er){c.save();c.beginPath();c.arc(PINK.er[0],PINK.er[1],13,0,Math.PI*2);c.fillStyle=PINK.erasing?'rgba(225,29,72,.14)':'rgba(100,116,139,.10)';c.fill();c.lineWidth=1.5;c.setLineDash([4,3]);c.strokeStyle=PINK.erasing?'#e11d48':'#64748b';c.stroke();c.restore()}}
 function pinkWire(){const v=pinkView();let tid=null,pid=null,t0=0,x0=0,y0=0,far=false;
   const vxy=(x,y)=>{const r=v.getBoundingClientRect();return [x-r.left,y-r.top]};
@@ -6654,14 +6664,19 @@ function pinkWire(){const v=pinkView();let tid=null,pid=null,t0=0,x0=0,y0=0,far=
   const begin=(x,y,target)=>{t0=Date.now();x0=x;y0=y;far=false;const tool=store.get('rlinkt','k');if(tool==='e'){PINK.erasing=true;esnap=PINK.strokes.slice();eraseAt(x,y);return}
     const a=pinkAnchor(document.elementFromPoint(x,y)||target),r=a.getBoundingClientRect(),hl=RLINKHL.has(tool);
     PINK.cur={a:pinkPath(a)||'',h:a===v?'':pinkHash(a),t:hl?'h':'p',c:tool,w:(hl?16:rlPenW())/r.width,p:[+((x-r.left)/r.width).toFixed(4),+((y-r.top)/r.width).toFixed(4)],_r:r}};
-  const move=(x,y)=>{if(Math.hypot(x-x0,y-y0)>4)far=true;if(PINK.erasing){eraseAt(x,y);return}const c=PINK.cur;if(!c)return;const a=pinkAt(c.a),r=a.getBoundingClientRect(),px=(x-r.left)/r.width,py=(y-r.top)/r.width,p=c.p;
+  /* 칸(스크롤 영역) 밖으로 나가면 화면 전체에 붙은 획으로 바꿔요: 지문↔문제를 잇는 선이 중간에 잘리지 않아요 */
+  const toView=c=>{const g=pinkGeo(c);if(!g)return;const vr=v.getBoundingClientRect(),P=pinkPts(c,g);c.a='';c.h='';c.w=c.w*g.w/vr.width;c.p=P.map(q=>+(q/vr.width).toFixed(4));c.free=1};
+  PINK.ext={start:(pts,t,col,wpx)=>{const r=v.getBoundingClientRect();PINK.cur={a:'',h:'',t,c:col,w:wpx/r.width,free:1,p:pts.map((q,i)=>+((q-(i%2?r.top:r.left))/r.width).toFixed(4))};far=true;t0=0;x0=pts[0];y0=pts[1];pinkLive()},move:(x,y)=>move(x,y),end:()=>end(null,null)};
+  const move=(x,y)=>{if(Math.hypot(x-x0,y-y0)>4)far=true;if(PINK.erasing){eraseAt(x,y);return}const c=PINK.cur;if(!c)return;
+    if(c.a!==''){const g=pinkGeo(c);if(g&&g.clip){const [vx,vy]=vxy(x,y),k=g.clip;if(vx<k[0]-4||vx>k[0]+k[2]+4||vy<k[1]-4||vy>k[1]+k[3]+4)toView(c)}}
+    const a=pinkAt(c.a),r=a.getBoundingClientRect(),px=(x-r.left)/r.width,py=(y-r.top)/r.width,p=c.p;
     if(Math.hypot((px-p[p.length-2])*r.width,(py-p[p.length-1])*r.width)<1.2)return;p.push(+px.toFixed(4),+py.toFixed(4));pinkLive()};
   const tap=()=>!far&&Date.now()-t0<180;
   const end=(x,y)=>{if(PINK.erasing){PINK.erasing=false;PINK.er=null;const snap=esnap;esnap=null;if(tap()){PINK.strokes=snap;pinkRedraw();inkPress(x0,y0);return}pinkLive();if(snap.length!==PINK.strokes.length){pinkSave();inkPush(()=>{PINK.strokes=snap;pinkSave();pinkRedraw()})}return}
     const c=PINK.cur;PINK.cur=null;if(!c)return;
     /* 펜슬로 톡 치기만 했으면 필기가 아니라 누르기예요: 선택지·버튼이 그대로 눌려요 */
     if(tap()&&inkPress(x0,y0)){pinkLive();return}
-    delete c._r;let c2=c;{const el=pinkAt(c.a),g=pinkGeo(c);if(el&&g&&el!==v){const vr=v.getBoundingClientRect(),P=pinkPts(c,g).map((q,i)=>q+(i%2?vr.top:vr.left)),x=inkToText(el,c,P,c.w*g.w);if(x){x.a=c.a;x.h=c.h;c2=x}}}
+    delete c._r;const fr=c.free;delete c.free;let c2=c;{const el=pinkAt(c.a),g=pinkGeo(c);if(!fr&&el&&g&&el!==v){const vr=v.getBoundingClientRect(),P=pinkPts(c,g).map((q,i)=>q+(i%2?vr.top:vr.left)),x=inkToText(el,c,P,c.w*g.w);if(x){x.a=c.a;x.h=c.h;c2=x}}}
     const before=PINK.strokes.slice();PINK.strokes.push(c2);INK.lastStroke=Date.now();pinkSave();pinkRedraw();inkPush(()=>{PINK.strokes=before;pinkSave();pinkRedraw()})};
   let lx=0,ly=0;
   v.addEventListener('touchstart',e=>{const t=[...e.changedTouches].find(t=>t.touchType==='stylus');if(!t||skip(e.target))return;e.preventDefault();tid=t.identifier;lx=t.clientX;ly=t.clientY;begin(t.clientX,t.clientY,e.target)},{passive:false});
