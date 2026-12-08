@@ -6103,8 +6103,7 @@ function rlSetPage(sec,id){const set=rlSets(sec).find(s=>s.id===id);if(!set){vie
   const inkKeys=set.blocks.flatMap(b=>{const k=rlInkKey(sec,b);return [k,'pink:'+k.slice(4),'lnote:'+k.slice(4)]}).filter(k=>{const v=localStorage.getItem(k);return v!=null&&!/^(\[\]|\{\}|""|null)$/.test(v)});
   view.innerHTML=`<div class="cathead"><div><span class="badge">${S_.name} · ${esc(set.page||'')}</span><h1>${esc(set.title)}</h1><p>${rlQs(set).length}문항 · ${set.blocks.length}개 지문/세트</p></div></div>
    <div class="rlmodes"><button class="panel ph rlmode" data-m="exam"><b>${ICON('play')} 실전 모드</b><span>${rlIsR(sec)?`제한 시간 ${Math.round(rlTime(set)/60)}분 · 문항 이동 가능 · 끝나고 한 번에 채점`:'음성은 한 번만 재생 · 다시 듣기 불가 · 끝나고 한 번에 채점'}</span></button>
-   <button class="panel ph rlmode" data-m="prac"><b>${ICON('pencil')} 연습 모드</b><span>${rlIsR(sec)&&rlPace().on?`⏱ ${rlPace().unit==='q'?'문항당':'지문당'} 타이머 켜짐`:'시간 제한 없음'} · ${sec==='l'?'다시 듣기·속도 조절 가능 · ':''}문항마다 바로 정답·해석·해설 확인${inkKeys.length?' · 내 필기는 그대로 보여요':''}</span></button></div>
-   ${inkKeys.length?`<p class="small rlfresh">강의 들으며 쓴 필기가 남아 있어요. <button type="button" class="btn sm" id="rlfresh">↺ 필기 지우고 처음부터 풀기</button> <span class="muted">(지운 필기는 이 화면에서 바로 되살릴 수 있어요)</span></p>`:''}
+   <button class="panel ph rlmode" data-m="prac"><b>${ICON('pencil')} 연습 모드</b><span>${rlIsR(sec)&&rlPace().on?`⏱ ${rlPace().unit==='q'?'문항당':'지문당'} 타이머 켜짐`:'시간 제한 없음'} · ${sec==='l'?'다시 듣기·속도 조절 가능 · ':''}문항마다 바로 정답·해석·해설 확인</span></button></div>
    ${rlIsR(sec)?rlPaceHTML(sec):''}
    ${vhtml}
    ${hist}
@@ -6116,7 +6115,7 @@ function rlSetPage(sec,id){const set=rlSets(sec).find(s=>s.id===id);if(!set){vie
   $('#rlfresh')?.addEventListener('click',async()=>{if(!await rlAsk(`이 세트에 쓴 필기 <b>${inkKeys.length}곳</b>을 지우고 연습 모드를 처음부터 시작할까요?`,'지우고 시작','취소'))return;
     const bak={};inkKeys.forEach(k=>{const v=localStorage.getItem(k);bak[k]=v;let e=[];try{const p=JSON.parse(v);e=Array.isArray(p)?[]:typeof p==='string'?'':{}}catch(x){e=''}store.set(k,e)});store.set('inkbak:'+sec+':'+set.id,bak);rlRun(sec,set,'prac')});
   const bak=store.get('inkbak:'+sec+':'+set.id,null);
-  if(bak&&!inkKeys.length){view.querySelector('.rlmodes').insertAdjacentHTML('afterend',`<p class="small rlfresh">지난번에 필기를 지우고 풀었어요. <button type="button" class="btn sm quiet" id="rlrestore">지운 필기 되살리기</button></p>`);
+  if(false){view.querySelector('.rlmodes').insertAdjacentHTML('afterend',`<p class="small rlfresh">지난번에 필기를 지우고 풀었어요. <button type="button" class="btn sm quiet" id="rlrestore">지운 필기 되살리기</button></p>`);
     $('#rlrestore').onclick=()=>{Object.entries(bak).forEach(([k,v])=>localStorage.setItem(k,v));store.set('inkbak:'+sec+':'+set.id,null);toast('필기를 되살렸어요');rlSetPage(sec,id)}}}
 /* 세트 단어 미리 보기 캐러셀: 화면 너비에 따라 2~5장, 7초마다 자동으로 넘김 (손대면 멈춤) */
 function rlSvWire(host){
