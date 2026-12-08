@@ -6148,7 +6148,7 @@ function rlSetPage(sec,id){const set=rlSets(sec).find(s=>s.id===id);if(!set){vie
   view.innerHTML=`<div class="cathead"><div><span class="badge">${S_.name} · ${esc(set.page||'')}</span><h1>${esc(set.title)}</h1><p>${rlQs(set).length}문항 · ${set.blocks.length}개 지문/세트</p></div></div>
    <div class="rlmodes"><button class="panel ph rlmode" data-m="exam"><b>${ICON('play')} 실전 모드</b><span>${rlIsR(sec)?`제한 시간 ${Math.round(rlTime(set)/60)}분 · 문항 이동 가능 · 끝나고 한 번에 채점`:'음성은 한 번만 재생 · 다시 듣기 불가 · 끝나고 한 번에 채점'}</span></button>
    <button class="panel ph rlmode" data-m="prac"><b>${ICON('pencil')} 연습 모드</b><span>${rlIsR(sec)&&rlPace().on?`⏱ ${rlPace().unit==='q'?'문항당':'지문당'} 타이머 켜짐`:'시간 제한 없음'} · ${sec==='l'?'다시 듣기·속도 조절 가능 · ':''}문항마다 바로 정답·해석·해설 확인</span></button>
-   <button class="panel ph rlmode" data-m="lec"><b>📺 강의 모드</b><span>강의 들으며 풀기 · 필기는 따로 저장돼요 · 정답은 풀고 나서 확인${L?' · 강의 노트 함께 보기':''}</span></button></div>
+   <button class="panel ph rlmode" data-m="lec"><b>📺 강의 모드</b><span>${(()=>{const v=store.get('lecst:'+sec+':'+set.id,null),n=v&&v.ans?Object.values(v.ans).filter(x=>x!=null&&x!=='').length:0;return n?`<b style="font-size:inherit;color:var(--accent)">지난번 답 ${n}개 이어서</b> · `:''})()}강의 들으며 풀기 · 필기는 따로 저장돼요 · 정답은 풀고 나서 확인${L?' · 강의 노트 함께 보기':''}</span></button></div>
    ${rlIsR(sec)?rlPaceHTML(sec):''}
    ${vhtml}
    ${L?rlLecHTML(L):''}
@@ -6314,8 +6314,13 @@ async function rlAsk(body,yes='네',no='아니요'){const pt=String(body).split(
 function rlRun(sec,set,mode){if(mode==='exam')return rlExam(sec,set);
   const S_=RLSEC[sec],st={i:0,ans:{},mode,left:rlTime(set),tm:null,done:{},streak:0,pe:{},qe:0,qa:-1};
   const PC=rlPace(),pOn=mode==='prac'&&PC.on&&rlIsR(sec)&&!set.note;
+  /* 강의 모드: 고른 답·정답 확인한 문항·보던 지문을 기억해서 다시 들어오면 이어서 보여 줘요 */
+  const LK=mode==='lec'&&!set.note?'lecst:'+sec+':'+set.id:null;
+  if(LK){const sv=store.get(LK,null);if(sv){st.ans=sv.ans||{};st.i=Math.min(sv.i||0,set.blocks.length-1)}st.chk=new Set((sv&&sv.chk)||[])}
+  const lsave=()=>{if(LK)store.set(LK,{ans:st.ans,chk:[...(st.chk||[])],i:st.i,at:Date.now()})};
+  if(LK){clearInterval(st.ls);st.ls=setInterval(()=>{if(!document.body.contains($('#rlbody')||document.createElement('i'))){clearInterval(st.ls);return}lsave()},1500)}
   document.body.classList.add('rltest');
-  const leave=()=>{clearInterval(st.tm);clearInterval(st.pt);rlStopAudio();document.body.classList.remove('rltest');$('#rllecd')?.remove()};
+  const leave=()=>{lsave();clearInterval(st.ls);clearInterval(st.tm);clearInterval(st.pt);rlStopAudio();document.body.classList.remove('rltest');$('#rllecd')?.remove()};
   /* 연습 타이머: 지문당이면 이 지문 전체, 문항당이면 답을 하나 고를 때마다 새로 재요. 시간이 지나도 계속 풀 수 있어요 */
   const pTick=()=>{const e=$('#rlpace');if(!e)return;const b=set.blocks[st.i],per=rlPerQ(b,PC);
     if(PC.unit==='q'){const n=b.qs.filter(q=>st.ans[q.n]!=null&&st.ans[q.n]!=='').length;if(n!==st.qa){st.qa=n;st.qe=0}
@@ -6324,7 +6329,7 @@ function rlRun(sec,set,mode){if(mode==='exam')return rlExam(sec,set);
     const bud=per*b.qs.length,el=st.pe[st.i]||0;e.innerHTML=`⏱ 이 지문 ${el>bud?'+'+pmss(el-bud):pmss(bud-el)}<span class="rlpsub"> / ${pmss(bud)}</span>`;e.classList.toggle('over',el>bud)};
   if(pOn){clearInterval(st.pt);st.pt=setInterval(()=>{if(!document.body.contains($('#rlbody')||document.body)||document.hidden)return;st.pe[st.i]=(st.pe[st.i]||0)+1;st.qe++;pTick()},1000)}
   function frame(){const b=set.blocks[st.i],ns=b.qs.map(q=>q.n),N=rlQs(set).length;
-    view.innerHTML=`<div class="rlrun"><div class="wbar"><b>TOEFL iBT</b><span class="small">${S_.name} | Questions ${String(ns[0]).padStart(2,'0')}${ns.length>1?'-'+String(ns[ns.length-1]).padStart(2,'0'):''} of ${N}</span><span style="flex:1"></span>${mode==='lec'?`<span class="mtag sm">📺 강의 모드</span>${rlLec(sec,set)?'<button class="btn sm" id="rllecbtn">강의 노트</button>':''}`:''}${rlIsR(sec)&&mode==='exam'?'<span class="rltime" id="rltm"></span>':''}${pOn?'<span class="rlpace" id="rlpace" title="연습 시간 (세트 화면에서 설정)"></span>':''}${mode==='prac'?`<span class="rlstk" id="rlstk">${st.streak>=2?'🔥 '+st.streak+'연속':''}</span><button class="btn sm quiet" id="rlsfx" title="효과음">${ICON(SFX.on()?'bell':'belloff')}</button>`:''}<button class="btn sm quiet" id="rlx">나가기</button>${st.i>0&&(rlIsR(sec)||mode==='prac')?'<button class="btn sm" id="rlb">‹ Back</button>':''}<button class="btn sm primary" id="rln">${st.i===set.blocks.length-1?'채점하기':'Next ›'}</button></div>
+    view.innerHTML=`<div class="rlrun"><div class="wbar"><b>TOEFL iBT</b><span class="small">${S_.name} | Questions ${String(ns[0]).padStart(2,'0')}${ns.length>1?'-'+String(ns[ns.length-1]).padStart(2,'0'):''} of ${N}</span><span style="flex:1"></span>${mode==='lec'?`<span class="mtag sm">📺 강의 모드</span>${rlLec(sec,set)?'<button class="btn sm" id="rllecbtn">강의 노트</button>':''}<button class="btn sm quiet" id="rllecclr" title="강의 모드에서 고른 답 지우기">↺ 답 지우기</button>`:''}${rlIsR(sec)&&mode==='exam'?'<span class="rltime" id="rltm"></span>':''}${pOn?'<span class="rlpace" id="rlpace" title="연습 시간 (세트 화면에서 설정)"></span>':''}${mode==='prac'?`<span class="rlstk" id="rlstk">${st.streak>=2?'🔥 '+st.streak+'연속':''}</span><button class="btn sm quiet" id="rlsfx" title="효과음">${ICON(SFX.on()?'bell':'belloff')}</button>`:''}<button class="btn sm quiet" id="rlx">나가기</button>${st.i>0&&(rlIsR(sec)||mode==='prac')?'<button class="btn sm" id="rlb">‹ Back</button>':''}<button class="btn sm primary" id="rln">${st.i===set.blocks.length-1?'채점하기':'Next ›'}</button></div>
       <div class="rldots">${set.blocks.map((x,k)=>`<button class="${k===st.i?'on':''} ${x.qs.every(q=>st.ans[q.n]!=null&&st.ans[q.n]!=='')?'ok':''}" data-k="${k}" ${sec==='l'&&mode==='exam'?'disabled':''}>${x.qs[0].n}${x.qs.length>1?'–'+x.qs[x.qs.length-1].n:''}</button>`).join('')}</div>
       <div id="rlbody"></div></div>`;
     $('#rlsfx')?.addEventListener('click',()=>{store.set('sfx',!SFX.on());$('#rlsfx').innerHTML=ICON(SFX.on()?'bell':'belloff');if(SFX.on())SFX.ok()});
@@ -6333,7 +6338,13 @@ function rlRun(sec,set,mode){if(mode==='exam')return rlExam(sec,set);
     $('#rln').onclick=async()=>{if(st.i===set.blocks.length-1){const miss=rlQs(set).filter(q=>st.ans[q.n]==null||st.ans[q.n]==='').length;if(miss&&!await rlAsk(`답하지 않은 문항이 <b>${miss}개</b> 있어요. 그래도 채점할까요?`,'채점하기','계속 풀기'))return;finish()}else{st.i++;rlStopAudio();frame()}};
     $$('.rldots button').forEach(x=>x.onclick=()=>{st.i=+x.dataset.k;rlStopAudio();frame()});
     if(rlIsR(sec)&&mode==='exam'){const tick=()=>{const e=$('#rltm');if(e)e.textContent='⏱ '+Math.floor(st.left/60)+':'+String(st.left%60).padStart(2,'0');e?.classList.toggle('warn',st.left<=60)};tick();clearInterval(st.tm);st.tm=setInterval(()=>{st.left--;tick();if(st.left<=0){clearInterval(st.tm);toast('시간이 끝났어요. 채점할게요.');finish()}},1000)}
-    st.qa=-1;rlBlock($('#rlbody'),sec,b,st,mode);rlTop();if(pOn)pTick();$('#rllecbtn')?.addEventListener('click',()=>rlLecOpen(rlLec(sec,set)))}
+    st.qa=-1;rlBlock($('#rlbody'),sec,b,st,mode);rlTop();if(pOn)pTick();$('#rllecbtn')?.addEventListener('click',()=>rlLecOpen(rlLec(sec,set)));
+    if(LK){const body=$('#rlbody');lsave();
+      /* 지난번에 정답 확인한 문항은 조용히 다시 펼쳐 둬요 */
+      window.RLBULK=1;try{b.qs.forEach(q=>{if(!st.chk.has(q.n))return;const c=body.querySelector(`.rlchk[data-n="${q.n}"]`);if(c&&!c.dataset.done)c.onclick()});if(b.kind==='cw'&&b.qs.every(q=>st.chk.has(q.n)))body.querySelector('#cwchk')?.click()}catch(e){}finally{window.RLBULK=0}
+      body.addEventListener('click',e=>{const t=e.target.closest('.rlchk,[data-all],#cwchk');if(!t)return;if(t.matches('.rlchk'))st.chk.add(+t.dataset.n);else b.qs.forEach(q=>st.chk.add(q.n));setTimeout(lsave,0)},true);
+      body.addEventListener('change',()=>setTimeout(lsave,0),true);
+      $('#rllecclr')?.addEventListener('click',async()=>{if(!await rlAsk('강의 모드에서 고른 답을 모두 지울까요?<br><span class="small muted">강의 모드 필기는 그대로 두고, 고른 답과 정답 확인만 처음 상태로 돌아가요</span>','답 지우기','취소'))return;store.set(LK,null);st.ans={};st.chk=new Set();st.i=0;frame()})}}
   function finish(part){leave();const qs=rlQs(set).filter(q=>!part||(st.ans[q.n]!=null&&st.ans[q.n]!=='')),res=qs.map(q=>({n:q.n,t:q.t,my:st.ans[q.n]??null,ok:rlCorrect(q,st.ans[q.n])}));
     if(set.note){set.onDone(res);window.scrollTo(0,0);return}
     const rec={ts:Date.now(),sec,set:set.id,title:set.title+(part?' (중간 저장)':''),partial:!!part,mode,n:qs.length,ok:res.filter(r=>r.ok).length,res,sec_used:rlIsR(sec)&&mode==='exam'?rlTime(set)-st.left:null};
