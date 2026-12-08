@@ -88,6 +88,19 @@ body.rltest .topbar{background:var(--paper)!important;-webkit-backdrop-filter:no
 @media (prefers-reduced-motion:reduce){.scrim .modal:not(.gmodal){animation:none}}
 @media (max-width:600px){.rlsethist a{grid-template-columns:auto auto 1fr!important;grid-template-areas:'d d d' 't s l';row-gap:6px;padding:10px 8px}.rlsethist a>.small.muted{grid-area:d}.rlsethist a>.mtag{grid-area:t;justify-self:start}.rlsethist a>b{grid-area:s}.rlsethist a>.rlhbar{display:none}.rlsethist a>.small:last-child{grid-area:l;white-space:nowrap;justify-self:end;color:var(--accent)}.rlsethist li+li a{border-top:1px solid var(--line)}}
 .section .mtag{white-space:nowrap;display:inline-block}
+
+/* 모바일 질문+녹음 합친 카드 */
+.tplq.stuck::before{content:'';position:absolute;left:-24px;right:-24px;bottom:100%;height:14px;background:var(--paper)}
+#recbox.inq{position:static!important;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);background:none;box-shadow:none;gap:10px}
+#recbox.inq .tplh{font-size:17px;margin:0}
+.tplfbk:has(#fbk:empty){display:none}
+.tplq.stuck #recbox.inq{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:8px;flex-wrap:nowrap}
+.tplq.stuck #recbox.inq>.tplh,.tplq.stuck #recbox.inq>.row,.tplq.stuck #recbox.inq #rechint,.tplq.stuck #recbox.inq .rt .h,.tplq.stuck #recbox.inq .cue:empty{display:none}
+.tplq.stuck #recbox.inq #rs{margin:0;padding:0;flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0}
+.tplq.stuck #recbox.inq .rt{margin:0;border:0;background:none}.tplq.stuck #recbox.inq .rt .v{font-size:22px;padding:0;background:none}
+.tplq.stuck #recbox.inq .recbtns{margin:0;display:flex;gap:6px;flex:none}.tplq.stuck #recbox.inq .recbtns .btn{min-height:0;padding:8px 14px;font-size:14px;width:auto}
+.tplq.stuck .tqq{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:900px){#tplq>.row{flex-wrap:wrap;gap:8px}#tplq>.row>span:last-child{margin-left:0!important;width:100%;flex-wrap:wrap}#tplq>.row>span:last-child .btn{flex:none}}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
@@ -3910,6 +3923,8 @@ function renderTplPractice(a){
     {const tb=document.querySelector('.topbar');document.documentElement.style.setProperty('--tbh',(tb?tb.offsetHeight:0)+'px');
      /* 스크롤해서 질문이 위에 붙으면 작게 접어요(질문 글 + ▶만) */
      const q=$('#tplq'),ph=document.createElement('div');ph.className='tplqph';q.before(ph);
+     /* 모바일: 녹음 영역을 질문 카드 안으로 합쳐요 (위에 붙어 있을 때도 타이머·녹음 버튼이 보여요). 채점 결과는 카드 아래 따로 */
+     if(innerWidth<=900){const rb=$('#recbox'),fb=$('#fbk');if(rb&&fb){const w=document.createElement('div');w.className='panel ph tplfbk';w.id='tplfbk';q.after(w);w.appendChild(fb);rb.classList.remove('panel','ph');rb.classList.add('inq');q.appendChild(rb);const h=rb.querySelector('.tplh');if(h)h.innerHTML='<span class="tpln">1</span>45초 답변 녹음'}}
      if(window._tplStk)window.removeEventListener('scroll',window._tplStk);
      window._tplStk=()=>{if(!document.body.contains(q)){window.removeEventListener('scroll',window._tplStk);return}const y=ph.getBoundingClientRect().top,T=tb?tb.offsetHeight:0,was=q.classList.contains('stuck'),st=was?y<T+12:y<T;if(st===was)return;
        /* 접힐 때 줄어든 높이만큼 아래 여백을 남겨 화면 길이가 그대로이게 해요. 안 그러면 길이가 바뀌면서 접힘·펼침이 계속 반복돼 화면이 흔들려요 */
