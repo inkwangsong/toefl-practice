@@ -61,6 +61,8 @@
 @media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
 
 body.rltest .topbar{background:var(--paper)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 1px 0 var(--line)}
+
+#rtfloat{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:40;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:999px;background:#dc2626;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}#rtfloat[hidden]{display:none}#rtfloat b{font-size:22px;font-variant-numeric:tabular-nums}#rtfloat .d{font-size:13px;opacity:.9}#rtfloat .btn{background:#fff;color:#dc2626;border:0;white-space:nowrap}@media (min-width:901px){#rtfloat{bottom:24px}}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
@@ -6145,6 +6147,14 @@ function rlSvWire(host){
   mb.onclick=()=>{const open=ls.hidden;ls.hidden=!open;c.hidden=open;pr.hidden=open||!auto;host.querySelector('.rlsvbar').querySelectorAll('.rlsvdots,#rlsvpg,#rlsvplay').forEach(x=>x.hidden=open);mb.textContent=open?'카드로 넘겨 보기 ▴':`전체 ${items.length}개 목록 보기 ▾`};
   if(rm)pb.hidden=true;
   fit();paint();new ResizeObserver(()=>{fit();paint()}).observe(vp);timer=setInterval(tick,100)}
+/* 스피킹 녹음 중 타이머가 화면 밖으로 나가면(모바일에서 모범 답안 읽을 때) 아래에 떠 있는 시간 칩을 보여 줘요 */
+(function(){let chip=null;const mk=()=>{chip=document.createElement('div');chip.id='rtfloat';chip.hidden=true;chip.innerHTML='<span class="d"></span><b class="mono"></b><button type="button" class="btn sm">■ 중지</button>';document.body.appendChild(chip);
+  chip.querySelector('button').onclick=()=>document.getElementById('recstop')?.click();chip.addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')document.getElementById('recbox')?.scrollIntoView({behavior:'smooth',block:'center'})})};
+  setInterval(()=>{const v=document.getElementById('rtv'),st=document.getElementById('recstop'),rt=document.getElementById('rt');
+    const on=v&&st&&!st.hidden&&rt;let show=false;if(on){const r=rt.getBoundingClientRect(),tb=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tbh'))||64);show=r.bottom<tb+8||r.top>innerHeight-90}
+    if(!chip){if(!show)return;mk()}
+    if(show){chip.querySelector('b').textContent=v.textContent.replace(/^00:/,'');const cue=document.getElementById('cue');chip.querySelector('.d').textContent=(cue&&cue.textContent.trim()||'녹음 중').slice(0,14)}
+    chip.hidden=!show},200)})();
 /* ---------- Reading·Listening 오답 노트: 날짜별·유형별, 다시 풀기, (Reading) 같은 유형 AI 문제를 다 맞힐 때까지 ---------- */
 const RLTY={'Complete the Words':'빈칸 단어 완성','Vocabulary':'어휘','Detail':'세부 정보','Fact':'사실 확인','Negative Fact':'틀린 정보 (NOT)','Inference':'추론','Reference':'지시어','Intention':'의도','Purpose':'목적','Main Purpose':'목적','Main Topic':'주제','Organization':'글의 구조','Sentence Simplification':'문장 요약','Insertion':'문장 삽입','Attitude':'태도','Click':'문장 클릭','Function':'말의 의도','Connecting Content':'내용 연결','Main Idea':'주제'};
 const RLTYD={'Complete the Words':'빈칸 앞뒤 품사·문법으로 단어를 먼저 정하고, 주어진 앞 글자로 철자를 맞춰요','Vocabulary':'지문 속 뜻(문맥)으로 바꿔 넣어도 뜻이 같은 단어','Detail':'질문의 키워드를 지문에서 찾아 그 문장을 바꿔 말한 보기','Fact':'지문에 쓰인 내용을 그대로 바꿔 말한 보기','Negative Fact':'보기 4개를 지문과 하나씩 대조해서 없는 것·틀린 것','Inference':'지문 근거로 확실히 말할 수 있는 것만, 과장·반대 주의','Reference':'대명사 앞에서 수·의미가 맞는 명사','Intention':'그 말을 한 이유(앞뒤 맥락)','Purpose':'글의 첫머리·요청 문장에서 목적','Main Topic':'전체를 덮는 주제, 세부 내용 보기는 함정','Organization':'문단·글이 어떤 방식으로 전개되는지','Sentence Simplification':'핵심 요소를 빠짐없이, 뜻을 바꾸지 않은 문장','Insertion':'넣을 문장의 지시어·연결어가 가리키는 앞 문장','Attitude':'글쓴이·화자의 태도를 드러내는 표현','Click':'질문이 가리키는 문장을 지문에서 찾기'};
