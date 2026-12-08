@@ -4671,7 +4671,7 @@ The candidate's spoken response is attached as AUDIO. Judge Delivery (pronunciat
     list.forEach((x,i)=>{try{
       const s=x.sc?x.sc.score:null,j=x.sc||{},qn=resTab==='t1'?i+1:t1.length+i+1;
       const summary=resTab==='t1'?esc(x.ref):esc(x.q.text);
-      const it=el(`<details class="aitem" ${s!=null&&s<4||x.sc&&x.sc.fail?'open':''}><summary><span class="sbadge sm ${s==null?'pending':''}" data-s="${s??''}">${s??'?'}</span><span class="aq"><span class="small muted">Q${pad2(qn)} ${srcTag(x.sc)}</span><span class="atx">${summary}</span></span></summary><div class="abody">
+      const it=el(`<details class="aitem"><summary><span class="sbadge sm ${s==null?'pending':''}" data-s="${s??''}">${s??'?'}</span><span class="aq"><span class="small muted">Q${pad2(qn)} ${srcTag(x.sc)}</span><span class="atx">${summary}</span></span></summary><div class="abody">
         ${resTab==='t1'?`<div class="lab">원문과 내 발화 비교</div>${x.r.text||x.sc.ops?.some(o=>o[0]!=='miss')?redpen2(x.sc.ops||[]):'<p class="muted">(인식된 말 없음)</p>'}
           ${x.r.text?`<details class="rp2raw"><summary class="small muted">인식된 문장 그대로 보기</summary><p class="small">${esc(x.r.text)}</p></details>`:''}
           ${s!=null&&s<5||x.sc.aiNote?`<p class="rp-tip">${esc(itemTip(x))}</p>`:''}
@@ -5421,7 +5421,7 @@ function renderWResults(r,fresh){
   }
   function body(){
     const host=$('#wbody');host.innerHTML='';
-    t1.forEach((x,i)=>{const d=el(`<details class="aitem" ${x.ok?'':'open'}><summary><span class="sbadge sm" data-s="${x.ok?5:0}">${x.ok?'O':'X'}</span><span class="aq"><span class="small muted">Task 1 · Q${pad2(i+1)}</span><span class="atx">${esc(x.it.q)}</span></span></summary><div class="abody">
+    t1.forEach((x,i)=>{const d=el(`<details class="aitem"><summary><span class="sbadge sm" data-s="${x.ok?5:0}">${x.ok?'O':'X'}</span><span class="aq"><span class="small muted">Task 1 · Q${pad2(i+1)}</span><span class="atx">${esc(x.it.q)}</span></span></summary><div class="abody">
       <div class="lab">정답</div><p class="rp-sent">${esc(wFull(x.it,x.it.ans))}</p>
       ${x.ok?'':`<div class="lab">내 답</div><p class="rp-sent">${wMark(x)}</p><p class="rp-tip">${esc(x.tip?x.tip.note:'')}</p>`}
       ${(window.wt1Why&&wt1Why(x.it))?`<div class="wtipbox"><b>해설</b><p>${esc(wt1Why(x.it))}</p></div>`:''}
@@ -6744,10 +6744,10 @@ function rlOpenSaved(ts){const r=RLH.hist.find(x=>x.ts===ts);if(!r){view.innerHT
    <div class="wkstats big"><div class="kpi"><b>${r.ok}/${r.n}</b><span>맞은 문항</span></div><div class="kpi"><b>${Math.round(p*100)}%</b><span>정답률</span></div><div class="kpi"><b>${rlBand(p).toFixed(1)}</b><span>추정 밴드 (1~6, 비공식)</span></div></div>
    <section class="section"><h2>유형별 정답률</h2><div class="panel ph">${Object.entries(byT).map(([t,v])=>`<div class="rltb"><span>${esc(t)}</span><div class="rlbar"><i style="width:${v.ok/v.n*100}%"></i></div><b>${v.ok}/${v.n}</b></div>`).join('')}
     ${weak.length?`<p class="small" style="margin-top:10px"><b>${weak.slice(0,2).map(w=>esc(w[0])).join(', ')}</b> 유형을 더 연습해 보세요.</p>`:'<p class="small" style="margin-top:10px">모든 유형을 다 맞혔어요.</p>'}</div></section>
-   <section class="section"><h2>문항별 리뷰 <span class="small muted">틀린 문항은 펼쳐져 있어요</span></h2><div id="rlrev"></div></section>`;
-  const host=$('#rlrev');
+   <section class="section"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">문항별 리뷰 <span class="small muted">눌러서 펼쳐요 · <span class="badc">●</span> 틀림</span></h2><span class="row" style="gap:6px"><button type="button" class="btn sm quiet" data-rx="bad">틀린 것만 펼치기</button><button type="button" class="btn sm quiet" data-rx="all">모두 펼치기</button><button type="button" class="btn sm quiet" data-rx="none">모두 접기</button></span></div><div id="rlrev" style="margin-top:10px"></div></section>`;
+  const host=$('#rlrev');$$('[data-rx]').forEach(b=>b.onclick=()=>$$('#rlrev > details.rlrb').forEach(d=>d.open=b.dataset.rx==='all'||b.dataset.rx==='bad'&&!!d.dataset.bad));
   set.blocks.forEach(b=>{const bad=b.qs.some(q=>!rlCorrect(q,my[q.n])),isL=sec==='l';
-    const d=el(`<details class="panel ph rlrb" ${bad?'open':''}><summary><b>${b.qs[0].n}${b.qs.length>1?'–'+b.qs[b.qs.length-1].n:''}</b> ${esc(b.head)} <span class="small">${b.qs.map(q=>rlCorrect(q,my[q.n])?'<span class="okc">●</span>':'<span class="badc">●</span>').join('')}</span></summary><div class="rlrbody"></div></details>`);host.appendChild(d);
+    const d=el(`<details class="panel ph rlrb" data-bad="${bad?1:''}"><summary><b>${b.qs[0].n}${b.qs.length>1?'–'+b.qs[b.qs.length-1].n:''}</b> ${esc(b.head)} <span class="small">${b.qs.map(q=>rlCorrect(q,my[q.n])?'<span class="okc">●</span>':'<span class="badc">●</span>').join('')}</span></summary><div class="rlrbody"></div></details>`);host.appendChild(d);
     const body=$('.rlrbody',d);
     if(b.kind==='cw'){body.innerHTML=`<p class="rlcwt">${rlTx(b.text).replace(/\[([^|\]]+)\|([^\]]+)\]/g,(m,a,rest)=>`<b class="cwans">${a}<u>${rest}</u></b>`)}</p>
       <table class="rlcwtab"><tr><th>#</th><th>정답</th><th>내 답</th></tr>${b.qs.map(q=>`<tr class="${rlCorrect(q,my[q.n])?'':'bad'}"><td>${q.n}</td><td>${esc(q.a)}</td><td>${esc(my[q.n]||'—')}</td></tr>`).join('')}</table><p class="rlwhy">${esc(b.why||'')}</p><details><summary><b>해석</b></summary>${rlKo(b)}</details>${rlVocHtml(b,sec)}`}
