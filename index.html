@@ -7197,8 +7197,10 @@ function vcStems(w){const o=[];const p=x=>{if(x&&x.length>2&&!o.includes(x))o.pu
   if(/ing$/.test(w)){p(w.slice(0,-3));p(w.slice(0,-3)+'e');if(/([^aeiou])\1ing$/.test(w))p(w.slice(0,-4))}
   if(/ly$/.test(w)){p(w.slice(0,-2));if(/ily$/.test(w))p(w.slice(0,-3)+'y');if(/ally$/.test(w))p(w.slice(0,-4));if(/bly$/.test(w))p(w.slice(0,-2)+'le')}
   if(/ness$/.test(w))p(w.slice(0,-4));if(/ment$/.test(w))p(w.slice(0,-4));if(/tion$/.test(w)){p(w.slice(0,-3)+'e');p(w.slice(0,-4))}return o}
+/* Reading 단어 그림 교체 (뜻에 더 맞는 장면) */
+const RLARTFIX={nuanced:[["🖼️",86,118,110],["🔍",142,86,80],["✨",50,52,30]]};
 function vcArtOf(w,size){try{const a=w.vref||w;if(window.vcArt&&typeof a.id==='number'){const h=vcArt(a.id,size);if(h)return h}
-  const key=String(w.word||'').toLowerCase().trim();const tryK=k=>{const sp=window.RLART&&RLART[k];if(sp&&window.vcArtSpec)return vcArtSpec(sp,size);const id=vcIdx().get(k);if(id!=null&&window.vcArt){const h=vcArt(id,size);if(h)return h}return null};
+  const key=String(w.word||'').toLowerCase().trim();const tryK=k=>{const sp=RLARTFIX[k]||window.RLART&&RLART[k];if(sp&&window.vcArtSpec)return vcArtSpec(sp,size);const id=vcIdx().get(k);if(id!=null&&window.vcArt){const h=vcArt(id,size);if(h)return h}return null};
   const direct=tryK(key);if(direct)return direct;for(const st of vcStems(key)){const h=tryK(st);if(h)return h}}catch(e){}return `<span class="vcemo">${esc(w.emoji||'📘')}</span>`}
 function vcCardHTML(w){const e=VC.ety[w.id];
   return `<div class="vccard" tabindex="0" aria-label="단어 카드 (눌러서 뒤집기)">
