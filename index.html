@@ -683,7 +683,12 @@ body.testing .shell{display:none}
 .rlvsw a[aria-selected="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .rlvsw a[aria-selected="true"] b{color:var(--accent)}
 .rlvsw a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.rlsetvoc+.rlmodes{margin-top:4px}.rlsethist{margin-top:16px}.rlsethist ul{list-style:none;margin:8px 0 6px;padding:0;display:grid;gap:4px}.rlsethist a{display:grid;grid-template-columns:auto auto auto minmax(60px,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;text-decoration:none;color:inherit}.rlsethist a:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}.rlhbar{height:8px;border-radius:5px;background:color-mix(in srgb,var(--accent) 12%,transparent);overflow:hidden}.rlhbar i{display:block;height:100%;background:var(--accent)}
+.rlsetvoc+.rlmodes{margin-top:4px}.rlsethist{margin-top:16px}.rlpace{font-variant-numeric:tabular-nums;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);white-space:nowrap}.rlpace .rlpsub{font-weight:500;opacity:.75}.rlpace.over{background:#dc2626;color:#fff}
+.rlpace.ex{margin-right:8px;font-size:14px}details.rlpace{background:var(--surface);color:inherit;border-radius:var(--r,16px);font-weight:400;white-space:normal;margin-top:12px;padding:14px 18px}details.rlpace summary{cursor:pointer}
+.rlpf{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:10px}.rlpf input[type=number]{width:70px;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}.rlpf .seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.rlsvt{display:inline-flex;width:34px;height:34px;flex:none;align-items:center;justify-content:center;overflow:hidden;border-radius:8px}.rlsvt svg,.rlsvt img{width:34px;height:34px}.rlsvt .vcemo{font-size:22px}.rlsvl li{align-items:center}
+.rlvret{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:0 0 14px;padding:12px 16px;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;text-decoration:none}.rlvret .small{font-weight:500;opacity:.85}
+.rlsethist ul{list-style:none;margin:8px 0 6px;padding:0;display:grid;gap:4px}.rlsethist a{display:grid;grid-template-columns:auto auto auto minmax(60px,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;text-decoration:none;color:inherit}.rlsethist a:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}.rlhbar{height:8px;border-radius:5px;background:color-mix(in srgb,var(--accent) 12%,transparent);overflow:hidden}.rlhbar i{display:block;height:100%;background:var(--accent)}
 .rlsetvoc{margin:14px 0;border:2px solid color-mix(in srgb,var(--accent) 35%,transparent)}.rlsvl{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.rlsvl li{display:flex;gap:8px;align-items:baseline;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 6%,var(--surface))}.rlsvl b{font-size:17px}.rlsvl span{color:var(--mute,#666);font-size:14px}.rlfresh{margin:8px 0 0}
 @media (max-width:600px){.rlsethist a{grid-template-columns:auto auto auto 1fr}.rlsethist a .rlhbar{display:none}}
 .rlmodes{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rlmode{text-align:left;display:grid;gap:6px;cursor:pointer;font:inherit;color:inherit}.rlmode b{font-size:20px}.rlmode span{color:var(--mute);font-size:16px}.rlmode:hover{border-color:var(--accent)}@media (max-width:720px){.rlmodes{grid-template-columns:1fr}}
@@ -5760,6 +5765,24 @@ const rlSets=sec=>RLD[sec]||[];
 const rlQs=set=>set.blocks.flatMap(b=>b.qs);
 const RLCAT={'r-dt':'Diagnostic Test','r-t1':'Task 1 · Complete the Words','r-t2':'Task 2 · Read in Daily Life','r-t3':'Task 3 · Read an Academic Passage','r-at':'Actual Test','r2-dt':'Diagnostic Test','r2-t1':'Task 1 · Complete the Words','r2-t2':'Task 2 · Read in Daily Life','r2-t3':'Task 3 · Read an Academic Passage','r2-at':'Actual Test','l-dt':'Diagnostic Test','l-t1':'Task 1 · Listen and Choose a Response','l-t2':'Task 2 · Listen to a Conversation','l-t3':'Task 3 · Listen to an Announcement','l-t4':'Task 4 · Listen to an Academic Talk','l-at':'Actual Test'};
 function rlGroups(sec){const g=new Map();rlSets(sec).forEach(s=>{const k=s.cat||'etc';if(!g.has(k))g.set(k,[]);g.get(k).push(s)});return g}
+/* 풀이 속도 맞추기: 문항당 권장 시간(빈칸 1칸 / 일상 지문 / 학술 지문). 연습 모드는 켜면 타이머, 실전 모드는 권장 시간을 참고로 보여 줘요 */
+const RLPD={on:false,unit:'block',cw:18,daily:80,acad:100};
+const rlPace=()=>Object.assign({},RLPD,store.get('rlpace',{}));
+const rlPerQ=(b,p=rlPace())=>b.kind==='cw'?p.cw:b.kind==='passage'?p.acad:p.daily;
+const pmss=t=>{t=Math.round(Math.abs(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function rlPaceHTML(sec){const p=rlPace(),L=sec==='l';if(L)return '';
+  return `<details class="panel ph rlpace" ${p.on?'open':''}><summary><b>⏱ 연습 시간 맞추기</b> <span class="small muted">${p.on?`켜짐 · ${p.unit==='q'?'문항당':'지문당'} 타이머`:'꺼짐 · 눌러서 설정'} · 실전 모드는 권장 시간을 참고로 보여 줘요</span></summary>
+    <div class="rlpf"><label class="sw"><input type="checkbox" data-pk="on" ${p.on?'checked':''}> 연습 모드에서 타이머 켜기</label>
+      <span class="seg" role="group" aria-label="단위"><button type="button" data-pu="block" aria-pressed="${p.unit!=='q'}">지문당</button><button type="button" data-pu="q" aria-pressed="${p.unit==='q'}">문항당</button></span></div>
+    <div class="rlpf"><label>빈칸 단어 완성 <input type="number" min="5" max="120" step="1" data-pk="cw" value="${p.cw}"> 초/칸</label>
+      <label>일상 지문(공지·이메일) <input type="number" min="20" max="300" step="5" data-pk="daily" value="${p.daily}"> 초/문항</label>
+      <label>학술 지문 <input type="number" min="20" max="300" step="5" data-pk="acad" value="${p.acad}"> 초/문항</label>
+      <button type="button" class="btn sm quiet" data-preset>기본값 (18·80·100초)</button></div>
+    <p class="small muted" style="margin:6px 0 0">기본값은 실전 제한 시간을 문항 수로 나눈 속도예요. 읽는 시간이 포함돼 있어요. 시간이 지나도 계속 풀 수 있고, 넘긴 시간은 빨간색으로 보여요.</p></details>`}
+function rlPaceWire(host,sec,set,redraw){const save=o=>{store.set('rlpace',Object.assign(store.get('rlpace',{}),o));redraw()};
+  $$('[data-pk]',host).forEach(i=>i.onchange=()=>{const k=i.dataset.pk;save({[k]:k==='on'?i.checked:Math.max(+i.min,Math.min(+i.max,+i.value||RLPD[k]))})});
+  $$('[data-pu]',host).forEach(b=>b.onclick=()=>save({unit:b.dataset.pu,on:true}));
+  $('[data-preset]',host)?.addEventListener('click',()=>save({cw:18,daily:80,acad:100}))}
 function rlTime(set){if(set.time)return set.time;return set.blocks.reduce((t,b)=>t+(b.kind==='cw'?b.qs.length*18:b.qs.length*(b.kind==='passage'?100:80)),0)}
 function rlBand(p){return Math.round((1+5*p)*2)/2}
 /* ---- section switch now has 4 areas ---- */
@@ -6062,18 +6085,20 @@ function rlSetPage(sec,id){const set=rlSets(sec).find(s=>s.id===id);if(!set){vie
   /* 이 세트 단어 미리 보기: 풀기 전에 먼저 보도록 위에 크게 */
   const voc=[];(set.blocks||[]).forEach(b=>(b.vocab||[]).forEach(v=>{if(!voc.some(x=>x[0]===v[0]))voc.push(v)}));
   const vhtml=voc.length?`<section class="panel ph rlsetvoc"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">📖 이 세트 단어 미리 보기 <span class="small muted" style="font-weight:500">${voc.length}개 · 풀기 전에 먼저 훑어봐요 · 🔊 발음</span></h2><button type="button" class="btn primary sm" data-cxvoc>카드로 외우기 →</button></div>
-    <ul class="rlsvl">${voc.map(([w,k],i)=>`<li ${i>=15?'class="more" hidden':''}><button type="button" class="btn sm quiet cxsay" data-cxsay="${esc(w)}" aria-label="${esc(w)} 발음">🔊</button><b>${esc(w)}</b><span>${esc(k)}</span></li>`).join('')}</ul>${voc.length>15?`<button type="button" class="btn sm quiet" id="rlsvmore" style="margin-top:8px">전체 ${voc.length}개 보기 ▾</button>`:''}</section>`:'';
+    <ul class="rlsvl">${voc.map(([w,k],i)=>`<li ${i>=15?'class="more" hidden':''}><span class="rlsvt" aria-hidden="true">${vcArtOf({word:w},34)}</span><button type="button" class="btn sm quiet cxsay" data-cxsay="${esc(w)}" aria-label="${esc(w)} 발음">🔊</button><b>${esc(w)}</b><span>${esc(k)}</span></li>`).join('')}</ul>${voc.length>15?`<button type="button" class="btn sm quiet" id="rlsvmore" style="margin-top:8px">전체 ${voc.length}개 보기 ▾</button>`:''}</section>`:'';
   /* 이 세트에 남은 필기 */
   const inkKeys=set.blocks.flatMap(b=>{const k=rlInkKey(sec,b);return [k,'pink:'+k.slice(4),'lnote:'+k.slice(4)]}).filter(k=>{const v=localStorage.getItem(k);return v!=null&&!/^(\[\]|\{\}|""|null)$/.test(v)});
   view.innerHTML=`<div class="cathead"><div><span class="badge">${S_.name} · ${esc(set.page||'')}</span><h1>${esc(set.title)}</h1><p>${rlQs(set).length}문항 · ${set.blocks.length}개 지문/세트</p></div></div>
-   ${vhtml}
    <div class="rlmodes"><button class="panel ph rlmode" data-m="exam"><b>${ICON('play')} 실전 모드</b><span>${rlIsR(sec)?`제한 시간 ${Math.round(rlTime(set)/60)}분 · 문항 이동 가능 · 끝나고 한 번에 채점`:'음성은 한 번만 재생 · 다시 듣기 불가 · 끝나고 한 번에 채점'}</span></button>
-   <button class="panel ph rlmode" data-m="prac"><b>${ICON('pencil')} 연습 모드</b><span>시간 제한 없음 · ${sec==='l'?'다시 듣기·속도 조절 가능 · ':''}문항마다 바로 정답·해석·해설 확인${inkKeys.length?' · 내 필기는 그대로 보여요':''}</span></button></div>
+   <button class="panel ph rlmode" data-m="prac"><b>${ICON('pencil')} 연습 모드</b><span>${rlIsR(sec)&&rlPace().on?`⏱ ${rlPace().unit==='q'?'문항당':'지문당'} 타이머 켜짐`:'시간 제한 없음'} · ${sec==='l'?'다시 듣기·속도 조절 가능 · ':''}문항마다 바로 정답·해석·해설 확인${inkKeys.length?' · 내 필기는 그대로 보여요':''}</span></button></div>
    ${inkKeys.length?`<p class="small rlfresh">강의 들으며 쓴 필기가 남아 있어요. <button type="button" class="btn sm" id="rlfresh">↺ 필기 지우고 처음부터 풀기</button> <span class="muted">(지운 필기는 이 화면에서 바로 되살릴 수 있어요)</span></p>`:''}
+   ${rlIsR(sec)?rlPaceHTML(sec):''}
+   ${vhtml}
    ${hist}
    <section class="section"><h2>문제 유형</h2><p class="small">${Object.entries(types).map(([t,n])=>`<span class="mtag sm">${esc(t)} ${n}</span>`).join(' ')}</p></section>
    ${typeof cxPrepHTML==='function'?cxPrepHTML(sec,set,{noVoc:true}):''}`;
   $$('.rlmode').forEach(b=>b.onclick=()=>rlRun(sec,set,b.dataset.m));try{if(typeof cxPrepWire==='function')cxPrepWire(view,sec,set)}catch(e){}
+  rlPaceWire(view,sec,set,()=>{const y=scrollY;rlSetPage(sec,id);scrollTo(0,y)});
   $('#rlsvmore')?.addEventListener('click',e=>{$$('.rlsvl li.more').forEach(li=>li.hidden=false);e.target.remove()});
   $('#rlfresh')?.addEventListener('click',async()=>{if(!await rlAsk(`이 세트에 쓴 필기 <b>${inkKeys.length}곳</b>을 지우고 연습 모드를 처음부터 시작할까요?`,'지우고 시작','취소'))return;
     const bak={};inkKeys.forEach(k=>{const v=localStorage.getItem(k);bak[k]=v;let e=[];try{const p=JSON.parse(v);e=Array.isArray(p)?[]:typeof p==='string'?'':{}}catch(x){e=''}store.set(k,e)});store.set('inkbak:'+sec+':'+set.id,bak);rlRun(sec,set,'prac')});
@@ -6184,11 +6209,19 @@ function rlNoteAIClean(bl,t){let n=0;const clean=s=>String(s||'').replace(/<(?!\
 /* 브라우저 기본 confirm 대신 앱 안의 대화상자로 물어요 (iPhone 홈 화면 앱에서 기본 대화상자가 안 뜨는 경우가 있어요) */
 async function rlAsk(body,yes='네',no='아니요'){return (await modal({title:'확인',body,actions:[{label:yes,value:'y',kind:'primary'},{label:no,value:'n',kind:'quiet'}]}))==='y'}
 function rlRun(sec,set,mode){if(mode==='exam')return rlExam(sec,set);
-  const S_=RLSEC[sec],st={i:0,ans:{},mode,left:rlTime(set),tm:null,done:{},streak:0};
+  const S_=RLSEC[sec],st={i:0,ans:{},mode,left:rlTime(set),tm:null,done:{},streak:0,pe:{},qe:0,qa:-1};
+  const PC=rlPace(),pOn=mode==='prac'&&PC.on&&rlIsR(sec)&&!set.note;
   document.body.classList.add('rltest');
-  const leave=()=>{clearInterval(st.tm);rlStopAudio();document.body.classList.remove('rltest')};
+  const leave=()=>{clearInterval(st.tm);clearInterval(st.pt);rlStopAudio();document.body.classList.remove('rltest')};
+  /* 연습 타이머: 지문당이면 이 지문 전체, 문항당이면 답을 하나 고를 때마다 새로 재요. 시간이 지나도 계속 풀 수 있어요 */
+  const pTick=()=>{const e=$('#rlpace');if(!e)return;const b=set.blocks[st.i],per=rlPerQ(b,PC);
+    if(PC.unit==='q'){const n=b.qs.filter(q=>st.ans[q.n]!=null&&st.ans[q.n]!=='').length;if(n!==st.qa){st.qa=n;st.qe=0}
+      if(b.kind==='cw'){const bud=per*b.qs.length,el=st.pe[st.i]||0;e.innerHTML=`⏱ 이 문단 ${el>bud?'+'+pmss(el-bud):pmss(bud-el)}<span class="rlpsub"> / ${pmss(bud)} (칸당 ${per}초)</span>`;e.classList.toggle('over',el>bud);return}
+      e.innerHTML=`⏱ 이 문항 ${st.qe>per?'+'+pmss(st.qe-per):pmss(per-st.qe)}<span class="rlpsub"> / ${pmss(per)}</span>`;e.classList.toggle('over',st.qe>per);return}
+    const bud=per*b.qs.length,el=st.pe[st.i]||0;e.innerHTML=`⏱ 이 지문 ${el>bud?'+'+pmss(el-bud):pmss(bud-el)}<span class="rlpsub"> / ${pmss(bud)}</span>`;e.classList.toggle('over',el>bud)};
+  if(pOn){clearInterval(st.pt);st.pt=setInterval(()=>{if(!document.body.contains($('#rlbody')||document.body)||document.hidden)return;st.pe[st.i]=(st.pe[st.i]||0)+1;st.qe++;pTick()},1000)}
   function frame(){const b=set.blocks[st.i],ns=b.qs.map(q=>q.n),N=rlQs(set).length;
-    view.innerHTML=`<div class="rlrun"><div class="wbar"><b>TOEFL iBT</b><span class="small">${S_.name} | Questions ${String(ns[0]).padStart(2,'0')}${ns.length>1?'-'+String(ns[ns.length-1]).padStart(2,'0'):''} of ${N}</span><span style="flex:1"></span>${rlIsR(sec)&&mode==='exam'?'<span class="rltime" id="rltm"></span>':''}${mode==='prac'?`<span class="rlstk" id="rlstk">${st.streak>=2?'🔥 '+st.streak+'연속':''}</span><button class="btn sm quiet" id="rlsfx" title="효과음">${ICON(SFX.on()?'bell':'belloff')}</button>`:''}<button class="btn sm quiet" id="rlx">나가기</button>${st.i>0&&(rlIsR(sec)||mode==='prac')?'<button class="btn sm" id="rlb">‹ Back</button>':''}<button class="btn sm primary" id="rln">${st.i===set.blocks.length-1?'채점하기':'Next ›'}</button></div>
+    view.innerHTML=`<div class="rlrun"><div class="wbar"><b>TOEFL iBT</b><span class="small">${S_.name} | Questions ${String(ns[0]).padStart(2,'0')}${ns.length>1?'-'+String(ns[ns.length-1]).padStart(2,'0'):''} of ${N}</span><span style="flex:1"></span>${rlIsR(sec)&&mode==='exam'?'<span class="rltime" id="rltm"></span>':''}${pOn?'<span class="rlpace" id="rlpace" title="연습 시간 (세트 화면에서 설정)"></span>':''}${mode==='prac'?`<span class="rlstk" id="rlstk">${st.streak>=2?'🔥 '+st.streak+'연속':''}</span><button class="btn sm quiet" id="rlsfx" title="효과음">${ICON(SFX.on()?'bell':'belloff')}</button>`:''}<button class="btn sm quiet" id="rlx">나가기</button>${st.i>0&&(rlIsR(sec)||mode==='prac')?'<button class="btn sm" id="rlb">‹ Back</button>':''}<button class="btn sm primary" id="rln">${st.i===set.blocks.length-1?'채점하기':'Next ›'}</button></div>
       <div class="rldots">${set.blocks.map((x,k)=>`<button class="${k===st.i?'on':''} ${x.qs.every(q=>st.ans[q.n]!=null&&st.ans[q.n]!=='')?'ok':''}" data-k="${k}" ${sec==='l'&&mode==='exam'?'disabled':''}>${x.qs[0].n}${x.qs.length>1?'–'+x.qs[x.qs.length-1].n:''}</button>`).join('')}</div>
       <div id="rlbody"></div></div>`;
     $('#rlsfx')?.addEventListener('click',()=>{store.set('sfx',!SFX.on());$('#rlsfx').innerHTML=ICON(SFX.on()?'bell':'belloff');if(SFX.on())SFX.ok()});
@@ -6197,7 +6230,7 @@ function rlRun(sec,set,mode){if(mode==='exam')return rlExam(sec,set);
     $('#rln').onclick=async()=>{if(st.i===set.blocks.length-1){const miss=rlQs(set).filter(q=>st.ans[q.n]==null||st.ans[q.n]==='').length;if(miss&&!await rlAsk(`답하지 않은 문항이 <b>${miss}개</b> 있어요. 그래도 채점할까요?`,'채점하기','계속 풀기'))return;finish()}else{st.i++;rlStopAudio();frame()}};
     $$('.rldots button').forEach(x=>x.onclick=()=>{st.i=+x.dataset.k;rlStopAudio();frame()});
     if(rlIsR(sec)&&mode==='exam'){const tick=()=>{const e=$('#rltm');if(e)e.textContent='⏱ '+Math.floor(st.left/60)+':'+String(st.left%60).padStart(2,'0');e?.classList.toggle('warn',st.left<=60)};tick();clearInterval(st.tm);st.tm=setInterval(()=>{st.left--;tick();if(st.left<=0){clearInterval(st.tm);toast('시간이 끝났어요. 채점할게요.');finish()}},1000)}
-    rlBlock($('#rlbody'),sec,b,st,mode);rlTop()}
+    st.qa=-1;rlBlock($('#rlbody'),sec,b,st,mode);rlTop();if(pOn)pTick()}
   function finish(part){leave();const qs=rlQs(set).filter(q=>!part||(st.ans[q.n]!=null&&st.ans[q.n]!=='')),res=qs.map(q=>({n:q.n,t:q.t,my:st.ans[q.n]??null,ok:rlCorrect(q,st.ans[q.n])}));
     if(set.note){set.onDone(res);window.scrollTo(0,0);return}
     const rec={ts:Date.now(),sec,set:set.id,title:set.title+(part?' (중간 저장)':''),partial:!!part,mode,n:qs.length,ok:res.filter(r=>r.ok).length,res,sec_used:rlIsR(sec)&&mode==='exam'?rlTime(set)-st.left:null};
@@ -6223,7 +6256,7 @@ function rlExam(sec,set){const S_=RLSEC[sec],isL=sec==='l',st={ans:{},mode:'exam
   const steps=[];set.blocks.forEach(b=>{if(b.kind==='cw'){steps.push({b,qs:b.qs});return}if(isL)steps.push({b,audio:true});b.qs.forEach(q=>steps.push({b,qs:[q]}))});
   document.body.classList.add('testing');tst.hidden=false;
   tst.innerHTML=`<div class="tbar rlxbar"><div class="l"><b>TOEFL iBT</b><span>${S_.name}</span></div><div class="c" id="rlq"></div>
-    <div class="r">${isL?'':'<span class="rltime" id="rltm"></span><button class="tbtn" id="rlht">Hide<span class="tvl"> Time</span></button>'}
+    <div class="r">${isL?'':'<span class="rlpace ex" id="rlpx" title="이 문항 경과 / 권장 시간"></span><span class="rltime" id="rltm"></span><button class="tbtn" id="rlht">Hide<span class="tvl"> Time</span></button>'}
       <div class="volwrap"><button class="tbtn" id="rlvol" aria-label="볼륨">🔊<span class="tvl"> Volume</span></button><div class="volpop" id="rlvolpop" hidden><span>🔈</span><input type="range" id="rlvolr" min="0" max="100" value="${Math.round(Math.min(1,S.vol??1)*100)}" aria-label="볼륨"><span>🔊</span></div></div>
       <button class="tbtn" id="rlx">Exit</button>${isL?'':'<button class="tbtn" id="rlb">Back</button>'}<button class="tbtn primary" id="rln">Next</button></div></div>
     <div class="tprog"><i id="rlpg" style="width:0"></i></div><div class="tmain"><div class="tinner rlexam ${isL?'lis':'rd'}" id="rlbody"></div></div>`;
@@ -6238,9 +6271,10 @@ function rlExam(sec,set){const S_=RLSEC[sec],isL=sec==='l',st={ans:{},mode:'exam
     else{if(isL&&!s.audio&&st.ans[s.qs[0].n]==null&&!await rlAsk('답을 고르지 않았어요. 다음으로 넘어갈까요?<br><span class="small muted">리스닝은 이전 문항으로 돌아갈 수 없어요</span>','넘어가기','돌아가기'))return;st.i++;show()}}finally{st.asking=false}};
   if(!isL){$('#rlht').onclick=()=>{const t=$('#rltm');t.classList.toggle('hid');$('#rlht').innerHTML=(t.classList.contains('hid')?'Show':'Hide')+'<span class="tvl"> Time</span>'};
     const tick=()=>{const e=$('#rltm');if(!e)return;e.textContent=Math.floor(st.left/60)+':'+String(st.left%60).padStart(2,'0');e.classList.toggle('warn',st.left<=60);if(st.left<=60)e.classList.remove('hid')};
-    tick();st.tm=setInterval(()=>{st.left--;tick();if(st.left<=0){clearInterval(st.tm);alertBox('시간이 끝났어요. 채점할게요.');finish()}},1000)}
+    const PX=rlPace();st.se=0;const ptk=()=>{const e=$('#rlpx'),s=steps[st.i];if(!e||!s||s.audio)return;const per=rlPerQ(s.b,PX),bud=per*(s.qs?s.qs.length:1);e.innerHTML=`${s.b.kind==='cw'?'이 문단':'이 문항'} ${pmss(st.se)}<span class="rlpsub"> / 권장 ${pmss(bud)}</span>`;e.classList.toggle('over',st.se>bud)};st.ptk=ptk;
+    tick();st.tm=setInterval(()=>{st.left--;st.se++;ptk();tick();if(st.left<=0){clearInterval(st.tm);alertBox('시간이 끝났어요. 채점할게요.');finish()}},1000)}
   function alertBox(m){toast(m)}
-  function show(){const s=steps[st.i],host=$('#rlbody'),qn=s.qs?s.qs[0].n:s.b.qs[0].n;
+  function show(){const s=steps[st.i],host=$('#rlbody'),qn=s.qs?s.qs[0].n:s.b.qs[0].n;st.se=0;st.ptk&&st.ptk();
     $('#rlq').innerHTML=s.audio?`<span class="tvl">${S_.name} | </span>Questions ${s.b.qs[0].n}${s.b.qs.length>1?'–'+s.b.qs[s.b.qs.length-1].n:''} of ${N}`:`Question ${s.qs.length>1?s.qs[0].n+'–'+s.qs[s.qs.length-1].n:qn} of ${N}`;
     $('#rlpg').style.width=(st.i/steps.length*100)+'%';$('#rlb')&&($('#rlb').disabled=st.i===0);
     rlStopAudio();rlStopSpeak();clearTimeout(st.ct);host.scrollTop=0;tst.querySelector('.tmain').scrollTop=0;
@@ -6747,12 +6781,14 @@ function rlVoc(sec,tab){if(tab)RLVT=tab;const S_=RLSEC[sec],P=S_.pre;setCrumb([S
   const due=deck.filter(v=>st(v)&&st(v).due<=now),fresh=deck.filter(v=>!st(v)),known=deck.filter(v=>st(v)&&st(v).box>=4),star=deck.filter(v=>RLH.voc[v.key]);
   const todayN=Math.min(due.length+Math.min(fresh.length,15),40);
   const ph=matchMedia('(max-width:700px)').matches,scopeLab=sc.set!=='all'?(rlSets(sec).find(x=>x.id===sc.set)||{}).title||'':sc.cat!=='all'?(RLCAT[sc.cat]||sc.cat):'전체';
-  view.innerHTML=`<div class="cathead"><div><span class="badge">${S_.name}</span><h1>단어장</h1><p class="vdesc">교재에 나온 어휘를 <b>간격 반복</b>으로 외워요. 아는 단어는 점점 늦게, 모르는 단어는 자주 다시 나와요.</p></div></div>
+  const ret=store.get('rlvret',null),retOK=ret&&ret.sec===sec&&Date.now()-ret.at<6*3600e3;
+  view.innerHTML=`${retOK?`<a class="rlvret" href="${esc(ret.h)}" id="rlvret">← ‘${esc(String(ret.t).replace(/ · Hackers /,' · '))}’ 세트로 돌아가기 <span class="small">다 외웠으면 눌러서 문제 풀러 가요</span></a>`:''}<div class="cathead"><div><span class="badge">${S_.name}</span><h1>단어장</h1><p class="vdesc">교재에 나온 어휘를 <b>간격 반복</b>으로 외워요. 아는 단어는 점점 늦게, 모르는 단어는 자주 다시 나와요.</p></div></div>
    <div class="c12 kpis vkpis"><div class="panel kpi"><div class="k">오늘 학습</div><div class="v">${todayN}</div><div class="s">복습 ${due.length} · 새 단어 ${Math.min(fresh.length,15)}</div></div><div class="panel kpi"><div class="k">익힌 단어</div><div class="v">${known.length}<span class="small muted"> / ${deck.length}</span></div><div class="s">4단계 이상</div></div><div class="panel kpi"><div class="k">학습 중</div><div class="v">${deck.length-fresh.length-known.length}</div><div class="s">한 번 이상 본 단어</div></div><div class="panel kpi"><div class="k">★ 저장</div><div class="v">${star.length}</div><div class="s">해설 화면에서 저장</div></div></div>
    ${ph?`<details class="vsd"><summary><span>공부할 범위</span><b>${esc(String(scopeLab).replace(/ · Hackers /,' · '))}</b><i class="small muted">${deck.length}단어</i></summary>${rlScopeHTML(sec,sc,deck.length)}</details>`:rlScopeHTML(sec,sc,deck.length)}
    <div class="secsw vtabs" role="tablist">${[['today',narrow?'카드':'오늘의 카드'],['quiz','퀴즈'],['spell','철자 쓰기'],['list','목록']].map(([k,t])=>`<a href="javascript:void 0" role="tab" data-t="${k}" aria-selected="${RLVT===k}">${t}</a>`).join('')}</div>
    <div id="vbody"></div>`;
   $$('.vtabs a').forEach(a=>a.onclick=()=>rlVoc(sec,a.dataset.t));rlScopeWire(sec,sc);
+  $('#rlvret')?.addEventListener('click',()=>store.set('rlvret',null));
   const host=$('#vbody');
   if(!deck.length){host.innerHTML='<div class="empty">아직 어휘가 없어요.</div>';return}
   const pick=n=>[...deck].sort((a,b)=>{const ra=RLSRS[a.key],rb=RLSRS[b.key];return (ra?ra.box:-.5)-(rb?rb.box:-.5)+(Math.random()-.5)*2}).slice(0,n).map(rlVW);
@@ -7777,7 +7813,7 @@ function cxPrepHTML(sec,set,opt={}){const ch=cxForSet(sec,set),task=cxTaskFor(se
     ${voc.length?`<details class="cxvoc" ${voc.length<=12?'open':''}><summary><b>이 세트 단어 ${voc.length}개 미리 보기</b> <span class="small muted">눌러서 펼치기 · 🔊 발음</span></summary>
       <ul class="cxvocl">${voc.map(([w,k])=>`<li><button type="button" class="btn sm quiet cxsay" data-cxsay="${esc(w)}" data-l="🔊">🔊</button><b>${esc(w)}</b><span>${esc(k)}</span></li>`).join('')}</ul>
       <div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-cxvoc>이 세트 단어를 카드로 외우기 →</button></div></details>`:''}</section>`}
-function cxPrepWire(host,sec,set){cxWire(host,{});const b=$('[data-cxvoc]',host);if(b)b.onclick=()=>{store.set('rlvscope:'+sec,{cat:set.cat||'all',set:set.id,blk:'all'});try{RLVT='today'}catch(e){}location.hash='#'+RLSEC[sec].pre+'-voc'}}
+function cxPrepWire(host,sec,set){cxWire(host,{});const b=$('[data-cxvoc]',host);if(b)b.onclick=()=>{store.set('rlvret',{h:location.hash,t:set.title,sec,at:Date.now()});store.set('rlvscope:'+sec,{cat:set.cat||'all',set:set.id,blk:'all'});try{RLVT='today'}catch(e){}location.hash='#'+RLSEC[sec].pre+'-voc'}}
 /* 스피킹·라이팅 챕터 페이지 위에 개념 카드 */
 function cxCatCard(sec,catId){const B=cxData();if(!B||!B[sec])return '';const c=(B[sec].chapters||[]).find(x=>x.catId===catId||x.id===(sec==='s'?'s-'+catId:catId))||(B[sec].tasks||[]).find(t=>t.id===catId||(t.cats||[]).includes(catId));return c?cxSumHTML(c,true):''}
 /* 라우팅: #cx, #cx-<id> */
