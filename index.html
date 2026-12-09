@@ -3069,6 +3069,8 @@ function applyTranscripts(){
   });
 }
 async function awaitTranscripts(){   // runs after the test so the response timers are never disturbed
+  /* AI가 녹음을 직접 들으면(받아쓰기도 같이 돌려줘요) 기기 받아쓰기를 기다리지 않고 바로 결과·채점으로 가요 */
+  if(AI.audioOK()){RES.forEach(x=>{if(x.wh&&!x.wh.done)x.wh={done:true,error:'skipped'}});applyTranscripts();return}
   const todo=RES.filter(x=>x.wh&&!x.wh.done);if(!todo.length){applyTranscripts();return}
   const total=RES.filter(x=>x.wh).length;
   const paint=()=>{const d=RES.filter(x=>x.wh&&x.wh.done).length;
@@ -3219,10 +3221,11 @@ const AI={
     const j=await this.jsonAudio('Transcribe exactly what the English speaker says in the attached audio, verbatim (keep grammar mistakes, no corrections, no punctuation fixes beyond basic). Reply ONLY JSON: {"transcript":"..."} ("" if silent).',await wavB64(blob));
     return (j&&j.transcript)||'';
   },
-  async gem(parts){this._q=null;
+  async gem(parts,think='low'){this._q=null;
     /* Gemini 3 계열(3.8 Flash 기본). 2.x는 새 사용자에게 막혀서 쓰지 않아요. 3.x에는 temperature 같은 예전 샘플링 옵션을 보내지 않아요 */
     const saved=(S.cfg.geminiModel||'').trim(),pref=/^gemini-(1|2)\./.test(saved)?'':saved;
-    const list=[...new Set([pref,'gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash'].filter(Boolean))];let first=null;
+    /* 지난번에 성공한 모델부터 바로 써요(없는 모델을 차례로 두드리는 왕복을 줄여요) */
+    const ok=store.get('gemok','');const list=[...new Set([pref,ok,'gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash'].filter(Boolean))];let first=null;
     const call=async(m,gc)=>{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',
         headers:{'content-type':'application/json','x-goog-api-key':S.cfg.geminiKey},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:gc})});
       const j=await r.json().catch(()=>({}));return {r,j}};
@@ -3230,11 +3233,14 @@ const AI={
       const v3=!/^gemini-(1|2)\./.test(m);
       /* 채점은 깊게 생각할 필요가 적어서 생각 단계를 낮춰 빨리 받아요(thinkingLevel low). 모델이 거절하면 그 옵션만 빼고 다시 */
       const fast=S.cfg.aiFast!==false&&v3;
-      let {r,j}=await call(m,v3?{responseMimeType:'application/json',...(fast?{thinkingConfig:{thinkingLevel:'low'}}:{})}:{temperature:0.2,responseMimeType:'application/json'});
+      /* 채점(오디오)은 생각 단계를 가장 낮게(minimal), 문제 만들기 같은 글 작업은 low. 모델이 거절하면 한 단계씩 물러나요 */
+      const lv=store.get('gemthink:'+m+':'+think,think);
+      let {r,j}=await call(m,v3?{responseMimeType:'application/json',...(fast?{thinkingConfig:{thinkingLevel:lv}}:{})}:{temperature:0.2,responseMimeType:'application/json'});
       const bad=()=>r.status===400&&/generation_?config|response_?mime|parameter|invalid argument|thinking/i.test((j.error&&j.error.message)||'');
+      if(fast&&lv==='minimal'&&bad()){store.set('gemthink:'+m+':'+think,'low');({r,j}=await call(m,{responseMimeType:'application/json',thinkingConfig:{thinkingLevel:'low'}}))}
       if(fast&&bad())({r,j}=await call(m,{responseMimeType:'application/json'}));
       if(bad())({r,j}=await call(m,{}));
-      if(r.ok){const u=j.usageMetadata||{};aiUse('g',{i:u.promptTokenCount||0,o:(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0)});const t=((j.candidates||[])[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');if(t.trim())return t;
+      if(r.ok){if(m!==ok)store.set('gemok',m);const u=j.usageMetadata||{};aiUse('g',{i:u.promptTokenCount||0,o:(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0)});const t=((j.candidates||[])[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');if(t.trim())return t;
         const why=(j.promptFeedback&&j.promptFeedback.blockReason)||((j.candidates||[])[0]||{}).finishReason||'빈 응답';if(!first)first=new Error(`${m}: AI가 답을 주지 않았어요 (${why})`);continue}
       const e=new Error(`${m}: ${(j.error&&j.error.message)||('HTTP '+r.status)}`);if(!first)first=e;
       if(![400,403,404,429,500,503].includes(r.status))throw e;
@@ -3255,7 +3261,7 @@ const AI={
   },
   audioOK(){return this.provider()==='gemini'&&!!S.cfg.geminiKey},
   async jsonAudio(prompt,b64){
-    const t=await this.gem([{text:prompt},{inline_data:{mime_type:'audio/wav',data:b64}}]);const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1));
+    const t=await this.gem([{text:prompt},{inline_data:{mime_type:'audio/wav',data:b64}}],'minimal');const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1));
   },
   async json(prompt){const t=await this.text(prompt);const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1))}
 };
@@ -3267,7 +3273,7 @@ function aiProgHTML(title,prog,t0,bg=true){prog=String(prog||'');const m=/(\d+)\
   const el=t0?Math.max(0,Math.round((Date.now()-t0)/1000)):0,mm=el>=60?Math.floor(el/60)+'분 '+(el%60)+'초':el+'초';
   return `<div class="aiprog" role="status" aria-live="polite"><div class="aiph"><span class="small"><span class="aispin" aria-hidden="true"></span>${esc(title)}</span><span class="small muted">${esc(stage)}${pct!=null?' · '+pct+'%':''} · ${mm}</span></div><div class="aipb ${pct==null?'ind':''}"><i style="width:${pct==null?35:Math.max(4,pct)}%"></i></div>${bg?'<span class="small muted">다른 화면으로 가도 채점은 계속돼요. 보통 30초~1분 걸려요.</span>':''}</div>`}
 AI.jsonAudioMany=async function(prompt,b64s){const parts=[{text:prompt}];b64s.forEach((b,i)=>{parts.push({text:`[clip ${i+1}]`});parts.push({inline_data:{mime_type:'audio/wav',data:b}})});
-  const t=await this.gem(parts);const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1))};
+  const t=await this.gem(parts,'minimal');const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1))};
 function repeatBatchPrompt(refs){
   return `You are an expert TOEFL iBT (2026 format) Speaking rater. Attached are ${refs.length} audio clips, each a candidate's response to a separate "Listen and Repeat" item. Clip i is preceded by the text marker [clip i].
 The sentence to repeat for each clip:
@@ -4022,7 +4028,8 @@ function renderTplPractice(a){
     $('#recgo').textContent='● 다시 답변하기';
     rec={r,text:'',fb:null,busy:true,early:!!se.ctl.stopped,t0:Date.now(),stage:'녹음 정리'};showFeedback();const stg=t=>{rec.stage=t;showFeedback()};
     try{
-      if(WH.usable()){stg('받아쓰기 (기기에서)');rec.text=await WH.transcribe(r.blob)}
+      /* AI가 녹음을 직접 듣고 받아쓰기까지 해 주면 기기 받아쓰기(Whisper, 수십 초)는 건너뛰어요 */
+      if(WH.usable()&&!AI.audioOK()){stg('받아쓰기 (기기에서)');rec.text=await WH.transcribe(r.blob)}
       if(!rec.text&&!AI.audioOK()&&AI.canHearAudio()&&(r.peak||0)>=0.06){stg('받아쓰기 (AI)');rec.text=await AI.transcribe(r.blob)}
       if(AI.audioOK()||(AI.ready()&&rec.text))stg(AI.audioOK()?'AI가 녹음을 듣고 채점':'AI 채점');
       if(AI.audioOK()){const j=await AI.jsonAudio(tplPrompt(a,cur.q)+'\nThe answer is attached as AUDIO. Also return "transcript".',await wavB64(r.blob));rec.fb=j;if(!rec.text&&j.transcript)rec.text=j.transcript}
@@ -4690,7 +4697,7 @@ function renderResults(ctx){
           catch(e){/* 묶음이 실패하면 하나씩 */await pool(L1,3,async x=>{const j=await AI.jsonAudio(repeatAudioPrompt(x.ref),b64.get(x));applyT1(x,j)})}
           tick()})());
         /* Task 2: 3개씩 동시에 */
-        jobs.push(pool(L2,3,async x=>{const j=await AI.jsonAudio(interviewPrompt(x.q,{text:'(the response is attached as audio — transcribe it into the "transcript" field first)',dur:x.r.dur,speakSecs:x.r.speakSecs})+`
+        jobs.push(pool(L2,6,async x=>{const j=await AI.jsonAudio(interviewPrompt(x.q,{text:'(the response is attached as audio — transcribe it into the "transcript" field first)',dur:x.r.dur,speakSecs:x.r.speakSecs})+`
 The candidate's spoken response is attached as AUDIO. Judge Delivery (pronunciation, intonation, rhythm, fluency, pace) from the audio itself. Add one more field to the JSON: "transcript": "<verbatim transcription of the audio>".`,b64.get(x));applyT2(x,j)}));
         await Promise.all(jobs);
         if(AIJOB.err)throw AIJOB.err;
@@ -4961,8 +4968,12 @@ Write 10 NEW items that train exactly this grammar point and the same mistake pa
 - "distractor": ONE extra wrong chunk that looks plausible (wrong form, e.g. did/does, -ing vs to, wrong wh-word), not usable in the answer.
 - "why": 1-2 sentences in Korean (해요체) explaining the word order rule for THIS sentence and why the distractor is wrong.
 Reply ONLY JSON: {"items":[{"prompt":"","answer":"","pre":"","blanks":[],"post":"","distractor":"","why":""}]}`;
-  toast('AI가 문제 10개를 만들고 있어요… (10~30초)',30000);
-  try{const j=await AI.json(prompt);const items=wNoteMake((j&&j.items)||[],t);$('.toast')?.remove();
+  toast('AI가 문제 10개를 만들고 있어요… (보통 10~20초)',30000);
+  /* 5개씩 두 번에 나눠 동시에 만들어요(기다리는 시간이 거의 절반) */
+  try{const p5=prompt.replace('Write 10 NEW items','Write 5 NEW items');const rs=await Promise.allSettled([AI.json(p5),AI.json(p5+'\nUse completely different topics and sentences from any earlier batch (e.g. travel, hobbies, work).')]);
+    let raw=[];rs.forEach(r=>{if(r.status==='fulfilled')raw=raw.concat((r.value&&r.value.items)||[])});if(!raw.length)throw (rs[0].reason||new Error('빈 응답'));
+    const seen=new Set();raw=raw.filter(x=>{const k=String(x&&x.answer||'').toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
+    const items=wNoteMake(raw,t);$('.toast')?.remove();
     if(items.length<5)throw new Error('쓸 수 있는 문제가 '+items.length+'개뿐이에요');
     const A=store.get('wnoteai',{});A[t]={items,at:Date.now(),best:0};store.set('wnoteai',A);
     wDrill(items,{title:`${WT1TY[t]} · AI 유사 문제`,until:true,back:'#w-note',onEnd:sc=>{const A=store.get('wnoteai',{});if(A[t]){A[t].best=Math.max(A[t].best||0,sc);store.set('wnoteai',A)}}})}
@@ -6345,16 +6356,20 @@ async function rlNoteAI(sec,t,L){const K=sec+'|'+t,A=store.get('rlnoteai',{}),cu
   if(!AI.ready()){toast('설정에서 AI 키(Gemini 또는 Claude)를 넣으면 유사 문제를 만들 수 있어요',4000);return}
   const ex=L.slice(0,3).map(x=>x.q.t==='Complete the Words'?{type:t,answer:x.q.a,mine:x.my}:{type:t,question:x.q.q,options:x.q.o,answer:LET[x.q.a],mine:x.my==null?null:LET[x.my],why:x.q.why});
   const cwRule=`Write ONE academic paragraph (110-150 words) as a "Complete the Words" block: from the 2nd sentence on, mark 10 words as [shown|missing] where "shown" is the first half of the word (rounded down) and "missing" the rest, e.g. "The [vib|rant] petals [pl|ay] a [vi|tal] role". Mark function words and content words like the real test. Return {"blocks":[{"kind":"cw","head":"Fill in the missing letters in the paragraph.","text":"...","ko":"Korean translation","qs":[{"t":"Complete the Words","a":"vibrant"},...10 in order],"why":"Korean 해요체: for each blank, the clue (품사·문법·짝 표현) → answer"}]}`;
-  const mcRule=`Write 3-5 short reading texts in TOEFL 2026 style (a notice, an email, a social-media post, or an academic passage of 150-220 words; paragraphs separated by "\\n\\n") with 10 multiple-choice questions in total, ALL of type "${t}". Each question: "q" (English), "qko" (Korean), "o" 4 options, "oko" Korean options, "a" index 0-3 of the answer, "why" (Korean 해요체, the evidence and the reasoning), "ox" 4 Korean notes, one per option, saying why it is right or wrong.
+  const mcRule=(a,b,nt)=>`Write ${nt} short reading texts in TOEFL 2026 style (a notice, an email, a social-media post, or an academic passage of 150-220 words; paragraphs separated by "\\n\\n") with ${b-a+1} multiple-choice questions in total, ALL of type "${t}". Each question: "q" (English), "qko" (Korean), "o" 4 options, "oko" Korean options, "a" index 0-3 of the answer, "why" (Korean 해요체, the evidence and the reasoning), "ox" 4 Korean notes, one per option, saying why it is right or wrong.
 Markup rules inside "text": wrap the evidence sentence of question n as <mark data-q="n">...</mark>.${t==='Vocabulary'?' For each vocabulary question wrap the tested word as <b class="vw">word</b> and ask: The word "word" in the passage is closest in meaning to':''}${t==='Sentence Simplification'?' Wrap the highlighted sentence as <mark data-q="n" class="hl">...</mark> and ask the standard "Which of the sentences below best expresses the essential information in the highlighted sentence..." question.':''}${t==='Insertion'?' Put [[A]] [[B]] [[C]] [[D]] between sentences of one paragraph, set "ins":true, "o":["[A]","[B]","[C]","[D]"], and put the sentence to insert in the question in <b>..</b>.':''}
-Number questions "n" from 1 to 10 across all texts. Return {"blocks":[{"kind":"passage"|"email"|"notice","head":"Read an academic passage."|"Read an email."|"Read a notice.","subject":"(emails only)","text":"...","ko":"Korean translation","qs":[...]}]}`;
-  const prompt=`You write TOEFL iBT Reading practice (2026 format) for a Korean learner who keeps missing "${t}" questions.
+Number questions "n" from ${a} to ${b} across all texts. Return {"blocks":[{"kind":"passage"|"email"|"notice","head":"Read an academic passage."|"Read an email."|"Read a notice.","subject":"(emails only)","text":"...","ko":"Korean translation","qs":[...]}]}`;
+  const mk=rule=>`You write TOEFL iBT Reading practice (2026 format) for a Korean learner who keeps missing "${t}" questions.
 The learner got these wrong (their answer is "mine"):
 ${JSON.stringify(ex,null,1)}
-${t==='Complete the Words'?cwRule:mcRule}
+${rule}
 Use new topics. The answer must be clearly supported by the text and distractors must be clearly wrong on a careful read. Reply ONLY JSON.`;
-  toast('AI가 문제를 만들고 있어요… (20~60초)',60000);
-  try{const j=await AI.json(prompt);$('.toast')?.remove();const blocks=rlNoteAIClean((j&&j.blocks)||[],t);const n=blocks.reduce((s,b)=>s+b.qs.length,0);
+  /* 객관식은 5문제씩 두 번에 나눠 동시에 만들어요(기다리는 시간이 거의 절반) */
+  toast('AI가 문제를 만들고 있어요… (보통 15~30초)',60000);
+  try{let raw=[];if(t==='Complete the Words'){const j=await AI.json(mk(cwRule));raw=(j&&j.blocks)||[]}
+    else{const rs=await Promise.allSettled([AI.json(mk(mcRule(1,5,'2-3'))+'\nUse different topics from any other set.'),AI.json(mk(mcRule(6,10,'2-3'))+'\nPick topics from a different field (e.g. science vs. campus life).')]);
+      rs.forEach(r=>{if(r.status==='fulfilled')raw=raw.concat((r.value&&r.value.blocks)||[])});if(!raw.length)throw (rs[0].reason||new Error('빈 응답'))}
+    $('.toast')?.remove();const blocks=rlNoteAIClean(raw,t);const n=blocks.reduce((s,b)=>s+b.qs.length,0);
     if(n<5)throw new Error('쓸 수 있는 문제가 '+n+'개뿐이에요');
     const A=store.get('rlnoteai',{});A[K]={blocks,n,at:Date.now(),first:null,best:null};store.set('rlnoteai',A);go(asItems(blocks))}
   catch(e){$('.toast')?.remove();toast('문제를 만들지 못했어요: '+(e.message||e),5000)}}
