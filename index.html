@@ -2699,7 +2699,7 @@ function iconSVG(id, size){
   /* 다른 기기에서 공부하고 돌아오면 가져와서 새로 그려요 (시험 중에는 건드리지 않아요) */
   document.addEventListener('visibilitychange',()=>{if(!ghTok())return;
     if(document.visibilityState==='hidden'){if(ghDirty){clearTimeout(ghPushT);ghPush().catch(()=>{})}return}
-    if(document.body.classList.contains('testing'))return;
+    if(document.body.classList.contains('testing')||window.AIBUSY>0)return;
     ghPull().then(c=>{if(c){try{sessionStorage.setItem('gh:pulled',String(c))}catch(e){}location.reload()}}).catch(()=>{})});
   function ghLink(){return location.origin+location.pathname+'#gh='+encodeURIComponent(ghTok())}
   async function ghConnect(tok,status){_set.call(localStorage,GHTK,tok.trim());try{status('연결 확인 중…');await ghManifest()}catch(e){_rm.call(localStorage,GHTK);throw e}
@@ -3221,7 +3221,8 @@ const AI={
     const j=await this.jsonAudio('Transcribe exactly what the English speaker says in the attached audio, verbatim (keep grammar mistakes, no corrections, no punctuation fixes beyond basic). Reply ONLY JSON: {"transcript":"..."} ("" if silent).',await wavB64(blob));
     return (j&&j.transcript)||'';
   },
-  async gem(parts,think='low'){this._q=null;
+  async gem(parts,think='low'){window.AIBUSY=(window.AIBUSY||0)+1;try{return await this._gem(parts,think)}finally{window.AIBUSY--}},
+  async _gem(parts,think){this._q=null;
     /* Gemini 3 계열(3.8 Flash 기본). 2.x는 새 사용자에게 막혀서 쓰지 않아요. 3.x에는 temperature 같은 예전 샘플링 옵션을 보내지 않아요 */
     const saved=(S.cfg.geminiModel||'').trim(),pref=/^gemini-(1|2)\./.test(saved)?'':saved;
     /* 지난번에 성공한 모델부터 바로 써요(없는 모델을 차례로 두드리는 왕복을 줄여요) */
@@ -3229,7 +3230,7 @@ const AI={
     /* 응답이 없으면 끝없이 기다리지 않아요: 오디오 40초·글 60초 넘으면 끊고 다시 보내요.
        iPhone에서 앱을 잠깐 나갔다 오면 요청이 조용히 죽어 있어서, 돌아왔을 때 12초 넘게 기다리던 요청은 바로 다시 보내요 */
     const hasAudio=parts.some(p=>p.inline_data),TO=hasAudio?40000:60000;
-    const call=async(m,gc)=>{const ac=new AbortController(),t0=Date.now();let why='';const to=setTimeout(()=>{why='timeout';ac.abort()},TO);
+    const call=async(m,gc)=>{const ac=new AbortController(),t0=Date.now();AI.st={m,t0,n:(AI.st&&AI.st.m===m?AI.st.n:0)+1};let why='';const to=setTimeout(()=>{why='timeout';ac.abort()},TO);
       const onVis=()=>{if(document.visibilityState==='visible'&&Date.now()-t0>12000){why='resume';ac.abort()}};document.addEventListener('visibilitychange',onVis);
       try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',signal:ac.signal,
           headers:{'content-type':'application/json','x-goog-api-key':S.cfg.geminiKey},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:gc})});
@@ -4055,7 +4056,7 @@ function renderTplPractice(a){
       try{if(AI.audioOK()){const b64=await wavB64(r.blob);const ta=Date.now();const j=await AI.jsonAudio(tplPrompt(a,cur.q)+'\nThe answer is attached as AUDIO. Also return "transcript".',b64);rec.aims=Date.now()-ta;rec.fb=j;if(!rec.text&&j.transcript)rec.text=j.transcript}
         else if(AI.ready()&&rec.text)rec.fb=await AI.json(tplPrompt(a,cur.q,rec.text))}catch(e){rec.err=e.message}
       rec.busy=false;rec.loc=tplLocal(a,cur.q,rec);showFeedback()}}
-    rec.busy=false;rec.loc=tplLocal(a,cur.q,rec);
+    rec.busy=false;try{rec.loc=tplLocal(a,cur.q,rec)}catch(e){rec.err=rec.err||e.message;rec.loc={ck:[],why:[],score:null,words:0,cut:false}}
     const ck=rec.loc.ck,j=rec.fb;
     const L=store.get('plog',[]);L.unshift({ts:Date.now(),type:'tpl',addon:a,q:cur.set.id+'#'+qn(),score:j&&Number.isFinite(+j.score)?+j.score:null,loc:rec.loc.score,steps:ck.filter(Boolean).length+'/'+ck.length,
       miss:ck.map((v,i)=>v?-1:i).filter(i=>i>=0),words:rec.loc.words,cut:rec.loc.cut,offt:j?!!j.off_topic:null,imp:j?(j.improvements||[]).slice(0,3):[],gc:j?(j.grammar_fixes||[]).map(g=>g.category).filter(Boolean):[]});
@@ -4064,9 +4065,9 @@ function renderTplPractice(a){
   }
   const qn=()=>cur.set.questions.indexOf(cur.q);
   function showFeedback(){
-    const f=$('#fbk');if(!f||!rec)return;if(!rec.busy){const d=$('#tplans');if(d)d.open=true}
-    clearInterval(rec._tk);if(rec.busy){const draw=()=>{if(!rec.busy||!document.body.contains(f)){clearInterval(rec._tk);return}const ST=['녹음 정리','받아쓰기','AI'],cur=rec.stage||'';const k=cur.startsWith('받아쓰기')?1:/AI/.test(cur)?2:0;
-      f.innerHTML=`<div style="margin-top:12px">${aiProgHTML('채점하는 중',cur,rec.t0,false)}<ol class="aisteps">${['녹음 정리','받아쓰기','AI 채점'].map((t,i)=>`<li class="${i<k?'ok':i===k?'now':''}">${i<k?'✓':i===k?'●':'○'} ${t}</li>`).join('')}</ol></div>`};draw();rec._tk=setInterval(draw,1000);return}
+    let f=$('#fbk');if(!f||!rec)return;if(!rec.busy){const d=$('#tplans');if(d)d.open=true}
+    clearInterval(rec._tk);if(rec.busy){const draw=()=>{if(!document.body.contains(f)){const g=document.getElementById(f.id||'fbk');if(g)f=g}if(!rec.busy||!document.body.contains(f)){clearInterval(rec._tk);return}const ST=['녹음 정리','받아쓰기','AI'],cur=rec.stage||'';const k=cur.startsWith('받아쓰기')?1:/AI/.test(cur)?2:0;
+      f.innerHTML=`<div style="margin-top:12px">${aiProgHTML('채점하는 중',cur,rec.t0,false)}${AI.st&&/AI/.test(cur)?`<p class="small muted" style="margin:6px 0 0">${esc(AI.st.m)}에 보냄 · ${Math.round((Date.now()-AI.st.t0)/1000)}초째${AI.last&&AI.last.st===0?' · 지난 시도: '+esc(AI.last.why||'끊김'):AI.last&&AI.last.st>=400?' · 지난 시도: HTTP '+AI.last.st:''}</p>`:''}<ol class="aisteps">${['녹음 정리','받아쓰기','AI 채점'].map((t,i)=>`<li class="${i<k?'ok':i===k?'now':''}">${i<k?'✓':i===k?'●':'○'} ${t}</li>`).join('')}</ol></div>`};draw();rec._tk=setInterval(draw,1000);return}
     const L=rec.loc||tplLocal(a,cur.q,rec),ck=L.ck,j=rec.fb,u=rec.r.blob?URL.createObjectURL(rec.r.blob):null;
     const ai=j&&Number.isFinite(+j.score)?Math.max(0,Math.min(5,Math.round(+j.score))):null,sc=ai!=null?ai:L.score;
     f.innerHTML=`<div class="tplfb">
@@ -4097,7 +4098,7 @@ function renderTplPractice(a){
 const WPS=2.0,secOf=t=>Math.round(norm(t).length/WPS);
 /* rubric-based estimate for a template answer (used when there is no AI score, and as a reference) */
 function tplLocal(a,q,rec){
-  const text=rec.text||'',ck=checkSteps(tplBAOn(a)?'ba':tplIsOp(cur.q)?'op':a,text),W=norm(text).length,dur=rec.r?rec.r.dur||45:45;
+  const text=rec.text||'',ck=checkSteps(tplBAOn(a)?'ba':tplIsOp(q)?'op':a,text),W=norm(text).length,dur=rec.r?rec.r.dur||45:45;
   const cut=!rec.early&&dur>=44.5&&!ck[ck.length-1]&&W>40;
   if(!W)return {score:(rec.r&&rec.r.peak>=0.06)?null:0,ck,words:0,cut:false,why:[(rec.r&&rec.r.peak>=0.06)?'말소리는 녹음됐지만 받아쓰기가 안 돼서 점수를 매기지 못했어요.':'말이 녹음되지 않았어요.']};
   const e=estimateInterview(q,{text});let sc=e.score;const why=[...e.why],cov=ck.filter(Boolean).length/ck.length;
