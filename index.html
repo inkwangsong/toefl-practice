@@ -2343,6 +2343,9 @@ mark.rp2-ext{background:transparent;color:var(--mute);text-decoration:line-throu
 .vcot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 14px;flex:1;min-width:0}.vcom{font-size:14px;font-weight:500;color:var(--mute);line-height:1.35;margin-left:auto;text-align:right}.vcom[hidden]{display:none}.rlopt.ok .vcom,.rlopt.bad .vcom{color:inherit;opacity:.85}
 .vcqres{margin:4px 0}.vcqtag{flex:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:4px}.vcqtag.ok{background:var(--ok,#16a34a);color:#fff}.vcqtag.bad{background:#dc2626;color:#fff}
 .vcosay{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:8px;font-size:14px;cursor:pointer;opacity:.7}.vcosay:hover{opacity:1;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+#wlpop{position:fixed;z-index:80;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:12px 14px;display:grid;gap:6px}
+#wlpop .wlh{display:flex;align-items:center;gap:8px}#wlpop .wlh b{font-size:19px}#wlpop .wlx{margin-left:auto}#wlpop .wlk{margin:0;font-size:16px;font-weight:600}#wlpop .wlm{margin:0}
+.rltext{cursor:text}
 </style>
 </head>
 <body>
@@ -6268,6 +6271,36 @@ function rlLecHTML(L,drawer){const v=L.voc||[],g=L.gram||[],st=L.strat;
 function rlLecOpen(L){if(!L)return;let d=$('#rllecd');if(d){d.remove();return}
   d=document.createElement('div');d.id='rllecd';d.innerHTML=`<button type="button" class="btn sm quiet rllecx" aria-label="강의 노트 닫기">✕ 닫기</button>${rlLecHTML(L,true)}`;document.body.appendChild(d);
   d.querySelector('.rllecx').onclick=()=>d.remove();d.querySelectorAll('.cxsay').forEach(b=>b.onclick=()=>rlSayCtl(b,b.dataset.cxsay,{rate:1,eng:'dev'}))}
+/* ---------- 지문 단어 탭 → 뜻 툴팁 (연습·강의 모드) + 단어장 저장 ---------- */
+function rlLookDict(sec,w){const lw=w.toLowerCase(),out=[];
+  try{for(const s of rlSets(sec))for(const b of s.blocks||[])for(const [x,k] of (b.vocab||[]))if(x.trim().toLowerCase()===lw){out.push(k);break}}catch(e){}
+  try{const L=window.CX&&CX.lec;if(L)for(const v of Object.values(L))for(const x of (v.voc||[]))if(x[0].toLowerCase()===lw)out.push(x[1])}catch(e){}
+  let vw=null;try{vw=VC.data.find(x=>x.word.toLowerCase()===lw)||null;if(vw)out.push(vcKr(vw))}catch(e){}
+  const c=store.get('wlook',{})[lw];return {k:[...new Set(out)][0]||(c&&c.ko)||'',more:c&&c.more,pos:c&&c.pos,lemma:(c&&c.lemma)||w,vw,ai:!out.length&&!!c}}
+function rlLookWord(x,y){let r=null;if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(x,y);else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(p){r=document.createRange();r.setStart(p.offsetNode,p.offset)}}
+  if(!r||!r.startContainer||r.startContainer.nodeType!==3)return null;const t=r.startContainer.textContent,o=r.startOffset;const re=/[A-Za-z][A-Za-z'’-]*/g;let m;
+  while((m=re.exec(t))){if(o>=m.index&&o<=m.index+m[0].length){const rg=document.createRange();rg.setStart(r.startContainer,m.index);rg.setEnd(r.startContainer,m.index+m[0].length);
+      const sent=(t.slice(0,m.index).split(/(?<=[.!?])\s/).pop()+t.slice(m.index).split(/(?<=[.!?])\s/)[0]).trim();return {w:m[0].replace(/['’]s$/,'').replace(/[-’']+$/,''),rect:rg.getBoundingClientRect(),sent}}}return null}
+function rlLookClose(){$('#wlpop')?.remove()}
+function rlLookShow(sec,hit){rlLookClose();const d=rlLookDict(sec,hit.w);const pop=document.createElement('div');pop.id='wlpop';pop.setAttribute('role','dialog');pop.setAttribute('aria-label',hit.w+' 뜻');
+  const key=()=>sec+':'+(d.lemma||hit.w);const saved=()=>!!RLH.voc[key()];
+  const paint=()=>{pop.innerHTML=`<div class="wlh"><b>${esc(d.lemma||hit.w)}</b>${d.pos?`<span class="small muted">${esc(d.pos)}</span>`:''}<button type="button" class="btn sm quiet" data-wl="say" aria-label="발음">🔊</button><button type="button" class="btn sm quiet wlx" data-wl="x" aria-label="닫기">✕</button></div>
+    <p class="wlk">${d.k?esc(d.k):AI.ready()?'<span class="aispin" aria-hidden="true"></span> 문맥에 맞는 뜻을 찾는 중…':'<span class="small muted">교재·단어장에 없는 단어예요. 설정에서 AI 키를 넣으면 뜻을 찾아 줘요.</span>'}</p>${d.more?`<p class="small muted wlm">${esc(d.more)}</p>`:''}
+    ${d.k?`<button type="button" class="btn sm ${saved()?'':'primary'}" data-wl="save">${saved()?'★ 단어장에 있어요 (다시 누르면 빼기)':'☆ 단어장에 저장'}</button>`:''}`};
+  paint();document.body.appendChild(pop);
+  const place=()=>{const r=hit.rect,pw=Math.min(340,innerWidth-16);pop.style.width=pw+'px';let x=Math.max(8,Math.min(innerWidth-pw-8,r.left+r.width/2-pw/2));const h=pop.offsetHeight;let y=r.bottom+8;if(y+h>innerHeight-90)y=Math.max(8,r.top-h-8);pop.style.left=x+'px';pop.style.top=y+'px'};place();
+  pop.addEventListener('click',e=>{const a=e.target.closest('[data-wl]');if(!a)return;e.stopPropagation();const k=a.dataset.wl;
+    if(k==='x')return rlLookClose();
+    if(k==='say'){if(d.vw)vcPlay(d.vw,'w');else{try{vcStop()}catch(_){}rlSayE(d.lemma||hit.w,'dev')}return}
+    if(k==='save'){const K=key();if(RLH.voc[K])delete RLH.voc[K];else RLH.voc[K]={sec,w:d.lemma||hit.w,k:d.k,ex:hit.sent,ts:Date.now(),src:'지문'};rlSave();try{SFX.ok()}catch(_){}paint();place();toast(RLH.voc[K]?'단어장 ★에 저장했어요':'단어장에서 뺐어요')}});
+  if(!d.k&&AI.ready()){const want=hit.w;AI.json(`A Korean learner tapped the English word "${hit.w}" in this sentence from a TOEFL reading passage:\n"${hit.sent}"\nReply ONLY JSON: {"lemma":"dictionary form","pos":"품사 in Korean (명사/동사/형용사/부사 …)","ko":"이 문장에서의 뜻 (짧은 한국어, 2~8자 위주)","more":"다른 흔한 뜻 1~2개 (짧게, 없으면 빈 문자열)"}`)
+    .then(j=>{if(!j||!j.ko)throw 0;const C=store.get('wlook',{});C[want.toLowerCase()]=j;const ks=Object.keys(C);if(ks.length>800)delete C[ks[0]];store.set('wlook',C);Object.assign(d,{k:j.ko,more:j.more,pos:j.pos,lemma:j.lemma||want});if(document.body.contains(pop)){paint();place()}})
+    .catch(()=>{if(document.body.contains(pop)){d.k='';pop.querySelector('.wlk').innerHTML='<span class="small muted">뜻을 찾지 못했어요. 다시 눌러 보세요.</span>'}})}}
+function rlLookWire(host,sec){if(!host||host.dataset.look)return;host.dataset.look=1;let pt='';
+  host.addEventListener('pointerdown',e=>{pt=e.pointerType},true);
+  host.addEventListener('click',e=>{if(pt==='pen')return;const t=e.target;if(!t.closest('.rltext')||t.closest('input,button,a,label,select,textarea,.rlopt'))return;
+    const sel=getSelection();if(sel&&String(sel).trim().length>1)return;const hit=rlLookWord(e.clientX,e.clientY);if(!hit||hit.w.length<2)return;rlLookShow(sec,hit)});
+  if(!window.__wlg){window.__wlg=1;document.addEventListener('pointerdown',e=>{if(!e.target.closest('#wlpop,.rltext'))rlLookClose()},true);addEventListener('scroll',()=>rlLookClose(),{passive:true,capture:true});addEventListener('hashchange',rlLookClose)}}
 /* 세트 단어 미리 보기 캐러셀: 화면 너비에 따라 2~5장, 10초마다 자동으로 넘김 (손대면 멈춤) */
 function rlSvWire(host){
   const vp=host.querySelector('.rlsvvp');if(!vp)return;
@@ -6436,7 +6469,7 @@ function rlRun(sec,set,mode){if(mode==='exam')return rlExam(sec,set);
     $('#rln').onclick=async()=>{if(st.i===set.blocks.length-1){const miss=rlQs(set).filter(q=>st.ans[q.n]==null||st.ans[q.n]==='').length;if(miss&&!await rlAsk(`답하지 않은 문항이 <b>${miss}개</b> 있어요. 그래도 채점할까요?`,'채점하기','계속 풀기'))return;finish()}else{st.i++;rlStopAudio();frame()}};
     $$('.rldots button').forEach(x=>x.onclick=()=>{st.i=+x.dataset.k;rlStopAudio();frame()});
     if(rlIsR(sec)&&mode==='exam'){const tick=()=>{const e=$('#rltm');if(e)e.textContent='⏱ '+Math.floor(st.left/60)+':'+String(st.left%60).padStart(2,'0');e?.classList.toggle('warn',st.left<=60)};tick();clearInterval(st.tm);st.tm=setInterval(()=>{st.left--;tick();if(st.left<=0){clearInterval(st.tm);toast('시간이 끝났어요. 채점할게요.');finish()}},1000)}
-    st.qa=-1;rlBlock($('#rlbody'),sec,b,st,mode);rlTop();if(pOn)pTick();$('#rllecbtn')?.addEventListener('click',()=>rlLecOpen(rlLec(sec,set)));
+    st.qa=-1;rlBlock($('#rlbody'),sec,b,st,mode);rlTop();if(pOn)pTick();if(mode!=='exam')rlLookWire($('#rlbody'),sec);$('#rllecbtn')?.addEventListener('click',()=>rlLecOpen(rlLec(sec,set)));
     if(LK){const body=$('#rlbody');lsave();
       /* 지난번에 정답 확인한 문항은 조용히 다시 펼쳐 둬요 */
       window.RLBULK=1;try{b.qs.forEach(q=>{if(!st.chk.has(q.n))return;const c=body.querySelector(`.rlchk[data-n="${q.n}"]`);if(c&&!c.dataset.done)c.onclick()});if(b.kind==='cw'&&b.qs.every(q=>st.chk.has(q.n)))body.querySelector('#cwchk')?.click()}catch(e){}finally{window.RLBULK=0}
