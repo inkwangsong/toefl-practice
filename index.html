@@ -2340,7 +2340,7 @@ mark.rp2-ext{background:transparent;color:var(--mute);text-decoration:line-throu
 .wmine{margin:10px 0 4px}.wmres{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));display:grid;gap:6px}.wmres p{margin:0;line-height:1.6;font-size:15px}.wmres b{color:var(--accent);margin-right:4px}.wmrule{font-weight:600}.wmex{margin:0;padding-left:20px;font-size:14.5px;color:var(--mute)}.wmex li{all:revert;margin:2px 0}
 .tsteps .tfix{color:var(--mute)}.tsteps .tvar{color:var(--ink);font-weight:600;background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:4px;padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .tfixlg{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 0}.tfixlg .tfix{color:var(--mute)}.tfixlg .tvar{font-weight:600;background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:4px;padding:0 4px}
-.vcom{display:block;font-size:13.5px;font-weight:500;color:var(--mute);margin-bottom:2px;line-height:1.35}.rlopt.ok .vcom,.rlopt.bad .vcom{color:inherit;opacity:.85}
+.vcot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 14px;flex:1;min-width:0}.vcom{font-size:14px;font-weight:500;color:var(--mute);line-height:1.35;margin-left:auto;text-align:right}.vcom[hidden]{display:none}.rlopt.ok .vcom,.rlopt.bad .vcom{color:inherit;opacity:.85}
 </style>
 </head>
 <body>
@@ -7516,7 +7516,7 @@ function vcQuiz(host,ws,opt={}){let dir=store.get('vcqdir','en');if(!VCQD[dir])d
     host.innerHTML=`${resumed?vcResumeHTML(i,order.length):''}<div class="vcprog"><div class="bar"><i style="width:${i/order.length*100}%"></i></div><span class="small mono">${i+1} / ${order.length} · 정답 ${ok}</span>${dirs}<label class="small vcauto vcqimgt"><input type="checkbox" id="vcqimg" ${img?'checked':''}> 🖼 그림 힌트</label></div>
       <div class="panel ph vcq ${img?'withimg':''}">${img?`<div class="vcart vcqart" aria-hidden="true">${vcArtOf(w,150)}</div>`:''}${syn?`<p class="small muted vcqhint">${dir==='syn'?'뜻이 가장 가까운 단어(동의어)를 고르세요 — 토플 리딩 Vocabulary 문제처럼':'이 동의어들과 뜻이 같은 단어를 고르세요'}</p>`:''}
       <p class="vcqw ${dir==='synr'?'syn':''}">${esc(it.q)} ${dir!=='kr'&&dir!=='synr'?`<button class="btn sm quiet" data-say="w">🔊</button>`:''}</p>
-      <div class="rlopts">${it.opts.map((o,k)=>`<button class="rlopt" data-ok="${o.ok?1:0}"><span class="rlL">${'ABCD'[k]}</span><span>${o.m?`<span class="vcom" hidden>${esc(o.m)}</span>`:''}${esc(o.t)}</span></button>`).join('')}</div><div id="vcqf"></div></div>`;
+      <div class="rlopts">${it.opts.map((o,k)=>`<button class="rlopt" data-ok="${o.ok?1:0}"><span class="rlL">${'ABCD'[k]}</span><span class="vcot"><span>${esc(o.t)}</span>${o.m?`<span class="vcom" hidden>${esc(o.m)}</span>`:''}</span></button>`).join('')}</div><div id="vcqf"></div></div>`;
     wireD();$('#vcqimg',host).onchange=e=>{store.set('vcqimg',e.target.checked);const a=$('.vcqart',host);if(e.target.checked&&!a){$('.vcq',host).insertAdjacentHTML('afterbegin',`<div class="vcart vcqart" aria-hidden="true">${vcArtOf(w,150)}</div>`);$('.vcq',host).classList.add('withimg')}else if(!e.target.checked&&a){a.remove();$('.vcq',host).classList.remove('withimg')}};
     $('[data-say]',host)?.addEventListener('click',()=>vcPlay(w,'w'));if(dir==='en'||dir==='syn')vcPlay(w,'w');
     $$('.rlopt',host).forEach(b=>b.onclick=()=>{if(host.dataset.lock)return;host.dataset.lock=1;const good=b.dataset.ok==='1';
@@ -7528,7 +7528,7 @@ function vcQuiz(host,ws,opt={}){let dir=store.get('vcqdir','en');if(!VCQD[dir])d
       const me=tk,go=()=>{if(me!==tk||!document.body.contains(host))return;i++;resumed=false;draw()};
       $('#vcqn').onclick=e=>{e.stopPropagation();go()};try{$('#vcqn').focus({preventScroll:true})}catch(e){}try{$('#vcqf',host).scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
       setTimeout(()=>{if(me!==tk)return;const pn=$('.vcq',host);if(pn)pn.addEventListener('click',e=>{if(e.target.closest('[data-say],a,input,label'))return;go()})},0);
-      if(good)setTimeout(go,1500)});
+      if(good)setTimeout(go,2500)});
     $('#vcrestart',host)?.addEventListener('click',()=>{vcPosClear(K);order=mk();i=ok=0;wrong=[];resumed=false;draw()})};
   const wireD=()=>$$('[data-dir]',host).forEach(b=>b.onclick=()=>{dir=b.dataset.dir;store.set('vcqdir',dir);K=opt.pos?opt.pos+':'+dir:null;order=mk();i=ok=0;wrong=[];resumed=false;resume();draw()});
   draw()}
