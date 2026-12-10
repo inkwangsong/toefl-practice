@@ -2342,6 +2342,7 @@ mark.rp2-ext{background:transparent;color:var(--mute);text-decoration:line-throu
 .tfixlg{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 0}.tfixlg .tfix{color:var(--mute)}.tfixlg .tvar{font-weight:600;background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:4px;padding:0 4px}
 .vcot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 14px;flex:1;min-width:0}.vcom{font-size:14px;font-weight:500;color:var(--mute);line-height:1.35;margin-left:auto;text-align:right}.vcom[hidden]{display:none}.rlopt.ok .vcom,.rlopt.bad .vcom{color:inherit;opacity:.85}
 .vcqres{margin:4px 0}.vcqtag{flex:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:4px}.vcqtag.ok{background:var(--ok,#16a34a);color:#fff}.vcqtag.bad{background:#dc2626;color:#fff}
+.vcosay{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:8px;font-size:14px;cursor:pointer;opacity:.7}.vcosay:hover{opacity:1;background:color-mix(in srgb,var(--accent) 12%,transparent)}
 </style>
 </head>
 <body>
@@ -7493,15 +7494,16 @@ function vcFiltHTML(f){return `<div class="rlrate vcfilt" role="group" aria-labe
 
 const VCQD={en:'영→한',kr:'한→영',syn:'단어→동의어',synr:'동의어→단어'};
 function vcQItem(w,ws,dir){const sh=a=>a.slice().sort(()=>Math.random()-.5),others=sh(ws.filter(x=>x.id!==w.id));
-  if(dir==='en'||dir==='kr'){const opts=sh([w,...others.slice(0,3)]);return {opts:opts.map(o=>({t:dir==='en'?vcKr(o):o.word,ok:o.id===w.id})),q:dir==='en'?w.word:vcKr(w)}}
+  if(dir==='en'||dir==='kr'){const opts=sh([w,...others.slice(0,3)]);return {opts:opts.map(o=>({t:dir==='en'?vcKr(o):o.word,ok:o.id===w.id,m:dir==='kr'?vcKr(o):'',w:dir==='kr'?o:null})),q:dir==='en'?w.word:vcKr(w)}}
   const mine=vcSynAll(w);if(!mine.length)return null;const ml=new Set(mine.map(x=>x.toLowerCase()));
   /* 선지 영어 단어의 뜻: 단어장에 있는 단어면 그 뜻, 아니면 그 동의어가 나온 단어의 해당 뜻 */
   const krOfSyn=(y,src)=>{const hit=VC.data.find(x=>x.word.toLowerCase()===String(y).toLowerCase());if(hit)return vcKr(hit);const s=(src.senses||[]).find(s=>vcSyn(s).some(z=>z.toLowerCase()===String(y).toLowerCase()));return s?(s.kr||vcKr(src)):vcKr(src)};
   if(dir==='syn'){const ans=mine[Math.floor(Math.random()*mine.length)],seen=new Set(ml),d=[];
     for(const o of [...sh(ws.filter(x=>x!==w)),...sh(VC.data.filter(x=>x.id!==w.id&&(x.day===w.day||Math.random()<.04)))]){for(const y of sh(vcSynAll(o))){const k=y.toLowerCase();if(seen.has(k)||k===w.word.toLowerCase())continue;seen.add(k);d.push([y,o]);break}if(d.length>=3)break}
-    return {q:w.word,opts:sh([{t:ans,ok:true,m:krOfSyn(ans,w)},...d.map(([t,o])=>({t,ok:false,m:krOfSyn(t,o)}))])}}
+    const vw=t=>VC.data.find(x=>x.word.toLowerCase()===String(t).toLowerCase())||null;
+    return {q:w.word,opts:sh([{t:ans,ok:true,m:krOfSyn(ans,w),w:vw(ans)},...d.map(([t,o])=>({t,ok:false,m:krOfSyn(t,o),w:vw(t)}))])}}
   const cue=sh(mine).slice(0,2),bad=others.filter(o=>!vcSynAll(o).some(y=>ml.has(y.toLowerCase()))).slice(0,3);
-  return {q:'≈ '+cue.join(' / '),opts:sh([{t:w.word,ok:true,m:vcKr(w)},...bad.map(o=>({t:o.word,ok:false,m:vcKr(o)}))])}}
+  return {q:'≈ '+cue.join(' / '),cue,opts:sh([{t:w.word,ok:true,m:vcKr(w),w},...bad.map(o=>({t:o.word,ok:false,m:vcKr(o),w:o}))])}}
 function vcQuiz(host,ws,opt={}){let dir=store.get('vcqdir','en');if(!VCQD[dir])dir='en';
   const mk=(src=ws)=>src.slice().sort(()=>Math.random()-.5).filter(w=>dir==='en'||dir==='kr'||vcSynAll(w).length);
   let order=mk(),i=0,ok=0,wrong=[],K=opt.pos?opt.pos+':'+dir:null,resumed=false,tk=0;const EXIT=opt.exit||'#start';
@@ -7516,20 +7518,22 @@ function vcQuiz(host,ws,opt={}){let dir=store.get('vcqdir','en');if(!VCQD[dir])d
     vcPosSave(K,order,i,ok,wrong);
     host.innerHTML=`${resumed?vcResumeHTML(i,order.length):''}<div class="vcprog"><div class="bar"><i style="width:${i/order.length*100}%"></i></div><span class="small mono">${i+1} / ${order.length} · 정답 ${ok}</span>${dirs}<label class="small vcauto vcqimgt"><input type="checkbox" id="vcqimg" ${img?'checked':''}> 🖼 그림 힌트</label></div>
       <div class="panel ph vcq ${img?'withimg':''}">${img?`<div class="vcart vcqart" aria-hidden="true">${vcArtOf(w,150)}</div>`:''}${syn?`<p class="small muted vcqhint">${dir==='syn'?'뜻이 가장 가까운 단어(동의어)를 고르세요 — 토플 리딩 Vocabulary 문제처럼':'이 동의어들과 뜻이 같은 단어를 고르세요'}</p>`:''}
-      <p class="vcqw ${dir==='synr'?'syn':''}">${esc(it.q)} ${dir!=='kr'&&dir!=='synr'?`<button class="btn sm quiet" data-say="w">🔊</button>`:''}</p>
-      <div class="rlopts">${it.opts.map((o,k)=>`<button class="rlopt" data-ok="${o.ok?1:0}"><span class="rlL">${'ABCD'[k]}</span><span class="vcot"><span>${esc(o.t)}</span>${o.m?`<span class="vcom" hidden>${esc(o.m)}</span>`:''}</span></button>`).join('')}</div><div id="vcqf"></div></div>`;
+      <p class="vcqw ${dir==='synr'?'syn':''}">${esc(it.q)} ${dir!=='kr'?`<button class="btn sm quiet" data-say="w" aria-label="발음 듣기">🔊</button>`:''}</p>
+      <div class="rlopts">${it.opts.map((o,k)=>`<button class="rlopt" data-ok="${o.ok?1:0}"><span class="rlL">${'ABCD'[k]}</span><span class="vcot"><span>${esc(o.t)}${dir!=='en'?` <span class="vcosay" role="button" tabindex="0" data-oi="${k}" aria-label="${esc(o.t)} 발음">🔊</span>`:''}</span>${o.m?`<span class="vcom" hidden>${esc(o.m)}</span>`:''}</span></button>`).join('')}</div><div id="vcqf"></div></div>`;
     wireD();$('#vcqimg',host).onchange=e=>{store.set('vcqimg',e.target.checked);const a=$('.vcqart',host);if(e.target.checked&&!a){$('.vcq',host).insertAdjacentHTML('afterbegin',`<div class="vcart vcqart" aria-hidden="true">${vcArtOf(w,150)}</div>`);$('.vcq',host).classList.add('withimg')}else if(!e.target.checked&&a){a.remove();$('.vcq',host).classList.remove('withimg')}};
-    $('[data-say]',host)?.addEventListener('click',()=>vcPlay(w,'w'));if(dir==='en'||dir==='syn')vcPlay(w,'w');
+    $('[data-say]',host)?.addEventListener('click',()=>{if(dir==='synr')rlSayE((it.cue||[]).join(', '),'dev');else vcPlay(w,'w')});
+    /* 선지 영어 발음: 단어장 단어면 교재 녹음, 아니면 기기 목소리. 눌러도 답이 선택되지 않아요 */
+    $$('.vcosay',host).forEach(sp=>{const f=e=>{e.preventDefault();e.stopPropagation();const o=it.opts[+sp.dataset.oi];if(!o)return;if(o.w)vcPlay(o.w,'w');else{vcStop();rlSayE(o.t,'dev')}};sp.addEventListener('click',f);sp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')f(e)})});if(dir==='en'||dir==='syn')vcPlay(w,'w');
     $$('.rlopt',host).forEach(b=>b.onclick=()=>{if(host.dataset.lock)return;host.dataset.lock=1;const good=b.dataset.ok==='1';
       $$('.rlopt',host).forEach(x=>{if(x.dataset.ok==='1')x.classList.add('ok');else if(x===b)x.classList.add('bad')});$$('.vcom',host).forEach(m=>m.hidden=false);$$('.rlopt',host).forEach(x=>{const t=x.dataset.ok==='1'?'정답':x===b?'내 답':'';if(t)x.querySelector('.rlL')?.insertAdjacentHTML('afterend',`<span class="vcqtag ${x.dataset.ok==='1'?'ok':'bad'}">${t}</span>`)});
       if(good){ok++;try{SFX.ok()}catch(e){}}else{vcMark(w,false);if(!wrong.includes(w))wrong.push(w);try{SFX.bad()}catch(e){}}
       /* 정답이면 잠깐 보여 주고 저절로 다음 문제로, 오답이면 멈춰서 정답을 보여 줘요. 어느 쪽이든 카드 아무 곳이나 누르면 바로 넘어가요. */
-      const myT=(b.querySelector('.vcot>span')||b.querySelector('span:last-child')||{}).textContent||'',myM=(b.querySelector('.vcom')||{}).textContent||'';
+      const myT=((b.querySelector('.vcot>span')||b.querySelector('span:last-child')||{}).firstChild||{}).textContent?.trim()||'',myM=(b.querySelector('.vcom')||{}).textContent||'';
       $('#vcqf',host).innerHTML=`${good?`<p class="okc vcqres"><b>✓ 정답!</b> <b>${esc(w.word)}</b> = ${esc(vcKr(w))}</p>`:`<p class="badc vcqres"><b>✗ 오답</b> · 내가 고른 답: <b>${esc(myT)}</b>${myM?` (${esc(myM)})`:''}</p><p class="okc vcqres"><b>✓ 정답</b> · <b>${esc(w.word)}</b> = ${esc(vcKr(w))}</p>`}<p class="small muted vcqtap">${good?'곧 다음 문제로 넘어가요':'카드 아무 곳이나 누르면 다음 문제로'} <button class="btn sm ${good?'quiet':'primary'}" id="vcqn">다음 →</button></p>${(w.senses||[]).map(s=>vcSynHTML(vcSyn(s),'quiz')).join('')}${w.senses[0]&&w.senses[0].ex?`<p class="small">${vcTx(w.senses[0].ex)}</p>${w.senses[0].exKr?`<p class="small muted">${esc(w.senses[0].exKr)}</p>`:''}`:''}`;
       if(good){const pn=$('.vcq',host);if(pn)pn.insertAdjacentHTML('afterbegin','<span class="vcqline" aria-hidden="true"><i></i></span>')}
       const me=tk,go=()=>{if(me!==tk||!document.body.contains(host))return;i++;resumed=false;draw()};
       $('#vcqn').onclick=e=>{e.stopPropagation();go()};try{$('#vcqn').focus({preventScroll:true})}catch(e){}try{$('#vcqf',host).scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
-      setTimeout(()=>{if(me!==tk)return;const pn=$('.vcq',host);if(pn)pn.addEventListener('click',e=>{if(e.target.closest('[data-say],a,input,label'))return;go()})},0);
+      setTimeout(()=>{if(me!==tk)return;const pn=$('.vcq',host);if(pn)pn.addEventListener('click',e=>{if(e.target.closest('[data-say],a,input,label,.vcosay'))return;go()})},0);
       if(good)setTimeout(go,2500)});
     $('#vcrestart',host)?.addEventListener('click',()=>{vcPosClear(K);order=mk();i=ok=0;wrong=[];resumed=false;draw()})};
   const wireD=()=>$$('[data-dir]',host).forEach(b=>b.onclick=()=>{dir=b.dataset.dir;store.set('vcqdir',dir);K=opt.pos?opt.pos+':'+dir:null;order=mk();i=ok=0;wrong=[];resumed=false;resume();draw()});
