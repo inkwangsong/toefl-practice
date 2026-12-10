@@ -5941,11 +5941,12 @@ secSwitch=function(w){const cur=w===true?'w':w===false?'s':w==='r2'?'r':w;const 
   return `<div class="secsw four" role="tablist" aria-label="영역 선택">${a(rdh,'r','Reading')}${a('ls','l','Listening')}${a('home','s','Speaking')}${a('w','w','Writing')}</div>`};
 function rlLnb(sec,cur){const S_=RLSEC[sec],P=S_.pre;
   const link=(href,ic,label,extra='')=>`<a class="nl" href="#${href}" ${cur===href?'aria-current="page"':''}><span class="ic" aria-hidden="true">${NAVIC(ic)}</span><span>${label}</span>${extra}</a>`;
-  const best=id=>{const h=RLH.hist.filter(x=>x.set===id);return h.length?Math.max(...h.map(x=>x.ok))+'/'+h[0].n:'—'};
+  const /* 이 세트에서 가장 잘 푼 점수 / 세트 전체 문항 수 (중간 저장 기록의 문항 수를 분모로 쓰지 않아요) */
+  best=id=>{const h=RLH.hist.filter(x=>x.set===id);if(!h.length)return '—';const st=rlSets(sec).find(x=>x.id===id),tot=st?(st.blocks||[]).reduce((a,b)=>a+((b.qs||[]).length),0):0,N=tot||Math.max(...h.map(x=>x.n||0));return Math.max(...h.map(x=>x.ok||0))+'/'+N};
   $('#lnb').innerHTML=`<a class="brand" href="#${P}"><span class="mk">iBT</span><span>TOEFL Practice<small>${S_.name} · ${S_.sub}</small></span></a>${secSwitch(sec)}${rlIsR(sec)?`<div class="rlvsw" role="tablist" aria-label="리딩 교재 선택"><a href="#rd" role="tab" aria-selected="${sec==='r'}"><b>중급</b><small>Intermediate</small></a><a href="#rb" role="tab" aria-selected="${sec==='r2'}"><b>기본</b><small>Updated Reading</small></a></div>`:''}
    ${link(P,'◧','메인')}
    <div class="navgrp keep"><div class="gh">내 학습</div>${link(P+'-hist','☰','풀이 기록',`<span class="cnt">${RLH.hist.filter(x=>x.sec===sec).length}</span>`)}${(()=>{let n=0;try{const N=RLN.get(),K=new Set();rlNoteItems(sec).forEach(g=>g.items.forEach(x=>{if(!(N[x.key]||{}).done)K.add(x.key)}));n=K.size}catch(e){}return link(P+'-note','✕','오답 노트',n?`<span class="cnt">${n}</span>`:'')})()}${link(P+'-voc','★','단어장',`<span class="cnt">${Object.values(RLH.voc).filter(v=>v.sec===sec).length}</span>`)}</div>
-   ${[...rlGroups(sec)].map(([k,ss])=>`<div class="navgrp"><div class="gh">${esc(RLCAT[k]||k)}</div>${ss.map(s=>`<a class="nl sub" href="#${P}-s-${s.id}" ${cur===P+'-s-'+s.id?'aria-current="page"':''}><span>${esc(s.title.replace(/ · Hackers /,' · '))}<span class="sl">${esc((s.page||'').split(' · ')[0])}</span></span><span class="cnt">${best(s.id)}</span></a>`).join('')}</div>`).join('')}
+   ${[...rlGroups(sec)].map(([k,ss])=>`<div class="navgrp"><div class="gh">${esc(RLCAT[k]||k)}</div>${ss.map(s=>`<a class="nl sub" href="#${P}-s-${s.id}" ${cur===P+'-s-'+s.id?'aria-current="page"':''}><span>${esc(s.title.replace(/ · Hackers /,' · '))}<span class="sl">${esc((s.page||'').split(' · ')[0])}</span></span><span class="cnt" title="내 최고 점수 (맞힌 문항 / 전체 문항)">${best(s.id)}</span></a>`).join('')}</div>`).join('')}
    ${link('settings','⚙','설정')}
    <div class="lnbfoot">${esc(S_.book)} 교재 기반 연습용</div>`;
   $$('#lnb a').forEach(a=>a.addEventListener('click',()=>toggleLnb(false)));
