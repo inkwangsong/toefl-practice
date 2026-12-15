@@ -3232,12 +3232,14 @@ const AI={
     const j=await this.jsonAudio('Transcribe exactly what the English speaker says in the attached audio, verbatim (keep grammar mistakes, no corrections, no punctuation fixes beyond basic). Reply ONLY JSON: {"transcript":"..."} ("" if silent).',await wavB64(blob));
     return (j&&j.transcript)||'';
   },
-  async gem(parts,think='low'){window.AIBUSY=(window.AIBUSY||0)+1;try{return await this._gem(parts,think)}finally{window.AIBUSY--}},
-  async _gem(parts,think){this._q=null;
+  async gem(parts,think='low',opt){window.AIBUSY=(window.AIBUSY||0)+1;try{return await this._gem(parts,think,opt)}finally{window.AIBUSY--}},
+  async _gem(parts,think,opt){this._q=null;
     /* Gemini 3 계열(3.8 Flash 기본). 2.x는 새 사용자에게 막혀서 쓰지 않아요. 3.x에는 temperature 같은 예전 샘플링 옵션을 보내지 않아요 */
     const saved=(S.cfg.geminiModel||'').trim(),pref=/^gemini-(1|2)\./.test(saved)?'':saved;
     /* 지난번에 성공한 모델부터 바로 써요(없는 모델을 차례로 두드리는 왕복을 줄여요) */
-    const ok=store.get('gemok','');const list=[...new Set([pref,ok,'gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash'].filter(Boolean))];let first=null;
+    const ok=store.get('gemok','');const fl=m=>/flash/.test(m||'')&&!/tts|image|live/.test(m);
+    /* 단어 뜻처럼 짧은 일은 설정 모델이 Pro여도 빠른 Flash로 보내요 */
+    const list=[...new Set((opt&&opt.flash?[fl(pref)?pref:'',fl(ok)?ok:'','gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash']:[pref,ok,'gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash']).filter(Boolean))];let first=null;
     /* 응답이 없으면 끝없이 기다리지 않아요: 오디오 40초·글 60초 넘으면 끊고 다시 보내요.
        iPhone에서 앱을 잠깐 나갔다 오면 요청이 조용히 죽어 있어서, 돌아왔을 때 12초 넘게 기다리던 요청은 바로 다시 보내요 */
     const hasAudio=parts.some(p=>p.inline_data),TO=hasAudio?40000:60000;
@@ -6299,20 +6301,26 @@ function rlLookDict(sec,w){const lw=w.toLowerCase(),M=rlLookIdx(sec),C=store.get
   for(const f of rlLookForms(lw)){const h=M.get(f);if(h)return {k:h.k,lemma:f===lw?w:f,vw:h.vw||null,ai:false}}
   const c=C[lw];return {k:(c&&c.ko)||'',more:c&&c.more,pos:c&&c.pos,lemma:(c&&c.lemma)||w,vw:null,ai:!!c}}
 /* AI 뜻 찾기는 생각 단계를 가장 낮게(minimal) 해서 빨리 받아요 */
-async function rlLookAI(prompt){if(AI.provider()==='gemini'){const t=await AI.gem([{text:prompt}],'minimal');const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1))}return AI.json(prompt)}
-/* 지문을 열면 뒤에서 한 번에 뜻을 받아 둬요: 단어를 누르면 기다리지 않고 바로 보여요 (지문마다 한 번만) */
+async function rlLookAI(prompt){if(AI.provider()==='gemini'){const t=await AI.gem([{text:prompt}],'minimal',{flash:true});const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1))}return AI.json(prompt)}
+/* 세트를 열면 지문 단어 뜻을 미리 받아 둬요. 20단어씩 나눠 동시에 4개씩 보내고(한 번에 많이 받으면 오래 걸려요), 뜻만 짧게 받아요.
+   지금 보는 지문부터 받아요. 한 번 받은 지문은 다시 받지 않아요 */
 const RLSTOP=new Set('about above after again against also although among another anyone because been before being below between both cannot could during each either enough every from have having however into itself many might more most much must never other others otherwise over perhaps rather same several should since some such than that their them then there these they this those though through thus under until upon very were what when where whether which while whose with within without would your'.split(' '));
-function rlLookPre(host,sec){try{if(!AI.ready())return;const tx=$('.rltext',host);if(!tx)return;const txt=tx.innerText||'';if(txt.length<80)return;
-  let h=0;for(let i=0;i<txt.length;i++)h=(h*31+txt.charCodeAt(i))|0;const PK=(h>>>0).toString(36),done=store.get('wlpredone',{});if(done[PK])return;
-  const M=rlLookIdx(sec),C=store.get('wlook',{}),seen=new Set(),ws=[];
-  for(const m of txt.matchAll(/[A-Za-z][A-Za-z'’-]*/g)){const w=m[0].replace(/['’]s$/,'').replace(/[-’']+$/,''),lw=w.toLowerCase();if(lw.length<4||RLSTOP.has(lw)||seen.has(lw))continue;seen.add(lw);if(C[lw]||rlLookForms(lw).some(f=>M.has(f)))continue;ws.push(w)}
-  if(!ws.length){done[PK]=1;store.set('wlpredone',done);return}
-  const L=ws.slice(0,140);
-  rlLookAI(`A Korean learner is reading this TOEFL passage:\n<<<\n${txt.slice(0,6000)}\n>>>\nFor EACH word below, give its meaning AS USED IN THIS PASSAGE. Reply ONLY a JSON object keyed by each word exactly as given: {"word":{"lemma":"dictionary form","pos":"명사/동사/형용사/부사 …","ko":"이 지문에서의 뜻 (짧은 한국어, 2~8자 위주)","more":"다른 흔한 뜻 1~2개 (짧게, 없으면 빈 문자열)"}}\nWords: ${L.join(', ')}`)
-   .then(j=>{if(!j||typeof j!=='object')return;const C2=store.get('wlook',{});let n=0;for(const [w,v] of Object.entries(j))if(v&&v.ko){C2[w.toLowerCase()]=v;n++}
-     const ks=Object.keys(C2);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(k=>delete C2[k]);store.set('wlook',C2);
-     if(n){const D=store.get('wlpredone',{});D[PK]=1;const dk=Object.keys(D);if(dk.length>400)delete D[dk[0]];store.set('wlpredone',D)}
-     window.dispatchEvent(new Event('wlpre'))}).catch(()=>{})}catch(e){}}
+const RLPRE={};
+function rlLookPreSet(sec,set,from=0){try{if(!AI.ready()||!set||!set.blocks)return;const M=rlLookIdx(sec),done=store.get('wlpredone',{}),jobs=[],seen=new Set();
+  const bl=set.blocks.map((b,i)=>[b,i]);const order=[...bl.slice(from),...bl.slice(0,from)];
+  for(const [b] of order){if(b.kind==='cw'||!b.text)continue;const txt=String(b.text).replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/gi,' ').replace(/\s+/g,' ').trim();if(txt.length<80)continue;
+    let h=0;for(let i=0;i<txt.length;i++)h=(h*31+txt.charCodeAt(i))|0;const PK=(h>>>0).toString(36);if(done[PK]||RLPRE[PK])continue;RLPRE[PK]=1;
+    const C=store.get('wlook',{}),ws=[];
+    for(const m of txt.matchAll(/[A-Za-z][A-Za-z'’-]*/g)){const w=m[0].replace(/['’]s$/,'').replace(/[-’']+$/,''),lw=w.toLowerCase();if(lw.length<4||RLSTOP.has(lw)||seen.has(lw))continue;seen.add(lw);if(C[lw]||rlLookForms(lw).some(f=>M.has(f)))continue;ws.push(w)}
+    const parts=[];for(let i=0;i<ws.length;i+=20)parts.push(ws.slice(i,i+20));
+    if(!parts.length){done[PK]=1;continue}
+    let left=parts.length,okN=0;
+    parts.forEach(L=>jobs.push(()=>rlLookAI(`TOEFL passage:\n<<<\n${txt.slice(0,5000)}\n>>>\nGive the short Korean meaning (2~8자) of each word AS USED IN THIS PASSAGE. Reply ONLY JSON {"word":"뜻"} with the words exactly as given.\nWords: ${L.join(', ')}`)
+      .then(j=>{if(!j||typeof j!=='object')return;const C2=store.get('wlook',{});for(const [w,v] of Object.entries(j)){const ko=typeof v==='string'?v:v&&v.ko;if(ko){C2[w.toLowerCase()]={ko:String(ko)};okN++}}
+        const ks=Object.keys(C2);if(ks.length>4000)ks.slice(0,ks.length-4000).forEach(k=>delete C2[k]);store.set('wlook',C2);window.dispatchEvent(new Event('wlpre'))}).catch(()=>{})
+      .finally(()=>{if(--left===0){delete RLPRE[PK];if(okN){const D=store.get('wlpredone',{});D[PK]=1;const dk=Object.keys(D);if(dk.length>600)delete D[dk[0]];store.set('wlpredone',D)}}})))}
+  store.set('wlpredone',done);
+  let run=0;const next=()=>{while(run<4&&jobs.length){run++;jobs.shift()().finally(()=>{run--;next()})}};next()}catch(e){}}
 function rlLookWord(x,y){let r=null;if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(x,y);else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(p){r=document.createRange();r.setStart(p.offsetNode,p.offset)}}
   if(!r||!r.startContainer||r.startContainer.nodeType!==3)return null;const t=r.startContainer.textContent,o=r.startOffset;const re=/[A-Za-z][A-Za-z'’-]*/g;let m;
   while((m=re.exec(t))){if(o>=m.index&&o<=m.index+m[0].length){const rg=document.createRange();rg.setStart(r.startContainer,m.index);rg.setEnd(r.startContainer,m.index+m[0].length);
@@ -6330,10 +6338,10 @@ function rlLookShow(sec,hit){rlLookClose();const d=rlLookDict(sec,hit.w);const p
     if(k==='say'){if(d.vw)vcPlay(d.vw,'w');else{try{vcStop()}catch(_){}rlSayE(d.lemma||hit.w,'dev')}return}
     if(k==='save'){const K=key();if(RLH.voc[K])delete RLH.voc[K];else RLH.voc[K]={sec,w:d.lemma||hit.w,k:d.k,ex:hit.sent,ts:Date.now(),src:'지문'};rlSave();try{SFX.ok()}catch(_){}paint();place();toast(RLH.voc[K]?'단어장 ★에 저장했어요':'단어장에서 뺐어요')}});
   if(!d.k&&AI.ready()){const want=hit.w;const pre=()=>{if(d.k||!document.body.contains(pop))return removeEventListener('wlpre',pre);const c=store.get('wlook',{})[want.toLowerCase()];if(c&&c.ko){Object.assign(d,{k:c.ko,more:c.more,pos:c.pos,lemma:c.lemma||want});paint();place();removeEventListener('wlpre',pre)}};addEventListener('wlpre',pre);
-    rlLookAI(`A Korean learner tapped the English word "${hit.w}" in this sentence from a TOEFL reading passage:\n"${hit.sent}"\nReply ONLY JSON: {"lemma":"dictionary form","pos":"품사 in Korean (명사/동사/형용사/부사 …)","ko":"이 문장에서의 뜻 (짧은 한국어, 2~8자 위주)","more":"다른 흔한 뜻 1~2개 (짧게, 없으면 빈 문자열)"}`)
+    rlLookAI(`Word "${hit.w}" in: "${hit.sent}"\nReply ONLY JSON {"lemma":"원형","pos":"품사(명사/동사/형용사/부사)","ko":"이 문장에서의 뜻 (짧게 2~8자)"}`)
     .then(j=>{if(!j||!j.ko)throw 0;const C=store.get('wlook',{});C[want.toLowerCase()]=j;const ks=Object.keys(C);if(ks.length>3000)delete C[ks[0]];store.set('wlook',C);if(d.k)return;Object.assign(d,{k:j.ko,more:j.more,pos:j.pos,lemma:j.lemma||want});if(document.body.contains(pop)){paint();place()}})
     .catch(()=>{if(document.body.contains(pop)){d.k='';pop.querySelector('.wlk').innerHTML='<span class="small muted">뜻을 찾지 못했어요. 다시 눌러 보세요.</span>'}})}}
-function rlLookWire(host,sec){if(!host||host.dataset.look)return;host.dataset.look=1;let pt='';setTimeout(()=>{if(document.body.contains(host))rlLookPre(host,sec)},800);
+function rlLookWire(host,sec){if(!host||host.dataset.look)return;host.dataset.look=1;let pt='';
   host.addEventListener('pointerdown',e=>{pt=e.pointerType},true);
   host.addEventListener('click',e=>{if(pt==='pen')return;const t=e.target;if(!t.closest('.rltext')||t.closest('input,button,a,label,select,textarea,.rlopt'))return;
     const sel=getSelection();if(sel&&String(sel).trim().length>1)return;const hit=rlLookWord(e.clientX,e.clientY);if(!hit||hit.w.length<2)return;rlLookShow(sec,hit)});
@@ -6482,7 +6490,7 @@ function rlNoteAIClean(bl,t){let n=0;const clean=s=>String(s||'').replace(/<(?!\
 /* ---- runner ---- */
 /* 브라우저 기본 confirm 대신 앱 안의 대화상자로 물어요 (iPhone 홈 화면 앱에서 기본 대화상자가 안 뜨는 경우가 있어요) */
 async function rlAsk(body,yes='네',no='아니요'){const pt=String(body).split('<br>');const title=pt.length>1?pt[0]:String(body),rest=pt.length>1?pt.slice(1).join('<br>'):'';return (await modal({title,body:rest,actions:[{label:no,value:'n',kind:'quiet'},{label:yes,value:'y',kind:'primary'}]}))==='y'}
-function rlRun(sec,set,mode){if(mode==='exam')return rlExam(sec,set);
+function rlRun(sec,set,mode){if(mode==='exam')return rlExam(sec,set);if(!set.note)setTimeout(()=>rlLookPreSet(sec,set,0),400);
   const S_=RLSEC[sec],st={i:0,ans:{},mode,left:rlTime(set),tm:null,done:{},streak:0,pe:{},qe:0,qa:-1};
   const PC=rlPace(),pOn=mode==='prac'&&PC.on&&rlIsR(sec)&&!set.note;
   /* 강의·연습 모드: 고른 답·정답 확인한 문항·보던 지문을 기억해서 다시 들어오면 이어서 보여 줘요 */
