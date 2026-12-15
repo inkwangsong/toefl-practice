@@ -7217,16 +7217,44 @@ function vcSrc(day){const k=String(day).padStart(2,'0');if(VCSRC[k])return VCSRC
   return VCURL+'g'+k+'.mp3'}
 const vcHasMp3=()=>!!(document.getElementById('vca-01')||(window.PACKBLOB&&PACKBLOB['vcaud/g01.mp3']));
 const VCNEXT={};
-function vcPad(day,seg){let L=VCNEXT[day];if(!L){L=[];['w','s','k'].forEach(k=>{const m=VC.am[k]&&VC.am[k][day];if(m)Object.values(m).forEach(v=>{if(v&&v.length)L.push(v[0])})});L.sort((a,b)=>a-b);VCNEXT[day]=L}
-  const e=seg[0]+seg[1];let nx=Infinity;for(const t of L){if(t>seg[0]+0.05){nx=t;break}}return Math.max(0.12,Math.min(0.45,nx-e-0.06))}
-function vcClip(day,seg){return new Promise(res0=>{let fin=false;const res=v=>{if(fin)return;fin=true;if(VCRES===res)VCRES=null;res0(v)};VCRES=res;if(!seg)return res(false);const src=vcSrc(day);
+function vcPad(day,seg){let L=VCNEXT[day];if(!L){L=[];Object.keys(VC.am||{}).forEach(k=>{const m=VC.am[k]&&typeof VC.am[k]==='object'&&VC.am[k][day];if(m&&typeof m==='object')Object.values(m).forEach(v=>{if(Array.isArray(v)&&v.length)L.push(+v[0])})});L.sort((a,b)=>a-b);VCNEXT[day]=L}
+  const e=seg[0]+seg[1];let nx=Infinity;for(const t of L){if(t>seg[0]+0.05){nx=t;break}}return Math.max(0,Math.min(0.45,nx-e-0.07))}   /* 다음 녹음과 0.07초 이상 띄워요: 바로 뒤에 뜻이 붙어 있는 단어가 많아요 */
+/* 녹음 조각을 mp3 프레임 단위로 잘라 따로 틀어요. 끝에서 자바스크립트 타이머로 멈추면 화면이 바쁠 때 늦게 멈춰서
+   바로 뒤에 붙은 다음 녹음(뜻·예문) 첫소리가 섞였다가 끊겼어요. 잘라 낸 조각은 제 길이에서 저절로 끝나요 */
+const VCFR={},VCFU={};
+function vcMp3Index(u8){let i=0;if(u8[0]===0x49&&u8[1]===0x44&&u8[2]===0x33)i=10+((u8[6]&127)<<21|(u8[7]&127)<<14|(u8[8]&127)<<7|(u8[9]&127))+((u8[5]&0x10)?10:0);
+  const B1=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320],B2=[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160],SR={3:[44100,48000,32000],2:[22050,24000,16000],0:[11025,12000,8000]};
+  const offs=[];let sr=0,spf=0,info=false;
+  while(i+4<=u8.length){if(u8[i]!==0xFF||(u8[i+1]&0xE0)!==0xE0){i++;continue}
+    const ver=(u8[i+1]>>3)&3,lay=(u8[i+1]>>1)&3,bri=u8[i+2]>>4,sri=(u8[i+2]>>2)&3,pad=(u8[i+2]>>1)&1;
+    if(ver===1||lay!==1||!bri||bri===15||sri===3){i++;continue}
+    const r=SR[ver][sri],br=(ver===3?B1:B2)[bri]*1000,len=Math.floor((ver===3?144:72)*br/r)+pad;if(len<8)break;
+    if(!offs.length){const t=String.fromCharCode(...u8.subarray(i,Math.min(i+len,i+64)));if(/Xing|Info/.test(t)){info=true;i+=len;continue}}
+    if(sr&&r!==sr)break;sr=r;spf=ver===3?1152:576;offs.push(i);i+=len}
+  offs.push(Math.min(i,u8.length));return offs.length>20?{u8,offs,sr,spf,D:((info?576:0)+529)/sr}:null}
+function vcFrames(day){const k=String(day).padStart(2,'0');if(VCFR[k])return VCFR[k];
+  VCFR[k]=fetch(vcSrc(day)).then(r=>r.ok?r.arrayBuffer():null).then(b=>{const x=b&&vcMp3Index(new Uint8Array(b));VCFR[k]=x||'no';return x}).catch(()=>{VCFR[k]='no';return null});return VCFR[k]}
+function vcCut(day,seg){const k=String(day).padStart(2,'0'),F=VCFR[k];if(!F||F==='no'||F instanceof Promise||typeof F.then==='function')return null;
+  const key=k+':'+seg[0];if(VCFU[key])return VCFU[key];
+  let nx=Infinity;for(const t of (VCNEXT[day]||(vcPad(day,seg),VCNEXT[day])||[])){if(t>seg[0]+0.05){nx=t;break}}
+  const e=seg[0]+seg[1],lim=Math.max(e,Math.min(e+0.45,nx-0.06)),fps=F.sr/F.spf,n=F.offs.length-1;
+  const a=Math.max(0,Math.floor((seg[0]+F.D)*fps)-1),b=Math.min(n,Math.floor((lim+F.D)*fps));if(b<=a)return null;
+  const u=URL.createObjectURL(new Blob([F.u8.subarray(F.offs[a],F.offs[b])],{type:'audio/mpeg'}));return VCFU[key]={u,dur:(b-a)/fps}}
+function vcClipCut(c){return new Promise(res0=>{let fin=false;const res=v=>{if(fin)return;fin=true;clearTimeout(VCAT);if(VCRES===res)VCRES=null;res0(v)};VCRES=res;
+  if(!VCA)VCA=rlUnlockEl(new Audio());const a=VCA,r=rlRate(),tok={};a._tok=tok;a.ontimeupdate=null;
+  try{a.pause();a.onended=()=>{if(a._tok===tok)res(true)};a.src=c.u;a.defaultPlaybackRate=r;a.playbackRate=r;a.volume=Math.min(1,S.vol??1);
+    a.play().then(()=>{if(a._tok!==tok)return;a.playbackRate=r;clearTimeout(VCAT);VCAT=setTimeout(()=>{if(a._tok===tok){a.pause();res(true)}},c.dur*1000/r+2500)})
+     .catch(er=>res(er&&er.name==='AbortError'?'stop':false))}catch(e){res(false)}})}
+function vcClip(day,seg){return new Promise(res0=>{const cut=seg&&vcCut(day,seg);if(cut)return vcClipCut(cut).then(res0);if(seg)vcFrames(day);let fin=false;const res=v=>{if(fin)return;fin=true;if(VCRES===res)VCRES=null;res0(v)};VCRES=res;if(!seg)return res(false);const src=vcSrc(day);
   if(!VCA)VCA=rlUnlockEl(new Audio());const a=VCA;if(!a.src.endsWith(src)){a.src=src;a.preload='auto'}clearTimeout(VCAT);
   /* 끝을 조금 넉넉하게: 다음 녹음이 시작되기 전까지 최대 0.45초 더 틀어서 문장 끝이 잘리지 않게 해요 */
   const r=rlRate(),end=seg[0]+seg[1]+vcPad(day,seg),go=()=>{try{a.currentTime=seg[0];a.playbackRate=r;a.volume=Math.min(1,S.vol??1);
-      const tok={};a._tok=tok;const stop=()=>{if(a._tok!==tok)return;a.ontimeupdate=null;clearTimeout(VCAT);if(!a.paused)a.pause();res(true)};
+      const tok={};a._tok=tok;const stop=()=>{if(a._tok!==tok)return;try{clearInterval(pi)}catch(_){}a.ontimeupdate=null;clearTimeout(VCAT);if(!a.paused)a.pause();res(true)};
       /* 이전 클립 위치가 남아 있는 동안(currentTime이 아직 안 바뀐 순간)에 잘못 멈추지 않게: 실제로 시작 지점 근처에 온 뒤에만 끝을 검사해요 */
-      let at=false;a.ontimeupdate=()=>{const c=a.currentTime;if(!at){if(c>=seg[0]-0.3&&c<=seg[0]+1.5)at=true;else return}if(c>=end-0.03)stop()};
-      let pl=false;a.addEventListener('playing',()=>{if(a._tok!==tok)return;pl=true;clearTimeout(VCAT);VCAT=setTimeout(stop,(end-seg[0])*1000/r+400)},{once:true});
+      /* timeupdate는 0.25초마다라서 끝을 지나쳐 다음 녹음 첫소리가 섞였다가 끊겼어요. 15ms마다 위치를 보고 끝에서 바로 멈춰요 */
+      let at=false;const chk=()=>{if(fin||a._tok!==tok){clearInterval(pi);return}const c=a.currentTime;if(!at){if(c>=seg[0]-0.3&&c<=seg[0]+1.5)at=true;else return}if(c>=end-0.02){clearInterval(pi);stop()}};
+      const pi=setInterval(chk,15);a.ontimeupdate=chk;
+      let pl=false;a.addEventListener('playing',()=>{if(a._tok!==tok)return;pl=true;clearTimeout(VCAT);const c=a.currentTime,from=(c>=seg[0]-0.3&&c<=end)?c:seg[0];VCAT=setTimeout(stop,(end-from)*1000/r+30)},{once:true});
       a.play().then(()=>{if(!pl){clearTimeout(VCAT);VCAT=setTimeout(stop,seg[1]*1000/r+1500)}}).catch(er=>{a.ontimeupdate=null;res(er&&er.name==='AbortError'?'stop':false)})}catch(e){res(false)}};
   if(a.readyState>=1)go();else{let done=false;const ok=()=>{if(done)return;done=true;go()};a.addEventListener('loadedmetadata',ok,{once:true});a.addEventListener('error',()=>{if(!done){done=true;res(false)}},{once:true});a.load();setTimeout(()=>{if(!done){done=true;res(false)}},8000)}})}
 const vcSyn=s=>String(s&&s.en||'').split(/\s*[,;]\s*/).map(x=>x.trim()).filter(Boolean);
