@@ -6283,11 +6283,36 @@ function rlLecOpen(L){if(!L)return;let d=$('#rllecd');if(d){d.remove();return}
   d=document.createElement('div');d.id='rllecd';d.innerHTML=`<button type="button" class="btn sm quiet rllecx" aria-label="강의 노트 닫기">✕ 닫기</button>${rlLecHTML(L,true)}`;document.body.appendChild(d);
   d.querySelector('.rllecx').onclick=()=>d.remove();d.querySelectorAll('.cxsay').forEach(b=>b.onclick=()=>rlSayCtl(b,b.dataset.cxsay,{rate:1,eng:'dev'}))}
 /* ---------- 지문 단어 탭 → 뜻 툴팁 (연습·강의 모드) + 단어장 저장 ---------- */
-function rlLookDict(sec,w){const lw=w.toLowerCase(),out=[];
-  try{for(const s of rlSets(sec))for(const b of s.blocks||[])for(const [x,k] of (b.vocab||[]))if(x.trim().toLowerCase()===lw){out.push(k);break}}catch(e){}
-  try{const L=window.CX&&CX.lec;if(L)for(const v of Object.values(L))for(const x of (v.voc||[]))if(x[0].toLowerCase()===lw)out.push(x[1])}catch(e){}
-  let vw=null;try{vw=VC.data.find(x=>x.word.toLowerCase()===lw)||null;if(vw)out.push(vcKr(vw))}catch(e){}
-  const c=store.get('wlook',{})[lw];return {k:[...new Set(out)][0]||(c&&c.ko)||'',more:c&&c.more,pos:c&&c.pos,lemma:(c&&c.lemma)||w,vw,ai:!out.length&&!!c}}
+/* 교재 어휘·강의 노트·단어장을 한 번 모아 찾아요. 복수형·과거형·-ing도 원형으로 찾아요(compels → compel) */
+let RLLX=null;
+function rlLookIdx(sec){if(RLLX&&RLLX.sec===sec)return RLLX.m;const m=new Map(),put=(w,k,vw)=>{w=String(w||'').trim().toLowerCase();if(w&&k&&!m.has(w))m.set(w,{k,vw})};
+  try{for(const st of rlSets(sec))for(const b of st.blocks||[])for(const [x,k] of (b.vocab||[]))put(x,k)}catch(e){}
+  try{const L=window.CX&&CX.lec;if(L)for(const v of Object.values(L))for(const x of (v.voc||[]))put(x[0],x[1])}catch(e){}
+  try{for(const v of VC.data)put(v.word,vcKr(v),v)}catch(e){}
+  RLLX={sec,m};return m}
+function rlLookForms(w){const s=[w],add=x=>{if(x.length>2&&!s.includes(x))s.push(x)};
+  if(/ies$/.test(w))add(w.slice(0,-3)+'y');if(/(ss|sh|ch|x|z|o)es$/.test(w))add(w.slice(0,-2));if(/[^s]s$/.test(w))add(w.slice(0,-1));
+  if(/ied$/.test(w))add(w.slice(0,-3)+'y');if(/ed$/.test(w)){add(w.slice(0,-1));add(w.slice(0,-2));if(/(.)\1ed$/.test(w))add(w.slice(0,-3))}
+  if(/ing$/.test(w)){add(w.slice(0,-3)+'e');add(w.slice(0,-3));if(/(.)\1ing$/.test(w))add(w.slice(0,-4))}
+  if(/ly$/.test(w)){add(w.slice(0,-2));if(/ily$/.test(w))add(w.slice(0,-3)+'y')}return s}
+function rlLookDict(sec,w){const lw=w.toLowerCase(),M=rlLookIdx(sec),C=store.get('wlook',{});
+  for(const f of rlLookForms(lw)){const h=M.get(f);if(h)return {k:h.k,lemma:f===lw?w:f,vw:h.vw||null,ai:false}}
+  const c=C[lw];return {k:(c&&c.ko)||'',more:c&&c.more,pos:c&&c.pos,lemma:(c&&c.lemma)||w,vw:null,ai:!!c}}
+/* AI 뜻 찾기는 생각 단계를 가장 낮게(minimal) 해서 빨리 받아요 */
+async function rlLookAI(prompt){if(AI.provider()==='gemini'){const t=await AI.gem([{text:prompt}],'minimal');const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1))}return AI.json(prompt)}
+/* 지문을 열면 뒤에서 한 번에 뜻을 받아 둬요: 단어를 누르면 기다리지 않고 바로 보여요 (지문마다 한 번만) */
+const RLSTOP=new Set('about above after again against also although among another anyone because been before being below between both cannot could during each either enough every from have having however into itself many might more most much must never other others otherwise over perhaps rather same several should since some such than that their them then there these they this those though through thus under until upon very were what when where whether which while whose with within without would your'.split(' '));
+function rlLookPre(host,sec){try{if(!AI.ready())return;const tx=$('.rltext',host);if(!tx)return;const txt=tx.innerText||'';if(txt.length<80)return;
+  let h=0;for(let i=0;i<txt.length;i++)h=(h*31+txt.charCodeAt(i))|0;const PK=(h>>>0).toString(36),done=store.get('wlpredone',{});if(done[PK])return;
+  const M=rlLookIdx(sec),C=store.get('wlook',{}),seen=new Set(),ws=[];
+  for(const m of txt.matchAll(/[A-Za-z][A-Za-z'’-]*/g)){const w=m[0].replace(/['’]s$/,'').replace(/[-’']+$/,''),lw=w.toLowerCase();if(lw.length<4||RLSTOP.has(lw)||seen.has(lw))continue;seen.add(lw);if(C[lw]||rlLookForms(lw).some(f=>M.has(f)))continue;ws.push(w)}
+  if(!ws.length){done[PK]=1;store.set('wlpredone',done);return}
+  const L=ws.slice(0,140);
+  rlLookAI(`A Korean learner is reading this TOEFL passage:\n<<<\n${txt.slice(0,6000)}\n>>>\nFor EACH word below, give its meaning AS USED IN THIS PASSAGE. Reply ONLY a JSON object keyed by each word exactly as given: {"word":{"lemma":"dictionary form","pos":"명사/동사/형용사/부사 …","ko":"이 지문에서의 뜻 (짧은 한국어, 2~8자 위주)","more":"다른 흔한 뜻 1~2개 (짧게, 없으면 빈 문자열)"}}\nWords: ${L.join(', ')}`)
+   .then(j=>{if(!j||typeof j!=='object')return;const C2=store.get('wlook',{});let n=0;for(const [w,v] of Object.entries(j))if(v&&v.ko){C2[w.toLowerCase()]=v;n++}
+     const ks=Object.keys(C2);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(k=>delete C2[k]);store.set('wlook',C2);
+     if(n){const D=store.get('wlpredone',{});D[PK]=1;const dk=Object.keys(D);if(dk.length>400)delete D[dk[0]];store.set('wlpredone',D)}
+     window.dispatchEvent(new Event('wlpre'))}).catch(()=>{})}catch(e){}}
 function rlLookWord(x,y){let r=null;if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(x,y);else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(p){r=document.createRange();r.setStart(p.offsetNode,p.offset)}}
   if(!r||!r.startContainer||r.startContainer.nodeType!==3)return null;const t=r.startContainer.textContent,o=r.startOffset;const re=/[A-Za-z][A-Za-z'’-]*/g;let m;
   while((m=re.exec(t))){if(o>=m.index&&o<=m.index+m[0].length){const rg=document.createRange();rg.setStart(r.startContainer,m.index);rg.setEnd(r.startContainer,m.index+m[0].length);
@@ -6304,10 +6329,11 @@ function rlLookShow(sec,hit){rlLookClose();const d=rlLookDict(sec,hit.w);const p
     if(k==='x')return rlLookClose();
     if(k==='say'){if(d.vw)vcPlay(d.vw,'w');else{try{vcStop()}catch(_){}rlSayE(d.lemma||hit.w,'dev')}return}
     if(k==='save'){const K=key();if(RLH.voc[K])delete RLH.voc[K];else RLH.voc[K]={sec,w:d.lemma||hit.w,k:d.k,ex:hit.sent,ts:Date.now(),src:'지문'};rlSave();try{SFX.ok()}catch(_){}paint();place();toast(RLH.voc[K]?'단어장 ★에 저장했어요':'단어장에서 뺐어요')}});
-  if(!d.k&&AI.ready()){const want=hit.w;AI.json(`A Korean learner tapped the English word "${hit.w}" in this sentence from a TOEFL reading passage:\n"${hit.sent}"\nReply ONLY JSON: {"lemma":"dictionary form","pos":"품사 in Korean (명사/동사/형용사/부사 …)","ko":"이 문장에서의 뜻 (짧은 한국어, 2~8자 위주)","more":"다른 흔한 뜻 1~2개 (짧게, 없으면 빈 문자열)"}`)
-    .then(j=>{if(!j||!j.ko)throw 0;const C=store.get('wlook',{});C[want.toLowerCase()]=j;const ks=Object.keys(C);if(ks.length>800)delete C[ks[0]];store.set('wlook',C);Object.assign(d,{k:j.ko,more:j.more,pos:j.pos,lemma:j.lemma||want});if(document.body.contains(pop)){paint();place()}})
+  if(!d.k&&AI.ready()){const want=hit.w;const pre=()=>{if(d.k||!document.body.contains(pop))return removeEventListener('wlpre',pre);const c=store.get('wlook',{})[want.toLowerCase()];if(c&&c.ko){Object.assign(d,{k:c.ko,more:c.more,pos:c.pos,lemma:c.lemma||want});paint();place();removeEventListener('wlpre',pre)}};addEventListener('wlpre',pre);
+    rlLookAI(`A Korean learner tapped the English word "${hit.w}" in this sentence from a TOEFL reading passage:\n"${hit.sent}"\nReply ONLY JSON: {"lemma":"dictionary form","pos":"품사 in Korean (명사/동사/형용사/부사 …)","ko":"이 문장에서의 뜻 (짧은 한국어, 2~8자 위주)","more":"다른 흔한 뜻 1~2개 (짧게, 없으면 빈 문자열)"}`)
+    .then(j=>{if(!j||!j.ko)throw 0;const C=store.get('wlook',{});C[want.toLowerCase()]=j;const ks=Object.keys(C);if(ks.length>3000)delete C[ks[0]];store.set('wlook',C);if(d.k)return;Object.assign(d,{k:j.ko,more:j.more,pos:j.pos,lemma:j.lemma||want});if(document.body.contains(pop)){paint();place()}})
     .catch(()=>{if(document.body.contains(pop)){d.k='';pop.querySelector('.wlk').innerHTML='<span class="small muted">뜻을 찾지 못했어요. 다시 눌러 보세요.</span>'}})}}
-function rlLookWire(host,sec){if(!host||host.dataset.look)return;host.dataset.look=1;let pt='';
+function rlLookWire(host,sec){if(!host||host.dataset.look)return;host.dataset.look=1;let pt='';setTimeout(()=>{if(document.body.contains(host))rlLookPre(host,sec)},800);
   host.addEventListener('pointerdown',e=>{pt=e.pointerType},true);
   host.addEventListener('click',e=>{if(pt==='pen')return;const t=e.target;if(!t.closest('.rltext')||t.closest('input,button,a,label,select,textarea,.rlopt'))return;
     const sel=getSelection();if(sel&&String(sel).trim().length>1)return;const hit=rlLookWord(e.clientX,e.clientY);if(!hit||hit.w.length<2)return;rlLookShow(sec,hit)});
@@ -6739,7 +6765,11 @@ function pinkView(){return document.getElementById('view')}
 function pinkPath(el){const v=pinkView(),out=[];while(el&&el!==v){const pa=el.parentElement;if(!pa)return null;out.unshift([...pa.children].indexOf(el));el=pa}return el===v?out.join('/'):null}
 function pinkAt(path){let el=pinkView();for(const i of String(path).split('/')){if(path==='')break;el=el&&el.children[+i]}return el}
 const pinkHash=el=>{const s=(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,60);let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
-function pinkAnchor(t){const v=pinkView();let a=t&&t.closest?t.closest(PINKA):null;if(!a||!v.contains(a))a=v;return a}
+function pinkAnchor(t){const v=pinkView();let a=t&&t.closest?t.closest(PINKA):null;if(!a||!v.contains(a))a=v;
+  /* 펼친 영역(details) 안에 쓴 필기는 그 영역 안쪽에 붙여요: 접으면 같이 숨고, 다시 펼치면 다시 보여요 */
+  const d=t&&t.closest?t.closest('details'):null;
+  if(d&&v.contains(d)&&!t.closest('summary')&&(a===v||a.contains(d))){let c=t;while(c&&c.parentElement!==d)c=c.parentElement;if(c&&c.tagName!=='SUMMARY')a=c}
+  return a}
 function inkPage(key){const v=pinkView();if(!v)return;PINK.key=key||null;PINK.hash=location.hash;PINK.cur=null;PINK.er=null;PINK.undo=[];
   let cv=$('#pinkcv'),lv=$('#pinklv');
   document.body.classList.toggle('pinkon',!!key);if(!key){cv?.remove();lv?.remove();inkDockSync();return}
@@ -6749,7 +6779,8 @@ function inkPage(key){const v=pinkView();if(!v)return;PINK.key=key||null;PINK.ha
   if(!PINK.wired){PINK.wired=true;pinkWire()}
   pinkRedraw()}
 const pinkSave=()=>{if(!PINK.key)return;PINK.strokes.length?store.set(PINK.key,PINK.strokes):localStorage.removeItem(PINK.key);window.inkMetaTouch&&inkMetaTouch(PINK.key)};
-function pinkGeo(s){const el=pinkAt(s.a);if(!el||el.offsetParent===null&&el!==pinkView())return null;if(s.h&&pinkHash(el)!==s.h)return null;const r=el.getBoundingClientRect(),vr=pinkView().getBoundingClientRect();if(!r.width)return null;let clip=null;for(let a=el.parentElement;a&&a!==pinkView();a=a.parentElement){if(/(auto|scroll)/.test(getComputedStyle(a).overflowY)&&a.scrollHeight>a.clientHeight){const q=a.getBoundingClientRect();clip=[q.left-vr.left,q.top-vr.top,q.width,q.height];break}}return {x:r.left-vr.left,y:r.top-vr.top,w:r.width,clip}}
+function pinkFolded(el){for(let d=el.closest('details');d;d=d.parentElement&&d.parentElement.closest('details')){if(!d.open){const sm=el.closest('summary');if(!(sm&&sm.parentElement===d))return true}}return false}
+function pinkGeo(s){const el=pinkAt(s.a);if(!el||el.offsetParent===null&&el!==pinkView())return null;if(pinkFolded(el))return null;if(s.h&&pinkHash(el)!==s.h)return null;const r=el.getBoundingClientRect(),vr=pinkView().getBoundingClientRect();if(!r.width)return null;let clip=null;for(let a=el.parentElement;a&&a!==pinkView();a=a.parentElement){if(/(auto|scroll)/.test(getComputedStyle(a).overflowY)&&a.scrollHeight>a.clientHeight){const q=a.getBoundingClientRect();clip=[q.left-vr.left,q.top-vr.top,q.width,q.height];break}}return {x:r.left-vr.left,y:r.top-vr.top,w:r.width,clip}}
 /* 저장된 획 하나를 지금 화면에 그릴 임시 획들로: 글자 고정 획은 글자 위치를 다시 찾아요 */
 function pinkItems(s){if(!s.x){const g=pinkGeo(s);return g?[{s,g}]:[]}const g0=pinkGeo({a:s.a,h:s.h});if(!g0)return [];const el=pinkAt(s.a),vr=pinkView().getBoundingClientRect();
   return inkFromText(el,s,vr.left,vr.top,1).map(t=>({s:t,g:{x:0,y:0,w:1,clip:g0.clip}}))}
@@ -6821,7 +6852,7 @@ function rlBlock(host,sec,b,st,mode){const prac=mode==='prac'||mode==='lec';
       $('#cwfb',host).innerHTML=`<div class="rlexp"><p><b>정답</b> ${b.qs.map(q=>`<span class="mtag sm">${q.n} ${esc(q.a)}</span>`).join(' ')}</p><p>${esc(b.why||'')}</p><details open><summary><b>해석</b></summary>${rlKo(b)}</details>${rlVocHtml(b,sec)}</div>`;rlVocWire(host,sec)});
     return}
   const isL=sec==='l',side=isL?`<div class="panel ph rllisten"><h3 class="rlhead">${esc(b.head)}</h3><div class="rlpic">${ICON(b.kind==='resp'?'resp':b.kind==='conv'?'conv':b.kind==='talk'?'talk':'announce')}<span>${b.kind==='resp'?'짧은 응답':b.kind==='conv'?'대화':b.kind==='talk'?'강의':'안내 방송'}</span></div><div id="rlpl"></div>${prac?`<details class="rlscript"><summary><b>스크립트 보기</b></summary><div class="rlsctx">${rlScript(b)}</div></details>`:''}</div>`
-    :`<div class="panel ph rlpsg ${b.kind}">${prac?rlTtsBar():''}<h3 class="rlhead">${b.kind==='passage'&&!/^\d\d ·/.test(b.head)?'':esc(b.head.replace(/^\d\d · /,''))}</h3>${b.subject?`<div class="rlmailh"><b>Subject:</b> ${esc(b.subject)}</div>`:''}<div class="rltext">${b.title||(b.kind==='passage'&&!/^\d\d ·/.test(b.head))?`<h4 class="rltitle">${b.title||esc(b.head)}</h4>`:''}<div class="rlpbody">${rlPassage(b)}</div></div>${prac?`<details class="rlkod"><summary><b>지문 해석 · 어휘 보기</b></summary>${rlKo(b)}${rlVocHtml(b,sec)}</details>`:''}</div>`;
+    :`<div class="panel ph rlpsg ${b.kind}">${prac?rlTtsBar():''}<h3 class="rlhead">${b.kind==='passage'&&!/^\d\d ·/.test(b.head)?'':esc(b.head.replace(/^\d\d · /,''))}</h3>${b.subject?`<div class="rlmailh"><b>Subject:</b> ${esc(b.subject)}</div>`:''}<div class="rltext">${b.title||(b.kind==='passage'&&!/^\d\d ·/.test(b.head))?`<h4 class="rltitle">${b.title||esc(b.head)}</h4>`:''}<div class="rlpbody">${rlPassage(b)}</div></div>${prac?`<details class="rlkod"><summary><b>어휘 보기 · 지문 해석</b></summary>${rlVocHtml(b,sec)}${rlKo(b)}</details>`:''}</div>`;
   const allBtn=prac&&b.qs.length>1?`<div class="rlallchk"><button class="btn primary" data-all>✓ 이 지문 전체 채점 <span class="small">(${b.qs.length}문항)</span></button><div class="rlsum" hidden></div></div>`:'';
   host.innerHTML=`<div class="wsplit rlsplit">${side}<div class="rlqs">${b.qs.map(qhtml).join('')}${allBtn}</div></div>`;rlVocWire(host,sec);if(!isL&&prac)rlTtsWire(host,()=>$$('.rlpbody p',host));if(prac)inkPage('pink:'+rlInkKey(sec,b,mode==='lec').slice(4));if(!isL&&prac)rlInk(null,$('.rltext',host),rlInkKey(sec,b,mode==='lec'));if(isL&&prac){const sc=$('.rlscript',host);if(sc)rlInk(null,$('.rlscript > div.rlsctx',host),'ink:ls:'+b.audio);if(b.kind==='talk')rlNoteAttach($('.rllisten',host),'lnote:p:'+b.audio,false)}
   if(isL){const once=mode==='exam',heard=st.done[b.audio];
