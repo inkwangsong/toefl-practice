@@ -6245,10 +6245,10 @@ function rlSetPage(sec,id){const set=rlSets(sec).find(s=>s.id===id);if(!set){vie
     <div class="rlsvbar"><span class="rlsvdots" aria-hidden="true"></span><span class="small muted mono" id="rlsvpg"></span><button type="button" class="btn sm quiet" id="rlsvplay"></button><button type="button" class="btn sm quiet" id="rlsvmore">전체 ${voc.length}개 목록 보기 ▾</button></div>
     <ul class="rlsvl" hidden>${voc.map(([w,k])=>`<li><span class="rlsvt" aria-hidden="true">${vcArtOf({word:w},34)}</span><button type="button" class="btn sm quiet cxsay" data-cxsay="${esc(w)}" aria-label="${esc(w)} 발음">🔊</button><b>${esc(w)}</b><span>${esc(k)}</span></li>`).join('')}</ul></section>`:'';
   /* 이 세트에 남은 필기 */
-  const inkKeys=set.blocks.flatMap(b=>{const k=rlInkKey(sec,b);return [k,'pink:'+k.slice(4),'lnote:'+k.slice(4)]}).filter(k=>{const v=localStorage.getItem(k);return v!=null&&!/^(\[\]|\{\}|""|null)$/.test(v)});
+  const inkKeys=set.blocks.flatMap(b=>{const k=rlInkKey(sec,b);return [k,'pink:'+k.slice(4),'lnote:'+k.slice(4),...(b.audio?['ink:ls:'+b.audio,'lnote:p:'+b.audio,'lnote:p:'+b.audio+':t']:[])]}).filter(k=>{const v=localStorage.getItem(k);return v!=null&&!/^(\[\]|\{\}|""|null)$/.test(v)});
   view.innerHTML=`<div class="cathead"><div><span class="badge">${S_.name} · ${esc(set.page||'')}</span><h1>${esc(set.title)}</h1><p>${rlQs(set).length}문항 · ${set.blocks.length}개 지문/세트</p></div></div>
    <div class="rlmodes"><button class="panel ph rlmode" data-m="exam"><b>${ICON('play')} 실전 모드</b><span>${rlIsR(sec)?`제한 시간 ${Math.round(rlTime(set)/60)}분 · 문항 이동 가능 · 끝나고 한 번에 채점`:'음성은 한 번만 재생 · 다시 듣기 불가 · 끝나고 한 번에 채점'}</span></button>
-   <button class="panel ph rlmode" data-m="prac"><b>${ICON('pencil')} 연습 모드</b><span>${rlIsR(sec)&&rlPace().on?`⏱ ${rlPace().unit==='q'?'문항당':'지문당'} 타이머 켜짐`:'시간 제한 없음'} · ${sec==='l'?'다시 듣기·속도 조절 가능 · ':''}문항마다 바로 정답·해석·해설 확인</span></button>
+   <button class="panel ph rlmode" data-m="prac"><b>${ICON('pencil')} 연습 모드</b><span>${(()=>{const v=store.get('pracst:'+sec+':'+set.id,null),n=v&&v.ans?Object.values(v.ans).filter(x=>x!=null&&x!=='').length:0;return n?`<b style="font-size:inherit;color:var(--accent)">지난번 답 ${n}개</b> · `:''})()}${rlIsR(sec)&&rlPace().on?`⏱ ${rlPace().unit==='q'?'문항당':'지문당'} 타이머 켜짐`:'시간 제한 없음'} · ${sec==='l'?'다시 듣기·속도 조절 가능 · ':''}문항마다 바로 정답·해석·해설 확인</span></button>
    <button class="panel ph rlmode" data-m="lec"><b>📺 강의 모드</b><span>${(()=>{const v=store.get('lecst:'+sec+':'+set.id,null),n=v&&v.ans?Object.values(v.ans).filter(x=>x!=null&&x!=='').length:0;return n?`<b style="font-size:inherit;color:var(--accent)">지난번 답 ${n}개 이어서</b> · `:''})()}강의 들으며 풀기 · 필기는 따로 저장돼요 · 정답은 풀고 나서 확인${L?' · 강의 노트 함께 보기':''}</span></button></div>
    ${rlIsR(sec)?rlPaceHTML(sec):''}
    ${vhtml}
@@ -6256,7 +6256,14 @@ function rlSetPage(sec,id){const set=rlSets(sec).find(s=>s.id===id);if(!set){vie
    ${hist}
    <section class="section"><h2>문제 유형</h2><p class="small">${Object.entries(types).map(([t,n])=>`<span class="mtag sm">${esc(t)} ${n}</span>`).join(' ')}</p></section>
    ${typeof cxPrepHTML==='function'?cxPrepHTML(sec,set,{noVoc:true}):''}`;
-  $$('.rlmode').forEach(b=>b.onclick=()=>rlRun(sec,set,b.dataset.m));try{if(typeof cxPrepWire==='function')cxPrepWire(view,sec,set)}catch(e){}
+  $$('.rlmode').forEach(b=>b.onclick=async()=>{const m=b.dataset.m;
+    /* 연습 모드: 지난번에 고른 답이나 필기가 있으면 이어서 풀지, 지우고 새로 풀지 물어요 */
+    if(m==='prac'&&!set.note){const PK='pracst:'+sec+':'+set.id,v=store.get(PK,null),n=v&&v.ans?Object.values(v.ans).filter(x=>x!=null&&x!=='').length:0,ik=inkKeys.length;
+      if(n||ik){const what=[n?`고른 답 <b>${n}개</b>`:'',ik?`필기 <b>${ik}곳</b>`:''].filter(Boolean).join(' · ');
+        const r=await modal({title:'지난번 연습 기록이 있어요',body:`남은 기록: ${what}<br><span class="small muted">새로 풀면 이 세트의 연습 답과 필기를 지워요. 강의 모드 기록과 풀이 기록(점수)은 그대로예요.</span>`,actions:[{label:'지우고 새로 풀기',value:'new',kind:'quiet'},{label:'이어서 풀기',value:'keep',kind:'primary'}]});
+        if(r!=='new'&&r!=='keep')return;
+        if(r==='new'){store.set(PK,null);const bak={};inkKeys.forEach(k=>{const v=localStorage.getItem(k);bak[k]=v;let e=[];try{const p=JSON.parse(v);e=Array.isArray(p)?[]:typeof p==='string'?'':{}}catch(x){e=''}store.set(k,e)});store.set('inkbak:'+sec+':'+set.id,bak);toast('연습 기록을 지웠어요. 처음부터 풀어요')}}}
+    rlRun(sec,set,m)});try{if(typeof cxPrepWire==='function')cxPrepWire(view,sec,set)}catch(e){}
   rlPaceWire(view,sec,set,()=>{const y=scrollY;rlSetPage(sec,id);scrollTo(0,y)});
   rlSvWire(view);
   $('#rlfresh')?.addEventListener('click',async()=>{if(!await rlAsk(`이 세트에 쓴 필기 <b>${inkKeys.length}곳</b>을 지우고 연습 모드를 처음부터 시작할까요?`,'지우고 시작','취소'))return;
@@ -6452,8 +6459,8 @@ async function rlAsk(body,yes='네',no='아니요'){const pt=String(body).split(
 function rlRun(sec,set,mode){if(mode==='exam')return rlExam(sec,set);
   const S_=RLSEC[sec],st={i:0,ans:{},mode,left:rlTime(set),tm:null,done:{},streak:0,pe:{},qe:0,qa:-1};
   const PC=rlPace(),pOn=mode==='prac'&&PC.on&&rlIsR(sec)&&!set.note;
-  /* 강의 모드: 고른 답·정답 확인한 문항·보던 지문을 기억해서 다시 들어오면 이어서 보여 줘요 */
-  const LK=mode==='lec'&&!set.note?'lecst:'+sec+':'+set.id:null;
+  /* 강의·연습 모드: 고른 답·정답 확인한 문항·보던 지문을 기억해서 다시 들어오면 이어서 보여 줘요 */
+  const LK=(mode==='lec'||mode==='prac')&&!set.note?(mode==='lec'?'lecst:':'pracst:')+sec+':'+set.id:null;
   if(LK){const sv=store.get(LK,null);if(sv){st.ans=sv.ans||{};st.i=Math.min(sv.i||0,set.blocks.length-1)}st.chk=new Set((sv&&sv.chk)||[])}
   const lsave=()=>{if(LK)store.set(LK,{ans:st.ans,chk:[...(st.chk||[])],i:st.i,at:Date.now()})};
   if(LK){clearInterval(st.ls);st.ls=setInterval(()=>{if(!document.body.contains($('#rlbody')||document.createElement('i'))){clearInterval(st.ls);return}lsave()},1500)}
