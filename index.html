@@ -1032,7 +1032,7 @@ body.inkshow.pinkon #view{outline:2px dashed color-mix(in srgb,var(--accent) 35%
 .vcb{border-top:1px dashed var(--line2);margin-top:16px;padding-top:14px;display:grid;gap:10px;cursor:default}
 .vckr{font-size:20px;margin:0}.vcsense p{margin:2px 0}.vcex{margin-top:6px!important;line-height:1.6}.vcex b{color:var(--accent)}
 .vcmn,.vcnote{margin:0;padding:8px 12px;border-radius:10px;background:var(--paper);font-size:16px}.vcety summary{cursor:pointer;font-weight:700}.vcety p{margin:6px 0;font-size:16px}
-.vcbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px auto 6px;max-width:720px}.vcbtns .vcno{border-color:color-mix(in srgb,var(--bad) 50%,var(--line2));color:var(--bad)}
+.vcbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px auto 6px;max-width:720px}.vcbtns.top{margin:0 auto 12px!important}.vcbtns .vcno{border-color:color-mix(in srgb,var(--bad) 50%,var(--line2));color:var(--bad)}
 .center{text-align:center}
 .vcdone{text-align:center;max-width:520px;margin:0 auto}.vcqtap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}@keyframes vcqfill{to{width:100%}}@media (prefers-reduced-motion:reduce){.vcqbar i{animation-duration:.01s;width:100%}}.vcdone .row{justify-content:center}
 .vcq{max-width:720px}.vcqw{font-size:24px;font-weight:800;margin:4px 0 14px}
@@ -2538,10 +2538,12 @@ function iconSVG(id, size){
   const RCWWHY=new Proxy({},{get:(o,k)=>(window.CX&&CX.why&&CX.why.rcw||{})[k]});
   function rlFixWhy(R){(R.r||[]).forEach(st=>st.blocks.forEach((b,i)=>{if(b.kind==='cw'&&!b.why&&RCWWHY[st.id+'#'+i])b.why=RCWWHY[st.id+'#'+i]}));
     (R.r2||[]).forEach(st=>{if(st.id!=='R2_T2C2_P')return;st.blocks.forEach(b=>(b.qs||[]).forEach(q=>{if(q.ox&&q.ox[2]&&/숫자를 비튼 함정이라 이것이 정답/.test(q.ox[2]))q.ox[2]=q.ox[2].replace('숫자를 비튼 함정이라 이것이 정답이에요.','지문과 다른 내용이라 NOT 문제의 정답이에요.')}))})}
+  /* 단어 예문 바로잡기: 삽입 문제 표시([A]~[D]) 때문에 여러 문장이 붙고 해석이 어긋난 예문을 한 문장과 맞는 해석으로 (비공개 저장소의 vxfix) */
+  function rlFixVx(){const f=window.CX&&CX.vxfix,R=window.RLVX;if(!f||!R)return;for(const k in f)if(R[k]){R[k].c=f[k].c;R[k].ck=f[k].ck}}
   const WT1WHY=new Proxy({},{get:(o,k)=>(window.CX&&CX.why&&CX.why.wt1||{})[k]});
   window.wt1Why=function(it){return (it&&(it.why||WT1WHY[it.q]))||''};
   function boot(meta,files){
-    window.SETS=meta.sets;window.MOCKS=meta.mocks;window.WDATA=meta.wdata||{sets:[],ben:{}};window.RLDATA=meta.rldata||{r:[],l:[]};window.VOCA=meta.voca||null;window.RLVX=meta.rlvx||{};window.RLART=meta.rlart||{};if(meta.gkey)window.DEFAULT_GKEY=meta.gkey;window.PLAN=meta.plan||null;window.TTSIX=meta.ttsix||null;window.BG=meta.bg||null;window.CX=meta.cx||null;try{rlFixWhy(window.RLDATA);addEventListener('cxready',()=>rlFixWhy(window.RLDATA))}catch(e){};window.PACKURL={};window.PACKBLOB={};
+    window.SETS=meta.sets;window.MOCKS=meta.mocks;window.WDATA=meta.wdata||{sets:[],ben:{}};window.RLDATA=meta.rldata||{r:[],l:[]};window.VOCA=meta.voca||null;window.RLVX=meta.rlvx||{};window.RLART=meta.rlart||{};if(meta.gkey)window.DEFAULT_GKEY=meta.gkey;window.PLAN=meta.plan||null;window.TTSIX=meta.ttsix||null;window.BG=meta.bg||null;window.CX=meta.cx||null;try{rlFixWhy(window.RLDATA);addEventListener('cxready',()=>rlFixWhy(window.RLDATA))}catch(e){};try{rlFixVx();addEventListener('cxready',rlFixVx)}catch(e){};window.PACKURL={};window.PACKBLOB={};
     for(const [name,blob] of Object.entries(files)){if(name.startsWith('images/'))PACKURL[name.slice(7)]=URL.createObjectURL(blob);else PACKBLOB[name]=blob}
     window.HASVOICES=Object.keys(files).some(n=>n.startsWith('tts/bf/'));
     const s=document.createElement('script');s.text=document.getElementById('appjs').textContent;document.body.appendChild(s);
@@ -7538,8 +7540,8 @@ function vcCards(host,ws,{scope,pos,pool}){/* 카드 범위 필터는 Day 화면
     host.innerHTML=`${useF?vcFiltHTML(filt):''}${resumed?vcResumeHTML(i,deck.length):''}<div class="vcprog"><div class="bar"><i style="width:${i/deck.length*100}%"></i></div><span class="small mono">${i+1} / ${deck.length}</span></div>
       <div class="vctools"><button type="button" class="vcchip" id="vcauto" aria-pressed="${auto}">${auto?'❚❚ 일시정지':'▶ 자동 재생'}</button><button type="button" class="vcchip" id="vcapb" aria-expanded="${apOpen}">⚙ 소리·보기 설정</button></div>
       <div class="panel vcap" id="vcap" ${apOpen?'':'hidden'}>${vcBasicHTML()}${vcApHTML()}</div>
-      <div class="vcstage">${vcCardHTML(w)}
-      <div class="vcbtns"><button class="btn" data-say="w">🔊 단어</button><button class="btn" data-say="k">🔊 뜻</button>${(w.senses||[]).filter(s=>s.ex).length>1?`<button class="btn" data-sayall>🔊 예문 전부</button>`:''}</div>
+      <div class="vcstage"><div class="vcbtns top"><button class="btn" data-say="w">🔊 단어</button><button class="btn" data-say="k">🔊 뜻</button>${(w.senses||[]).filter(s=>s.ex).length>1?`<button class="btn" data-sayall>🔊 예문 전부</button>`:''}</div>
+      ${vcCardHTML(w)}
       <div class="vcjudge" role="group" aria-label="외웠는지 표시"><button class="btn" id="vcprev" ${i?'':'disabled'} aria-label="이전 단어">←</button><button class="btn vcno" id="vcno">✕ 몰라요</button><button class="btn vcmeh" id="vcmeh">△ 애매해요</button><button class="btn primary vcyes" id="vcyes">✓ 외웠어요</button><button class="btn" id="vcnext" aria-label="다음 단어">→</button></div></div>
       <p class="small muted center">키보드: Space 뒤집기 · ← 몰라요 · ↓ 애매해요 · → 외웠어요 · S 소리</p>`;
     wireFilt();$('#vcrestart',host)?.addEventListener('click',()=>{if(PK())localStorage.removeItem(PK());i=0;resumed=false;draw()});resumed=false;const card=$('.vccard',host),flip=()=>{const b=$('.vcb',card);if(b.hidden){b.hidden=false;card.classList.add('on');try{SFX.flip()}catch(e){}}};
