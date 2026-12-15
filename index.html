@@ -771,7 +771,7 @@ body.testing .shell{display:none}
 .rlsvbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}.rlsvdots{display:flex;gap:5px;margin-right:auto}.rlsvdots i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--mute,#888) 45%,transparent);cursor:pointer}.rlsvdots i.on{background:var(--accent);width:18px;border-radius:4px}.rlsvdots:empty{margin-right:auto}
 .rlsetvoc .rlsvl{margin-top:12px}
 @media (max-width:600px){.rlsvnav{display:none}.rlsvtr li{min-height:170px}.rlsvimg,.rlsvimg svg,.rlsvimg img{width:72px;height:72px}.rlsvtr b{font-size:17px}}
-.rlsetvoc{margin:14px 0;border:2px solid color-mix(in srgb,var(--accent) 35%,transparent)}.rlsvl{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.rlsvl li{display:flex;gap:8px;align-items:baseline;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 6%,var(--surface))}.rlsvl b{font-size:17px}.rlsvl span{color:var(--mute,#666);font-size:14px}.rlfresh{margin:8px 0 0}
+.rlsvopen{cursor:pointer}.rlsvopen:hover b{color:var(--accent)}.rlsvcm .vccard{cursor:default;box-shadow:none}.rlsvcm{max-width:760px}.rlsetvoc{margin:14px 0;border:2px solid color-mix(in srgb,var(--accent) 35%,transparent)}.rlsvl{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.rlsvl li{display:flex;gap:8px;align-items:baseline;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 6%,var(--surface))}.rlsvl b{font-size:17px}.rlsvl span{color:var(--mute,#666);font-size:14px}.rlfresh{margin:8px 0 0}
 @media (max-width:600px){.rlsethist a{grid-template-columns:auto auto auto 1fr}.rlsethist a .rlhbar{display:none}}
 .rlmodes{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rlmode{text-align:left;display:grid;gap:6px;cursor:pointer;font:inherit;color:inherit}.rlmode b{font-size:20px}.rlmode span{color:var(--mute);font-size:16px}.rlmode:hover{border-color:var(--accent)}@media (max-width:720px){.rlmodes{grid-template-columns:1fr}}
 .rlrun .wbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:10px;background:#1f2329;color:#fff;margin-bottom:10px}.rlrun .wbar .btn:not(.primary){color:#fff;background:transparent;border:1px solid #ffffff55}.rlplay select{width:auto}
@@ -6270,6 +6270,7 @@ function rlSetPage(sec,id){const set=rlSets(sec).find(s=>s.id===id);if(!set){vie
     rlRun(sec,set,m)});try{if(typeof cxPrepWire==='function')cxPrepWire(view,sec,set)}catch(e){}
   rlPaceWire(view,sec,set,()=>{const y=scrollY;rlSetPage(sec,id);scrollTo(0,y)});
   rlSvWire(view);
+  [['.rlsvtr',0],['.rlsvl',0]].forEach(([q])=>$$(q+' > li',view).forEach((li,i)=>{li.classList.add('rlsvopen');li.onclick=e=>{if(e.target.closest('.cxsay,button'))return;const v=voc[i];if(v)rlSvCard(sec,set,v[0],v[1])}}));
   $('#rlfresh')?.addEventListener('click',async()=>{if(!await rlAsk(`이 세트에 쓴 필기 <b>${inkKeys.length}곳</b>을 지우고 연습 모드를 처음부터 시작할까요?`,'지우고 시작','취소'))return;
     const bak={};inkKeys.forEach(k=>{const v=localStorage.getItem(k);bak[k]=v;let e=[];try{const p=JSON.parse(v);e=Array.isArray(p)?[]:typeof p==='string'?'':{}}catch(x){e=''}store.set(k,e)});store.set('inkbak:'+sec+':'+set.id,bak);rlRun(sec,set,'prac')});
   const bak=store.get('inkbak:'+sec+':'+set.id,null);
@@ -6349,6 +6350,19 @@ function rlLookWire(host,sec){if(!host||host.dataset.look)return;host.dataset.lo
     const sel=getSelection();if(sel&&String(sel).trim().length>1)return;const hit=rlLookWord(e.clientX,e.clientY);if(!hit||hit.w.length<2)return;rlLookShow(sec,hit)});
   if(!window.__wlg){window.__wlg=1;document.addEventListener('pointerdown',e=>{if(!e.target.closest('#wlpop,.rltext'))rlLookClose()},true);addEventListener('scroll',()=>rlLookClose(),{passive:true,capture:true});addEventListener('hashchange',rlLookClose)}}
 /* 세트 단어 미리 보기 캐러셀: 화면 너비에 따라 2~5장, 10초마다 자동으로 넘김 (손대면 멈춤) */
+/* 세트 단어 미리보기에서 단어를 누르면 그 단어 카드(앞·뒤 함께)를 띄워요 */
+function rlSvCard(sec,set,w,k){const R=window.RLVX||{},cand=[sec,String(sec)[0],'r','l'].flatMap(s=>[s+':'+w,s+':'+w.toLowerCase()]);const key=cand.find(x=>R[x])||(String(sec)[0]+':'+w);
+  const o=rlVW({key,w,k,src:set.title});const vk=sec+':'+w;
+  const m=el(`<div class="scrim psgscrim" role="dialog" aria-modal="true" aria-label="${esc(w)} 단어 카드"><div class="modal psgmodal rlsvcm"><div class="psgh"><div><span class="badge">${esc(set.title)}</span></div><button class="btn sm" data-x>닫기 ✕</button></div>
+    <div class="vcbtns top"><button class="btn" data-say="w">🔊 단어</button><button class="btn" data-save></button></div>${vcCardHTML(o)}</div></div>`);
+  const card=$('.vccard',m);card.classList.add('on');$('.vcb',m).hidden=false;$('[data-peek]',m)?.remove();$('.vcflip',m)?.remove();
+  const sv=$('[data-save]',m),paint=()=>{const on=!!RLH.voc[vk];sv.textContent=on?'★ 단어장에 있어요':'☆ 단어장에 저장';sv.classList.toggle('primary',!on)};paint();
+  sv.onclick=()=>{if(RLH.voc[vk])delete RLH.voc[vk];else RLH.voc[vk]={sec,w,k,ex:String(o.ctx&&o.ctx.c||'').replace(/<[^>]+>/g,''),ts:Date.now(),src:set.title};rlSave();try{SFX.ok()}catch(_){}paint();toast(RLH.voc[vk]?'단어장 ★에 저장했어요':'단어장에서 뺐어요')};
+  $$('[data-say]',m).forEach(b=>b.onclick=e=>{e.stopPropagation();vcPlay(o,b.dataset.say,+(b.dataset.si||0))});
+  $('[data-psg]',m)?.addEventListener('click',e=>{e.stopPropagation();close();try{rlShowPassage(o)}catch(_){}});
+  const close=()=>{try{vcStop()}catch(_){}m.remove();document.removeEventListener('keydown',kd,true);removeEventListener('hashchange',close)},kd=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
+  addEventListener('hashchange',close);m.addEventListener('click',e=>{if(e.target===m)close()});$('[data-x]',m).onclick=close;document.addEventListener('keydown',kd,true);document.body.appendChild(m);
+  try{vcPlay(o,'w')}catch(_){}}
 function rlSvWire(host){
   const vp=host.querySelector('.rlsvvp');if(!vp)return;
   const tr=vp.querySelector('.rlsvtr'),items=[...tr.children],dots=host.querySelector('.rlsvdots'),pg=host.querySelector('#rlsvpg'),pb=host.querySelector('#rlsvplay');
