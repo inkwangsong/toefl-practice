@@ -4930,7 +4930,7 @@ route=function(){
 };
 window.removeEventListener('hashchange',_route);window.addEventListener('hashchange',route);
 /* ---------- Task 1 오답 노트: 틀린 문항 모으기 → 다시 풀기 → 같은 유형 AI 문제 10개를 다 맞힐 때까지 ---------- */
-const WT1TY={ind:'간접의문문',dir:'직접 의문문',rel:'관계절·분사 수식',pas:'수동태',cmp:'비교급',ger:'동명사·to부정사',conj:'접속사로 문장 잇기',wish:'가정법 wish',neg:'부정문·시제',that:'that절(명사절)',caus:'5형식·사역동사',misc:'기본 어순'};
+const WT1TY={ind:'간접의문문',dir:'직접 의문문',rel:'관계절·분사 수식',pas:'수동태',cmp:'비교급',ger:'동명사·to부정사',conj:'접속사로 문장 잇기',wish:'가정법 wish',neg:'부정문·시제',that:'that절(명사절)',caus:'5형식·사역동사',misc:'기본 문장 구조'};
 const WT1TYD={ind:'Do you know / wonder / not sure 뒤에서는 “의문사(if·whether) + 주어 + 동사” 평서문 어순',dir:'의문사(구) 바로 뒤에 be동사·조동사, 그다음 주어',rel:'명사 바로 뒤에 who·that·분사가 붙어 꾸미고, 그 뒤에 문장의 동사',pas:'be + p.p. 덩어리(will be held, is being offered)',cmp:'much·even + 비교급 + than + 비교 대상',ger:'동사마다 뒤에 오는 형태(finish -ing, expect to, mind -ing)',conj:'so·but·because·even though 등으로 두 문장 잇기',wish:'I wish + 주어 + had p.p.(과거 아쉬움)',neg:'조동사·be·have 뒤에 not, 현재완료 have p.p.',that:'think·recommend·mention 뒤 that절(주어 + 동사)',caus:'make·find + 목적어 + 동사원형·형용사',misc:'주어 → 동사 → 목적어 → 수식어'};
 const wt1Type=it=>{const t=window.CX&&CX.why&&CX.why.wt1t;return (t&&t[it.q])||it.ty||'misc'};
 const WN={get(){return store.get('wnote',{})},set(v){store.set('wnote',v)}};
@@ -5527,7 +5527,7 @@ function renderWResults(r,fresh){
     [[t2,2],[t3,3]].forEach(([x,k])=>{if(!x)return;const v=x.sc&&x.sc.score!=null?x.sc.score:null;$('#ws'+k).textContent=v==null?'–':`${v} / 5${x.sc.est?' (추정)':''}`;$('#wb'+k).style.width=(v||0)/5*100+'%';if(v!=null)parts.push(v/5)});
     const p=parts.length?parts.reduce((a,b)=>a+b,0)/parts.length:0,bd=wBand(p),full=t1.length&&t2&&t3;
     $('#wring').innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" style="stroke-dasharray:${p*327} 327"/></svg><div class="rv"><b class="mono">${full?bd.toFixed(1):Math.round(p*100)+'%'}</b><span>${full?'Writing Band':'득점률'}</span></div>`;
-    const weak=[];if(t1.length&&c1/t1.length<.7)weak.push('Task 1 어순');if(t2&&t2.sc&&t2.sc.score<4)weak.push('이메일 요구사항·형식');if(t3&&t3.sc&&t3.sc.score<4)weak.push('토론 의견 전개');
+    const weak=[];if(t1.length&&c1/t1.length<.7){const tc={};t1.filter(x=>!x.ok).forEach(x=>{const k=wt1Type(x.it);tc[k]=(tc[k]||0)+1});const top=Object.entries(tc).sort((a,b)=>b[1]-a[1])[0];weak.push(top&&WT1TY[top[0]]?'Task 1 '+WT1TY[top[0]]:'Task 1 문장 만들기')}if(t2&&t2.sc&&t2.sc.score<4)weak.push('이메일 요구사항·형식');if(t3&&t3.sc&&t3.sc.score<4)weak.push('토론 의견 전개');
     $('#wvh').textContent=p>=.85?'아주 좋아요. 실전 감각을 유지하세요':p>=.6?'안정권이에요. 약점만 다듬으면 돼요':'차근차근 올려 봐요';
     $('#wvl').textContent=weak.length?'먼저 보완할 곳: '+weak.join(' · '):'눈에 띄는 약점이 없어요.';
     r.band=full?bd:null;r.t1=t1.length?{c:c1,n:t1.length}:null;r.t2=t2&&t2.sc?t2.sc.score:null;r.t3=t3&&t3.sc?t3.sc.score:null;
@@ -5535,8 +5535,9 @@ function renderWResults(r,fresh){
     coach();body();
   }
   function coach(){
-    const acts=[],cats={};t1.filter(x=>!x.ok&&x.tip).forEach(x=>{const k=x.tip.category;cats[k]=(cats[k]||0)+1});
-    Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,2).forEach(([k,n])=>acts.push({t:`Task 1 · ${WT1CAT[k]||k} — ${n}문항`,d:{question:'간접의문문은 “의문사 + 주어 + 동사” (Do you know what time it starts?). 의문문 어순으로 쓰지 마세요.',relative:'명사 바로 뒤에 관계사(who/which/that)를 붙이고, 그 뒤에 동사를 놓아요.',passive:'“be + p.p.”를 한 덩어리로 먼저 묶으면 배열이 쉬워져요.',verbform:'남는 단어(함정 보기)는 대부분 시제나 형태만 다른 단어예요. 주어·시제에 맞는 쪽을 고르세요.',comparative:'“비교급 + than + 비교 대상” 순서를 지키세요.',tense:'질문의 시제와 시간 표현(yesterday, next month)에 맞춰 동사를 고르세요.'}[k]||'주어 → 동사 → 목적어/보어 → 수식어 순서로 뼈대를 먼저 세우세요.'}));
+    /* Task 1은 모두 어순 문제라 '어순'으로 묶지 않고, 문항마다 붙은 문법 포인트(간접의문문·수동태…)로 묶어요 */
+    const acts=[],cats={};t1.filter(x=>!x.ok).forEach(x=>{const k=wt1Type(x.it);cats[k]=(cats[k]||0)+1});
+    Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,2).forEach(([k,n])=>acts.push({t:`Task 1 · ${WT1TY[k]||'기타 문장 구조'} — ${n}문항`,d:WT1TYD[k]||'주어 → 동사 → 목적어/보어 → 수식어 순서로 뼈대를 먼저 세우세요.'}));
     [t2,t3].forEach(x=>{if(x&&x.sc&&(x.sc.improvements||[]).length)acts.push({t:`Task ${x.task} · ${x.task===2?'이메일':'토론'}`,d:x.sc.improvements[0]})});
     [t2,t3].forEach(x=>{if(x&&wwc(x.text)<(x.task===2?100:100))acts.push({t:`Task ${x.task} 분량`,d:`${wwc(x.text)}단어였어요. ${x.task===2?'요구 사항 3개를 각각 2문장 이상으로 풀어 120단어 안팎':'내 입장 → 이유 → 구체적 예시 → 다른 학생 의견과 비교로 110단어 이상'}을 목표로 하세요.`})});
     const box=$('#wcoach');
@@ -5637,11 +5638,11 @@ function openWSaved(ts){const h=W.hist.find(h=>h.ts===ts);if(!h){view.innerHTML=
   renderWResults(Object.assign({},h,{items:h.items.map(x=>Object.assign({},x))}),false)}
 function wWeakPanel(compact){
   const box=el('<div class="weakw"></div>');
-  const T=store.get('wt1err',{}),c1={};Object.values(T).forEach(a=>a.forEach(k=>c1[k]=(c1[k]||0)+1));
+  const c1={};(W.hist||[]).forEach(h=>(h.items||[]).forEach(x=>{if(x.task===1&&!x.ok&&x.it){const k=wt1Type(x.it);c1[k]=(c1[k]||0)+1}}));
   const E=store.get('werrs',[]),c2={};E.forEach(e=>c2[e.c]=(c2[e.c]||0)+1);
   const a=Object.entries(c1).sort((x,y)=>y[1]-x[1]).slice(0,3),b=Object.entries(c2).sort((x,y)=>y[1]-x[1]).slice(0,4);
-  if(!a.length&&!b.length){box.innerHTML='<p class="small muted">아직 쌓인 오답이 없어요. 문제를 풀면 자주 틀리는 어순·문법이 여기에 모여요.</p>';return box}
-  box.innerHTML=`${a.length?`<h4>Task 1 어순에서 자주 틀린 문법</h4><ul>${a.map(([k,n])=>`<li><b>${esc(WT1CAT[k]||k)}</b> ${n}회</li>`).join('')}</ul>`:''}
+  if(!a.length&&!b.length){box.innerHTML='<p class="small muted">아직 쌓인 오답이 없어요. 문제를 풀면 자주 틀리는 문법 포인트가 여기에 모여요.</p>';return box}
+  box.innerHTML=`${a.length?`<h4>Task 1에서 자주 틀린 문법 포인트</h4><ul>${a.map(([k,n])=>`<li><b>${esc(WT1TY[k]||'기타 문장 구조')}</b> ${n}회</li>`).join('')}</ul>`:''}
     ${b.length?`<h4>Task 2·3 글쓰기에서 자주 틀린 문법</h4><ul>${b.map(([k,n])=>{const ex=E.find(e=>e.c===k);return `<li><b>${esc(WGCAT[k]||k)}</b> ${n}회${ex?`<br><span class="rp-gf small"><s>${esc(ex.said)}</s> → <ins>${esc(ex.ref)}</ins></span>`:''}</li>`}).join('')}</ul>`:''}`;
   if(!compact)box.classList.add('panel','ph');
   return box;
