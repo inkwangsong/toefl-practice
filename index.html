@@ -8013,10 +8013,10 @@ function ntStrip(){try{const h=location.hash,e=ntAll()[h],v=$('#view');if(!v)ret
     ntPage();window.scrollTo(0,0);try{hmMsec()}catch(e){}return}_rN();setTimeout(ntStrip,60)};
   window.removeEventListener('hashchange',_rN);window.addEventListener('hashchange',route)}
 /* 왼쪽 메뉴에 '내 필기'(다시 볼 개수) */
-function ntLnb(){const l=$('#lnb');if(!l)return;const n=ntDue().length,a=$('a[href="#notes"]',l),inner=`<span class="ic" aria-hidden="true">${ICON('pencil')}</span><span>내 필기</span>${n?`<span class="cnt">${n}</span>`:''}`;
+function ntLnb(){const l=$('#lnb');if(!l)return;/* '내 필기' 메뉴는 뺐어요 (필기 자체는 각 문제 화면에 그대로 남아요) */$('a[href="#notes"]',l)?.remove();return;const n=ntDue().length,a=$('a[href="#notes"]',l),inner=`<span class="ic" aria-hidden="true">${ICON('pencil')}</span><span>내 필기</span>${n?`<span class="cnt">${n}</span>`:''}`;
   if(a){a.innerHTML=inner;return}const g=[...l.querySelectorAll('.navgrp')].pop();if(g)g.insertAdjacentHTML('beforeend',`<a class="nl" href="#notes">${inner}</a>`)}
 addEventListener('hashchange',()=>setTimeout(ntLnb,80));setTimeout(ntLnb,800);
-function ntHomeCard(){const M=ntAll(),n=Object.keys(M).length;if(!n)return '';const d=ntDue().length,st=Object.values(M).filter(e=>e.star).length;
+function ntHomeCard(){return '';const M=ntAll(),n=Object.keys(M).length;if(!n)return '';const d=ntDue().length,st=Object.values(M).filter(e=>e.star).length;
   return `<a class="panel hmbg hmnt" href="#notes"><span class="hmbgic">${ICON('pencil')}</span><span><b>내 필기${d?` · 오늘 다시 볼 것 ${d}개`:''}</b><small>인강 들으며 쓴 필기 ${n}곳${st?` · ★ 중요 ${st}`:''} · 1·3·7·14·30일 간격으로 다시 보기</small></span><span class="hmbgt">${d?d+'개 대기':'모두 확인'}</span><span class="hmgo">→</span></a>`}
 
 /* ---------- 배경지식 (background knowledge for the Reading/Listening academic passages) ---------- */
