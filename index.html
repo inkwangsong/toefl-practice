@@ -5929,7 +5929,7 @@ const rlPace=()=>Object.assign({},RLPD,store.get('rlpace',{}));
 const rlPerQ=(b,p=rlPace())=>b.kind==='cw'?p.cw:b.kind==='passage'?p.acad:p.daily;
 const pmss=t=>{t=Math.round(Math.abs(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function rlPaceHTML(sec){const p=rlPace(),L=sec==='l';if(L)return '';
-  return `<details class="panel ph rlpace" ${p.on?'open':''}><summary><b>⏱ 연습 시간 맞추기</b> <span class="small muted">${p.on?`켜짐 · ${p.unit==='q'?'문항당':'지문당'} 타이머`:'꺼짐 · 눌러서 설정'} · 실전 모드는 권장 시간을 참고로 보여 줘요</span></summary>
+  return `<details class="panel ph rlpace" ${p.on?'open':''}><summary><b>⏱ 연습 시간 맞추기</b> <span class="small muted">${p.on?`켜짐 · ${p.unit==='q'?'문항당':'지문당'} 타이머`:'꺼짐 · 눌러서 설정'} · 연습·강의 모드에서 재요 · 실전 모드는 권장 시간을 참고로 보여 줘요</span></summary>
     <div class="rlpf"><label class="sw"><input type="checkbox" data-pk="on" ${p.on?'checked':''}> 연습 모드에서 타이머 켜기</label>
       <span class="seg" role="group" aria-label="단위"><button type="button" data-pu="block" aria-pressed="${p.unit!=='q'}">지문당</button><button type="button" data-pu="q" aria-pressed="${p.unit==='q'}">문항당</button></span></div>
     <div class="rlpf"><label>빈칸 단어 완성 <input type="number" min="5" max="120" step="1" data-pk="cw" value="${p.cw}"> 초/칸</label>
@@ -6253,7 +6253,7 @@ function rlSetPage(sec,id){const set=rlSets(sec).find(s=>s.id===id);if(!set){vie
   view.innerHTML=`<div class="cathead"><div><span class="badge">${S_.name} · ${esc(set.page||'')}</span><h1>${esc(set.title)}</h1><p>${rlQs(set).length}문항 · ${set.blocks.length}개 지문/세트</p></div></div>
    <div class="rlmodes"><button class="panel ph rlmode" data-m="exam"><b>${ICON('play')} 실전 모드</b><span>${rlIsR(sec)?`제한 시간 ${Math.round(rlTime(set)/60)}분 · 문항 이동 가능 · 끝나고 한 번에 채점`:'음성은 한 번만 재생 · 다시 듣기 불가 · 끝나고 한 번에 채점'}</span></button>
    <button class="panel ph rlmode" data-m="prac"><b>${ICON('pencil')} 연습 모드</b><span>${(()=>{const v=store.get('pracst:'+sec+':'+set.id,null),n=v&&v.ans?Object.values(v.ans).filter(x=>x!=null&&x!=='').length:0;return n?`<b style="font-size:inherit;color:var(--accent)">지난번 답 ${n}개</b> · `:''})()}${rlIsR(sec)&&rlPace().on?`⏱ ${rlPace().unit==='q'?'문항당':'지문당'} 타이머 켜짐`:'시간 제한 없음'} · ${sec==='l'?'다시 듣기·속도 조절 가능 · ':''}문항마다 바로 정답·해석·해설 확인</span></button>
-   <button class="panel ph rlmode" data-m="lec"><b>📺 강의 모드</b><span>${(()=>{const v=store.get('lecst:'+sec+':'+set.id,null),n=v&&v.ans?Object.values(v.ans).filter(x=>x!=null&&x!=='').length:0;return n?`<b style="font-size:inherit;color:var(--accent)">지난번 답 ${n}개 이어서</b> · `:''})()}강의 들으며 풀기 · 필기는 따로 저장돼요 · 정답은 풀고 나서 확인${L?' · 강의 노트 함께 보기':''}</span></button></div>
+   <button class="panel ph rlmode" data-m="lec"><b>📺 강의 모드</b><span>${(()=>{const v=store.get('lecst:'+sec+':'+set.id,null),n=v&&v.ans?Object.values(v.ans).filter(x=>x!=null&&x!=='').length:0;return n?`<b style="font-size:inherit;color:var(--accent)">지난번 답 ${n}개 이어서</b> · `:''})()}${rlIsR(sec)&&rlPace().on?`⏱ ${rlPace().unit==='q'?'문항당':'지문당'} 타이머 켜짐 · `:''}강의 들으며 풀기 · 필기는 따로 저장돼요 · 정답은 풀고 나서 확인${L?' · 강의 노트 함께 보기':''}</span></button></div>
    ${rlIsR(sec)?rlPaceHTML(sec):''}
    ${vhtml}
    ${L?rlLecHTML(L):''}
@@ -6494,7 +6494,7 @@ function rlNoteAIClean(bl,t){let n=0;const clean=s=>String(s||'').replace(/<(?!\
 async function rlAsk(body,yes='네',no='아니요'){const pt=String(body).split('<br>');const title=pt.length>1?pt[0]:String(body),rest=pt.length>1?pt.slice(1).join('<br>'):'';return (await modal({title,body:rest,actions:[{label:no,value:'n',kind:'quiet'},{label:yes,value:'y',kind:'primary'}]}))==='y'}
 function rlRun(sec,set,mode){if(mode==='exam')return rlExam(sec,set);if(!set.note)setTimeout(()=>rlLookPreSet(sec,set,0),400);
   const S_=RLSEC[sec],st={i:0,ans:{},mode,left:rlTime(set),tm:null,done:{},streak:0,pe:{},qe:0,qa:-1};
-  const PC=rlPace(),pOn=mode==='prac'&&PC.on&&rlIsR(sec)&&!set.note;
+  const PC=rlPace(),pOn=(mode==='prac'||mode==='lec')&&PC.on&&rlIsR(sec)&&!set.note;
   /* 강의·연습 모드: 고른 답·정답 확인한 문항·보던 지문을 기억해서 다시 들어오면 이어서 보여 줘요 */
   const LK=(mode==='lec'||mode==='prac')&&!set.note?(mode==='lec'?'lecst:':'pracst:')+sec+':'+set.id:null;
   if(LK){const sv=store.get(LK,null);if(sv){st.ans=sv.ans||{};st.i=Math.min(sv.i||0,set.blocks.length-1)}st.chk=new Set((sv&&sv.chk)||[])}
