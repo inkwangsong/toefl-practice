@@ -4050,6 +4050,14 @@ function renderTplPractice(a){
     if(se.cancel||!r){toast('연습을 멈췄어요');return}
     $('#recgo').textContent='● 다시 답변하기';
     rec={r,text:'',fb:null,busy:true,early:!!se.ctl.stopped,t0:Date.now(),stage:'녹음 정리'};showFeedback();const stg=t=>{rec.stage=t;showFeedback()};
+    /* AI가 녹음을 듣고 채점하다 실패하거나 받아쓰기를 안 돌려주면: 긴 채점 응답을 기다려 보고 → 받아쓰기만 따로(AI) → 기기 받아쓰기(Whisper) → 받아쓴 글로 다시 채점 */
+    let fullP=null;
+    const rescue=async R=>{if(R.text||(r.peak||0)<0.06)return;
+      if(fullP){try{const j=await fullP;if(j&&j.transcript)R.text=j.transcript;if(!R.fb&&j)R.fb=j}catch(_){}}
+      const quota=R.err&&/한도|quota|429|RESOURCE_EXHAUSTED/i.test(R.err);
+      if(!R.text&&AI.canHearAudio()&&!quota){try{stg('받아쓰기 다시 (AI)');R.text=await AI.transcribe(r.blob)}catch(e){R.err=R.err||e.message}}
+      if(!R.text&&WH.usable()){try{stg('받아쓰기 (기기에서 · 수십 초 걸려요)');R.text=await WH.transcribe(r.blob)}catch(e){}}
+      if(!R.fb&&R.text&&AI.ready()&&!quota){try{stg('AI 채점 (받아쓴 글로)');R.fb=await AI.json(tplPrompt(a,cur.q,R.text));R.err=null}catch(e){R.err=R.err||e.message}}};
     try{
       /* AI가 녹음을 직접 듣고 받아쓰기까지 해 주면 기기 받아쓰기(Whisper, 수십 초)는 건너뛰어요 */
       if(WH.usable()&&!AI.audioOK()){stg('받아쓰기 (기기에서)');rec.text=await WH.transcribe(r.blob)}
@@ -4057,17 +4065,19 @@ function renderTplPractice(a){
       if(AI.audioOK()||(AI.ready()&&rec.text))stg(AI.audioOK()?'AI가 녹음을 듣고 채점':'AI 채점');
       if(AI.audioOK()){const b64=await wavB64(r.blob);rec.kb=Math.round(b64.length*3/4/1024);const ta=Date.now();
         /* 두 요청을 동시에: 점수·한줄평만 받는 짧은 요청이 먼저 오면 바로 보여 주고, 코칭(문법·다듬은 답변)은 뒤이어 채워요 */
-        const full=AI.jsonAudio(tplPrompt(a,cur.q)+'\nThe answer is attached as AUDIO. Also return "transcript".',b64);full.catch(()=>{});
+        const full=fullP=AI.jsonAudio(tplPrompt(a,cur.q)+'\nThe answer is attached as AUDIO. Also return "transcript".',b64);full.catch(()=>{});
         const quick=AI.jsonAudio(tplPrompt(a,cur.q)+'\nThe answer is attached as AUDIO.\nIMPORTANT — FAST MODE: ignore the JSON format above and reply ONLY this short JSON: {"score":<0-5 integer>,"off_topic":<true|false>,"on_topic_note":"<1 sentence>","summary":"<2 sentences>","missing_steps":["..."],"transcript":"<verbatim transcription>"}',b64);quick.catch(()=>{});
         const first=await Promise.race([full.then(j=>({k:'full',j})),quick.then(j=>({k:'quick',j}),()=>full.then(j=>({k:'full',j})))]);
         rec.aims=Date.now()-ta;rec.fb=first.j;if(!rec.text&&first.j.transcript)rec.text=first.j.transcript;
         if(first.k==='quick'){rec.more=true;const R1=rec;full.then(j=>{if(rec!==R1)return;rec.fb=Object.assign({},j,{score:R1.fb.score??j.score,off_topic:R1.fb.off_topic??j.off_topic});if(!rec.text&&j.transcript)rec.text=j.transcript;rec.aims2=Date.now()-ta}).catch(()=>{}).finally(()=>{if(rec!==R1)return;rec.more=false;rec.loc=tplLocal(a,cur.q,rec);showFeedback()})}}
       else if(AI.ready()&&rec.text){rec.fb=await AI.json(tplPrompt(a,cur.q,rec.text))}
     }catch(e){rec.err=e.message}
+    try{await rescue(rec)}catch(_){}
     /* 실패하면 같은 녹음으로 다시 채점 */
     {const R0=rec;window.__tplRe=async()=>{if(rec!==R0||rec.busy)return;rec.err=null;rec.busy=true;rec.t0=Date.now();rec.stage='AI가 녹음을 듣고 채점';showFeedback();
       try{if(AI.audioOK()){const b64=await wavB64(r.blob);const ta=Date.now();const j=await AI.jsonAudio(tplPrompt(a,cur.q)+'\nThe answer is attached as AUDIO. Also return "transcript".',b64);rec.aims=Date.now()-ta;rec.fb=j;if(!rec.text&&j.transcript)rec.text=j.transcript}
         else if(AI.ready()&&rec.text)rec.fb=await AI.json(tplPrompt(a,cur.q,rec.text))}catch(e){rec.err=e.message}
+      fullP=null;try{await rescue(rec)}catch(_){}
       rec.busy=false;rec.loc=tplLocal(a,cur.q,rec);showFeedback()}}
     rec.busy=false;try{rec.loc=tplLocal(a,cur.q,rec)}catch(e){rec.err=rec.err||e.message;rec.loc={ck:[],why:[],score:null,words:0,cut:false}}
     const ck=rec.loc.ck,j=rec.fb;
@@ -6311,25 +6321,25 @@ function rlLookDict(sec,w){const lw=w.toLowerCase(),M=rlLookIdx(sec),C=store.get
   const c=C[lw];return {k:(c&&c.ko)||'',more:c&&c.more,pos:c&&c.pos,lemma:(c&&c.lemma)||w,vw:null,ai:!!c}}
 /* AI 뜻 찾기는 생각 단계를 가장 낮게(minimal) 해서 빨리 받아요 */
 async function rlLookAI(prompt){if(AI.provider()==='gemini'){const t=await AI.gem([{text:prompt}],'minimal',{flash:true});const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1))}return AI.json(prompt)}
-/* 세트를 열면 지문 단어 뜻을 미리 받아 둬요. 20단어씩 나눠 동시에 4개씩 보내고(한 번에 많이 받으면 오래 걸려요), 뜻만 짧게 받아요.
+/* 세트를 열면 지문 단어 뜻을 미리 받아 둬요. 60단어씩 나눠 동시에 2개까지(무료 사용 한도를 아끼려고), 뜻만 짧게 받아요. 다른 AI 작업(채점)이 돌면 기다려요.
    지금 보는 지문부터 받아요. 한 번 받은 지문은 다시 받지 않아요 */
 const RLSTOP=new Set('about above after again against also although among another anyone because been before being below between both cannot could during each either enough every from have having however into itself many might more most much must never other others otherwise over perhaps rather same several should since some such than that their them then there these they this those though through thus under until upon very were what when where whether which while whose with within without would your'.split(' '));
 const RLPRE={};
-function rlLookPreSet(sec,set,from=0){try{if(!AI.ready()||!set||!set.blocks)return;const M=rlLookIdx(sec),done=store.get('wlpredone',{}),jobs=[],seen=new Set();
+function rlLookPreSet(sec,set,from=0){try{if(!AI.ready()||!set||!set.blocks||RLPRE.off>Date.now())return;const M=rlLookIdx(sec),done=store.get('wlpredone',{}),jobs=[],seen=new Set();
   const bl=set.blocks.map((b,i)=>[b,i]);const order=[...bl.slice(from),...bl.slice(0,from)];
   for(const [b] of order){if(b.kind==='cw'||!b.text)continue;const txt=String(b.text).replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/gi,' ').replace(/\s+/g,' ').trim();if(txt.length<80)continue;
     let h=0;for(let i=0;i<txt.length;i++)h=(h*31+txt.charCodeAt(i))|0;const PK=(h>>>0).toString(36);if(done[PK]||RLPRE[PK])continue;RLPRE[PK]=1;
     const C=store.get('wlook',{}),ws=[];
     for(const m of txt.matchAll(/[A-Za-z][A-Za-z'’-]*/g)){const w=m[0].replace(/['’]s$/,'').replace(/[-’']+$/,''),lw=w.toLowerCase();if(lw.length<4||RLSTOP.has(lw)||seen.has(lw))continue;seen.add(lw);if(C[lw]||rlLookForms(lw).some(f=>M.has(f)))continue;ws.push(w)}
-    const parts=[];for(let i=0;i<ws.length;i+=20)parts.push(ws.slice(i,i+20));
+    const parts=[];for(let i=0;i<ws.length;i+=60)parts.push(ws.slice(i,i+60));
     if(!parts.length){done[PK]=1;continue}
     let left=parts.length,okN=0;
     parts.forEach(L=>jobs.push(()=>rlLookAI(`TOEFL passage:\n<<<\n${txt.slice(0,5000)}\n>>>\nGive the short Korean meaning (2~8자) of each word AS USED IN THIS PASSAGE. Reply ONLY JSON {"word":"뜻"} with the words exactly as given.\nWords: ${L.join(', ')}`)
       .then(j=>{if(!j||typeof j!=='object')return;const C2=store.get('wlook',{});for(const [w,v] of Object.entries(j)){const ko=typeof v==='string'?v:v&&v.ko;if(ko){C2[w.toLowerCase()]={ko:String(ko)};okN++}}
-        const ks=Object.keys(C2);if(ks.length>4000)ks.slice(0,ks.length-4000).forEach(k=>delete C2[k]);store.set('wlook',C2);window.dispatchEvent(new Event('wlpre'))}).catch(()=>{})
+        const ks=Object.keys(C2);if(ks.length>4000)ks.slice(0,ks.length-4000).forEach(k=>delete C2[k]);store.set('wlook',C2);window.dispatchEvent(new Event('wlpre'))}).catch(e=>{/* 사용 한도에 걸리면 30분 동안 미리 받기를 멈춰요: 스피킹·라이팅 채점에 쓸 한도를 남겨 둬요 */if(/한도|quota|429|RESOURCE_EXHAUSTED/i.test(String(e&&e.message)))RLPRE.off=Date.now()+18e5})
       .finally(()=>{if(--left===0){delete RLPRE[PK];if(okN){const D=store.get('wlpredone',{});D[PK]=1;const dk=Object.keys(D);if(dk.length>600)delete D[dk[0]];store.set('wlpredone',D)}}})))}
   store.set('wlpredone',done);
-  let run=0;const next=()=>{while(run<4&&jobs.length){run++;jobs.shift()().finally(()=>{run--;next()})}};next()}catch(e){}}
+  let run=0;const next=()=>{if(RLPRE.off>Date.now()){jobs.length=0;return}if(window.AIBUSY>run){setTimeout(next,3000);return}while(run<2&&jobs.length){run++;jobs.shift()().finally(()=>{run--;next()})}};next()}catch(e){}}
 function rlLookWord(x,y){let r=null;if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(x,y);else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(p){r=document.createRange();r.setStart(p.offsetNode,p.offset)}}
   if(!r||!r.startContainer||r.startContainer.nodeType!==3)return null;const t=r.startContainer.textContent,o=r.startOffset;const re=/[A-Za-z][A-Za-z'’-]*/g;let m;
   while((m=re.exec(t))){if(o>=m.index&&o<=m.index+m[0].length){const rg=document.createRange();rg.setStart(r.startContainer,m.index);rg.setEnd(r.startContainer,m.index+m[0].length);
