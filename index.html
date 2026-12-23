@@ -2391,6 +2391,333 @@ table.hist td.mono,table.hist td:last-child{white-space:nowrap}
 /* 단어 노트·깜지에는 펜 도구가 화면 안에 이미 있어요: 떠 있는 버튼이 '다음 쪽'을 가려서 숨겨요 */
 body:has(.kjtools) .inkdock{display:none!important}
 @media (max-width:700px){.vcjudge{bottom:calc(100px + env(safe-area-inset-bottom,0px))}}
+/*V2START*/
+.cx2{--mg:0px;max-width:1240px;margin:0 auto}
+.cx2.mgon{--mg:clamp(200px,29%,340px)}
+.cx2head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:14px}
+.cx2head h1{margin:4px 0 0}.cx2head .small{margin:0}
+.cx2nav{position:sticky;top:var(--cxtop,56px);z-index:12;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 0;margin-bottom:10px;background:var(--desk,var(--paper))}
+.cx2nav::-webkit-scrollbar{display:none}
+.cx2nav a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:8px;color:var(--mute);font-weight:650;font-size:15px;text-decoration:none}
+.cx2nav a.on{background:var(--ink);color:var(--sheet,var(--surface))}
+.cx2nav .btn{margin-left:auto;flex:none}
+.cxsec{position:relative;background:var(--sheet,var(--surface));border-radius:12px;margin:0 0 14px;padding:26px 0;scroll-margin-top:calc(var(--cxtop,56px) + 64px);overflow:clip}
+.cxr{display:grid;grid-template-columns:minmax(0,1fr) var(--mg);position:relative;z-index:1}
+.cxr>.cxm{padding:0 clamp(18px,3.2vw,38px);min-width:0}
+.cxr>.cxmg{display:none;min-height:34px}.mgon .cxr>.cxmg{display:block}
+.mgon .cxsec::before{content:"";position:absolute;top:0;bottom:0;right:0;width:var(--mg);border-left:1.5px solid color-mix(in srgb,#cf2b45 38%,var(--line));background-image:repeating-linear-gradient(to bottom,transparent 0 35px,var(--line) 35px 36px)}
+.cxsec h2.cxst{font-size:23px;margin:0 0 14px;letter-spacing:-.03em}
+.cxsec .cxh{font-size:19px;margin:26px 0 10px;padding:0;border:0}
+.cxsec .cxsub{font-size:17.5px;margin:24px 0 10px;font-weight:750}
+.cxcore{font-size:clamp(20px,2.3vw,25px);line-height:1.55;font-weight:700;letter-spacing:-.03em;margin:0 0 6px}
+.cxcore span{background:linear-gradient(transparent 58%,var(--marker,#ffe88a) 58% 94%,transparent 94%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+[data-theme="dark"] .cxcore span{background:linear-gradient(transparent 58%,rgba(232,198,46,.36) 58% 94%,transparent 94%)}
+.cxgl{margin:16px 0 0;padding:0;list-style:none}.cxgl li{padding:11px 0;border-top:1px solid var(--line);line-height:1.65;font-size:16px}
+.cx2 .cxp{font-size:16.5px;line-height:1.8;margin:0 0 12px}
+.cx2 .cxtable{font-size:15.5px;margin:8px 0 14px}.cx2 .cxtable th,.cx2 .cxtable td{border:0;border-bottom:1px solid var(--line);padding:10px 12px 10px 0;line-height:1.6}.cx2 .cxtable th{background:none;color:var(--mute);font-size:14px;font-weight:650;border-bottom:1.5px solid var(--ink)}
+.cx2 .cxtable td:first-child{font-weight:650}
+.cxsteps{list-style:none;margin:8px 0 16px;padding:0}
+.cxsteps li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 16px;padding:13px 0;border-top:1px solid var(--line)}
+.cxsteps li:first-child{border-top:1.5px solid var(--ink)}
+.cxsteps .s{font-weight:700;color:var(--mute);font-size:14.5px;padding-top:2px;font-variant-numeric:tabular-nums}
+.cxsteps b{display:block;font-size:16.5px}.cxsteps p{margin:3px 0 0;line-height:1.7;font-size:16px}
+.cxtraps{list-style:none;margin:8px 0 16px;padding:0;display:grid;gap:10px}
+.cxtraps li{padding:14px 16px;border-radius:10px;background:var(--sunken)}
+.cxtraps b{font-size:16.5px}.cxtraps p{margin:5px 0 0;font-size:15.5px;line-height:1.65}
+.cxtraps .w{color:var(--mute)}
+.cxtraps .f::before{content:"거르는 법";font-weight:700;margin-right:8px}
+.cxtraps .w::before{content:"끌리는 까닭";font-weight:650;margin-right:8px}
+.cxcheck{list-style:none;margin:8px 0 4px;padding:0}
+.cxcheck label{display:flex;gap:12px;align-items:center;min-height:44px;font-size:16px;cursor:pointer}
+.cxcheck input{appearance:none;-webkit-appearance:none;flex:none;width:24px!important;height:24px!important;border-radius:50%!important;border:1.8px solid var(--line2);margin:0}
+.cxcheck input:checked{background:var(--ink);box-shadow:inset 0 0 0 4px var(--sheet,var(--surface))}
+.cx2 .cxnote{font-size:15.5px;line-height:1.7;padding:14px 16px;border-radius:10px}
+.cx2 .cxex{border:0;border-radius:10px;background:var(--sunken);padding:18px 20px;margin:12px 0 18px}
+.cx2 .cxext,.cx2 .cxexq{font-size:16.5px;line-height:1.75}.cx2 .cxexq{font-weight:650;white-space:pre-line}
+.cx2 .cxnoteln{font-size:15.5px;line-height:1.7;display:flex;gap:10px}.cx2 .cxnoteln .cxn{flex:none;background:transparent;border:1.5px solid var(--line2);color:var(--ink2);width:24px;height:24px;margin-top:2px}
+.cx2 .cxnoteln .cxn:empty{display:none}.cx2 .cxnoteln.a .cxn{background:var(--ok);border-color:var(--ok);color:#fff}
+.cxscore{display:flex;align-items:baseline;gap:8px 22px;flex-wrap:wrap;margin:0 0 14px}
+.cxscore .n{font-size:44px;font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.cxscore .d{display:flex;gap:6px;flex-wrap:wrap}.cxscore .d i{width:16px;height:16px;border-radius:50%;border:1.8px solid var(--line2)}.cxscore .d i.ok{background:var(--ink);border-color:var(--ink)}
+.cxpsg{margin:0 0 12px}.cxpsg summary{cursor:pointer;font-weight:650;min-height:40px;display:flex;align-items:center}.cxpsg div{font-size:16px;line-height:1.8;white-space:pre-line}
+.cxpsg mark{background:none;color:inherit}[data-done] .cxpsg mark{background:var(--marker-soft,#fff3b8)}
+.cxpad .lnote{margin:0}.cxpad .lnotepad{min-height:460px;border:0;border-radius:0;background-color:transparent}
+@media (max-width:700px){.cxsteps li{grid-template-columns:minmax(0,1fr)}.cxsec{padding:20px 0}.cx2 .cxtable{font-size:15px}.cx2nav{--cxtop:0px}.cx2.mgon{--mg:0px}.mgon .cxr>.cxmg,.mgon .cxsec::before{display:none}.cx2nav .btn{display:none}}
+.mgon .cxsec.cxpad::before{display:none}
+.v2rail,.v2back{display:none}
+.uistyle .sw.v2{background:#e6e9ec!important}.uistyle .sw.v2 i{background:#15171a!important;border:0!important;box-shadow:none!important}.uistyle .sw.v2 i.a{background:#ffe04a!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"]{--desk:#e6e9ec; --sheet:#ffffff; --marker:#ffe04a; --marker-soft:#fff6c9; --rule:#d5dadf; --rule2:#b9c0c8;--paper:var(--desk); --surface:var(--sheet); --sunken:#f1f3f5; --ink:#15171a; --ink2:#33383f; --mute:#626a74;--line:var(--rule); --line2:var(--rule2); --edge:var(--rule); --glass:var(--sheet); --glass2:var(--sheet);--shadow:none; --lift:none; --btn:#15171a; --btn-ink:#ffffff; --rail:84px;--k-r:#1f57d6; --k-l:#0b7468; --k-s:#cf2b45; --k-w:#6b3fc9; --k-v:#2f7a22;--r1:8px; --r2:10px; --r3:12px; --r4:14px; --r:12px;}
+:root:root:root:root:root:root:root:root[data-ui="v2"][data-theme="dark"]{--desk:#101215; --sheet:#1a1d21; --marker:#e8c62e; --marker-soft:rgba(232,198,46,.16); --rule:#2c3137; --rule2:#474e57;--sunken:#22262b; --ink:#eef0f2; --ink2:#cdd2d8; --mute:#969ea8; --btn:#eef0f2; --btn-ink:#101215;--k-r:#7fa6ff; --k-l:#4cc9b8; --k-s:#ff8496; --k-w:#b59bff; --k-v:#7fce6c;}
+:root:root:root:root:root:root:root:root[data-ui="v2"] body{background:var(--desk)!important;color:var(--ink);letter-spacing:-.014em}
+:root:root:root:root:root:root:root:root[data-ui="v2"] h1{font-weight:800;letter-spacing:-.036em;line-height:1.18}
+:root:root:root:root:root:root:root:root[data-ui="v2"] h2{font-weight:750;letter-spacing:-.03em}
+:root:root:root:root:root:root:root:root[data-ui="v2"] h3{font-weight:700;letter-spacing:-.024em}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .mono,:root:root:root:root:root:root:root:root[data-ui="v2"] b.mono,:root:root:root:root:root:root:root:root[data-ui="v2"] .kpi .v{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .mascot,:root:root:root:root:root:root:root:root[data-ui="v2"] .lnbmas,:root:root:root:root:root:root:root:root[data-ui="v2"] .mwrap,:root:root:root:root:root:root:root:root[data-ui="v2"] .h2coin,:root:root:root:root:root:root:root:root[data-ui="v2"] .hmbgic,:root:root:root:root:root:root:root:root[data-ui="v2"] .xmdeco{display:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] ::selection{background:var(--marker);color:#15171a}
+:root:root:root:root:root:root:root:root[data-ui="v2"] :focus-visible{outline:3px solid color-mix(in srgb,var(--marker) 70%,var(--ink));outline-offset:2px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2rail{display:none}
+@media (min-width:701px){
+:root:root:root:root:root:root:root:root[data-ui="v2"] .shell{padding-left:calc(var(--rail) + env(safe-area-inset-left,0px));grid-template-columns:248px minmax(0,1fr)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2rail{display:flex;flex-direction:column;gap:2px;position:fixed;left:0;top:0;bottom:0;z-index:42;width:calc(var(--rail) + env(safe-area-inset-left,0px));padding:calc(14px + env(safe-area-inset-top,0px)) 8px calc(12px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px));background:var(--sheet);border-right:1px solid var(--rule);overflow-y:auto;scrollbar-width:none}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2rail::-webkit-scrollbar{display:none}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2rail a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;border-radius:10px;color:var(--mute);text-decoration:none;font-size:12.5px;font-weight:650;letter-spacing:-.02em}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2rail a .i{width:23px;height:23px;stroke-width:1.7}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2rail a:hover{color:var(--ink);background:var(--sunken)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2rail a[aria-current="page"]{color:var(--ink)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2rail a[aria-current="page"] .i{stroke-width:2.1}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2rail a[aria-current="page"] span{background:linear-gradient(transparent 38%,var(--marker) 38% 92%,transparent 92%);padding:0 5px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2rail .sp{flex:1}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .btabs{display:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] main{padding-bottom:64px!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .lnb .brand,:root:root:root:root:root:root:root:root[data-ui="v2"] .lnb .secsw{display:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .topbar .hmbtn,:root:root:root:root:root:root:root:root[data-ui="v2"] .topbar .gear,:root:root:root:root:root:root:root:root[data-ui="v2"] .topbar .envchip{display:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] body:not(.testing) .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] body.nolnb .shell{grid-template-columns:0 minmax(0,1fr)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] body.nolnb .lnb{visibility:hidden;padding:0;border:0}
+:root:root:root:root:root:root:root:root[data-ui="v2"] body.nolnb .navtoggle{display:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] body.navmin .shell{grid-template-columns:0 minmax(0,1fr)}
+}
+@media (min-width:701px) and (max-width:900px){
+:root:root:root:root:root:root:root:root[data-ui="v2"] .shell{grid-template-columns:minmax(0,1fr);--rail:76px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2rail{--rail:76px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .lnb{left:calc(76px + env(safe-area-inset-left,0px))!important;z-index:41;transform:translateX(calc(-100% - 90px))}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .lnb.open{transform:none}
+:root:root:root:root:root:root:root:root[data-ui="v2"] body.nolnb .lnb{visibility:visible;padding:16px 12px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] body.nolnb .menubtn{display:none!important}
+}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2back{display:none}
+@media (min-width:701px){
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2back{display:inline-grid;place-items:center;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2back .i{width:22px;height:22px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2back:hover{background:var(--sheet)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2back[hidden]{display:none}
+}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .lnb{background:var(--desk);border-right:1px solid var(--rule);padding:calc(16px + env(safe-area-inset-top,0px)) 12px 18px}
+@media (max-width:900px){
+:root:root:root:root:root:root:root:root[data-ui="v2"] .lnb{background:var(--sheet)}
+}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .nl{border-radius:6px;font-weight:550;color:var(--ink2);min-height:40px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .nl:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .nl .ic{background:transparent!important;box-shadow:none!important;color:var(--mute)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .nl[aria-current="page"]{background:var(--marker);color:#15171a;font-weight:750;box-shadow:none}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .nl[aria-current="page"] *{color:#15171a!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .nl.sub{border-left:0!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .nl .cnt,:root:root:root:root:root:root:root:root[data-ui="v2"] .navgrp .gn{background:transparent!important;color:var(--mute);font-variant-numeric:tabular-nums;font-weight:600}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .navgrp>.gh{color:var(--mute);font-weight:700;font-size:13px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .lvsw a,:root:root:root:root:root:root:root:root[data-ui="v2"] .rdlv a{border-radius:8px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .lnbfoot{color:var(--mute)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .topbar{background:var(--desk)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:0!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .topbar .crumb{font-size:14.5px;color:var(--mute)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .topbar .crumb b{color:var(--ink);font-weight:700}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .themebtn,:root:root:root:root:root:root:root:root[data-ui="v2"] .navtoggle,:root:root:root:root:root:root:root:root[data-ui="v2"] .menubtn{border-radius:8px;color:var(--ink2)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .themebtn:hover,:root:root:root:root:root:root:root:root[data-ui="v2"] .navtoggle:hover,:root:root:root:root:root:root:root:root[data-ui="v2"] .menubtn:hover{background:var(--sheet)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .quietbtn[aria-pressed="true"]{background:var(--marker)!important;color:#15171a!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .panel,:root:root:root:root:root:root:root:root[data-ui="v2"] .card,:root:root:root:root:root:root:root:root[data-ui="v2"] .tile,:root:root:root:root:root:root:root:root[data-ui="v2"] .hmcard,:root:root:root:root:root:root:root:root[data-ui="v2"] .vcday{background:var(--sheet)!important;border:0!important;border-radius:12px;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .panel:hover,:root:root:root:root:root:root:root:root[data-ui="v2"] .tile:hover{border-color:transparent;transform:none}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .panel .panel,:root:root:root:root:root:root:root:root[data-ui="v2"] .panel .card{background:var(--sunken)!important;border-radius:10px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .cathead h1,:root:root:root:root:root:root:root:root[data-ui="v2"] .pagehead h1{font-size:clamp(25px,3.4vw,34px);background:none!important;-webkit-text-fill-color:currentColor;color:var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .cathead p,:root:root:root:root:root:root:root:root[data-ui="v2"] .pagehead p{color:var(--mute);font-size:15.5px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .badge{background:transparent!important;border:0!important;color:var(--mute)!important;padding:0!important;font-weight:650;font-size:14px;box-shadow:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .mtag,:root:root:root:root:root:root:root:root[data-ui="v2"] .chip{border-radius:5px!important;background:var(--sunken)!important;border:0!important;color:var(--ink2)!important;font-weight:650;box-shadow:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .btn{border-radius:8px;border:1px solid var(--rule2);background:var(--sheet);color:var(--ink);font-weight:650;box-shadow:none!important;text-shadow:none!important;transition:background .12s,border-color .12s,transform .08s}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .btn:hover{border-color:var(--ink);background:var(--sheet);filter:none}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .btn:active{transform:scale(.975)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .btn.primary,:root:root:root:root:root:root:root:root[data-ui="v2"] .welcome .btn:first-child{background:var(--btn)!important;border-color:var(--btn)!important;color:var(--btn-ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .btn.primary:hover{background:color-mix(in srgb,var(--btn) 86%,var(--sheet))!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .btn.quiet{background:transparent;border-color:transparent;color:var(--ink2)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .btn.quiet:hover{background:var(--sunken);border-color:transparent}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--rule))}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .btn:disabled{opacity:.38}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcchip{border-radius:8px;border:1px solid var(--rule2);background:var(--sheet);color:var(--ink);box-shadow:none!important;font-weight:650}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcchip[aria-pressed="true"]{background:var(--marker)!important;border-color:var(--marker)!important;color:#15171a!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .secsw,:root:root:root:root:root:root:root:root[data-ui="v2"] .vtabs{background:transparent!important;border:0!important;border-bottom:1px solid var(--rule2)!important;border-radius:0!important;padding:0!important;box-shadow:none!important;gap:0!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .secsw a,:root:root:root:root:root:root:root:root[data-ui="v2"] .vtabs a{background:transparent!important;border-radius:0!important;color:var(--mute)!important;font-weight:650;box-shadow:none!important;padding:11px 6px!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .secsw a[aria-selected="true"],:root:root:root:root:root:root:root:root[data-ui="v2"] .vtabs a[aria-selected="true"],:root:root:root:root:root:root:root:root[data-ui="v2"] .secsw a[aria-current="page"]{color:var(--ink)!important;font-weight:800;background:linear-gradient(transparent 48%,var(--marker) 48% 78%,transparent 78%) center/calc(100% - 26px) 100% no-repeat!important;box-shadow:inset 0 -2px 0 var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"][data-theme="dark"] .secsw a[aria-selected="true"],:root:root:root:root:root:root:root:root[data-ui="v2"][data-theme="dark"] .vtabs a[aria-selected="true"]{background:linear-gradient(transparent 48%,rgba(232,198,46,.38) 48% 78%,transparent 78%) center/calc(100% - 26px) 100% no-repeat!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlrate,:root:root:root:root:root:root:root:root[data-ui="v2"] .seg{background:transparent!important;border:1px solid var(--rule2)!important;border-radius:8px!important;padding:2px!important;box-shadow:none!important;gap:1px!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlrate button,:root:root:root:root:root:root:root:root[data-ui="v2"] .seg button{border-radius:6px!important;color:var(--mute)!important;font-weight:650;box-shadow:none!important;background:transparent!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlrate button[aria-pressed="true"],:root:root:root:root:root:root:root:root[data-ui="v2"] .seg button[aria-pressed="true"],:root:root:root:root:root:root:root:root[data-ui="v2"] .seg [aria-selected="true"]{background:var(--btn)!important;color:var(--btn-ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] input:not([type=checkbox]):not([type=radio]):not([type=range]),:root:root:root:root:root:root:root:root[data-ui="v2"] textarea,:root:root:root:root:root:root:root:root[data-ui="v2"] select{border-radius:8px;border-color:var(--rule2);background-color:var(--sheet);box-shadow:none}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcsbar input{border:0!important;background:var(--sheet)!important;border-radius:12px!important;min-height:52px;padding-inline:18px!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .welcome{background:transparent!important;padding:6px 0 10px!important;display:flex!important;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .welcome h1{font-size:clamp(28px,4vw,42px)!important;color:var(--ink)!important;background:none!important;-webkit-text-fill-color:currentColor}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .welcome p{color:var(--mute)!important;max-width:56ch;margin-top:8px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .welcome .row{margin:0!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .welcome .btn{min-height:46px;padding-inline:18px;font-size:15.5px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .welcome .btn+.btn{background:var(--sheet)!important;color:var(--ink)!important;border:1px solid var(--rule2)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .kpis,:root:root:root:root:root:root:root:root[data-ui="v2"] .vkpis{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;background:var(--sheet);border-radius:12px;overflow:hidden}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .kpis>.kpi,:root:root:root:root:root:root:root:root[data-ui="v2"] .vkpis>div{background:transparent!important;border:0!important;border-left:1px solid var(--rule)!important;border-radius:0!important;padding:18px 20px!important;box-shadow:none!important;color:var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .kpis>.kpi:first-child,:root:root:root:root:root:root:root:root[data-ui="v2"] .vkpis>div:first-child{border-left:0!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .kpi .k,:root:root:root:root:root:root:root:root[data-ui="v2"] .vkpis .k{color:var(--mute)!important;font-size:13.5px;font-weight:650}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .kpi .v,:root:root:root:root:root:root:root:root[data-ui="v2"] .vkpis .v{font-size:38px!important;font-weight:800;letter-spacing:-.045em;line-height:1.1!important;margin:6px 0 4px!important;color:var(--ink)!important;background:none!important;-webkit-text-fill-color:currentColor}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .kpi .s,:root:root:root:root:root:root:root:root[data-ui="v2"] .vkpis .s{color:var(--mute)!important;font-size:13px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .kpi::before,:root:root:root:root:root:root:root:root[data-ui="v2"] .kpi::after,:root:root:root:root:root:root:root:root[data-ui="v2"] .vkpis>div::before,:root:root:root:root:root:root:root:root[data-ui="v2"] .vkpis>div::after{display:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .kpi .coin,:root:root:root:root:root:root:root:root[data-ui="v2"] .vkpis .coin,:root:root:root:root:root:root:root:root[data-ui="v2"] .tcoin{display:none!important}
+@media (max-width:700px){
+:root:root:root:root:root:root:root:root[data-ui="v2"] .kpis,:root:root:root:root:root:root:root:root[data-ui="v2"] .vkpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .kpis>.kpi:nth-child(odd),:root:root:root:root:root:root:root:root[data-ui="v2"] .vkpis>div:nth-child(odd){border-left:0!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .kpis>.kpi:nth-child(n+3),:root:root:root:root:root:root:root:root[data-ui="v2"] .vkpis>div:nth-child(n+3){border-top:1px solid var(--rule)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .kpi .v,:root:root:root:root:root:root:root:root[data-ui="v2"] .vkpis .v{font-size:30px!important}
+}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .board,:root:root:root:root:root:root:root:root[data-ui="v2"] .bbook .board{background:transparent!important;padding:0!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .board .cell,:root:root:root:root:root:root:root:root[data-ui="v2"] .bbook .cell{min-width:36px;height:26px;border-radius:999px!important;border:1.6px solid var(--rule2)!important;background-color:transparent;color:var(--mute)!important;font-weight:700;font-size:11.5px;box-shadow:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .board .cell.on,:root:root:root:root:root:root:root:root[data-ui="v2"] .bbook .cell.on{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--sheet)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .board .cell:hover{border-color:var(--ink)!important;color:var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .board .cell.on:hover{color:var(--sheet)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .bbook .hmic{display:none}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .bchip{background:var(--sunken)!important;border:0!important;border-radius:5px!important;color:var(--ink2)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .bchip.full{background:var(--ink)!important;color:var(--sheet)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .brow.full b,:root:root:root:root:root:root:root:root[data-ui="v2"] .brow.full{color:var(--ink)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .cd{background:transparent!important;border:0!important;border-radius:8px!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .cd.has{background:var(--sunken)!important;font-weight:750}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .cd.today,:root:root:root:root:root:root:root:root[data-ui="v2"] .cd[aria-current]{background:var(--marker)!important;color:#15171a!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .cd.today *{color:#15171a!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .tile{border:1px solid var(--rule)!important;background:transparent!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .tile:hover{border-color:var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px 40px;align-items:end;margin:4px 0 22px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2date{margin:0 0 6px;color:var(--mute);font-weight:650;font-size:16px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2hero h1{margin:0;font-size:clamp(32px,5.2vw,54px);letter-spacing:-.05em;line-height:1.08}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2hero h1 mark{background:linear-gradient(transparent 52%,var(--marker) 52% 90%,transparent 90%);color:inherit;padding:0 .08em;margin:0 -.04em}
+:root:root:root:root:root:root:root:root[data-ui="v2"][data-theme="dark"] .v2hero h1 mark{background:linear-gradient(transparent 52%,rgba(232,198,46,.4) 52% 90%,transparent 90%)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2week{display:grid;grid-template-columns:repeat(7,38px);gap:6px 8px;justify-items:center}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2week span{font-size:13px;color:var(--mute);font-weight:650}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2week i{width:32px;height:32px;border-radius:50%;border:1.8px solid var(--rule2);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2week i.on{background:var(--ink);border-color:var(--ink);color:var(--sheet)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2week i.td{box-shadow:0 0 0 4px var(--marker)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2week i.fu{border-style:dashed}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2week p{grid-column:1/-1;justify-self:end;margin:4px 0 0;font-size:13.5px;color:var(--mute)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2next{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:20px 22px;background:var(--ink);color:var(--sheet);border-radius:12px;text-decoration:none}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2next b{display:block;font-size:20px;letter-spacing:-.03em}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2next small{display:block;margin-top:3px;font-size:15px;opacity:.72}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2next em{font-style:normal;font-weight:750;background:var(--marker);color:#15171a;border-radius:8px;padding:12px 20px}
+@media (max-width:760px){
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2hero{grid-template-columns:minmax(0,1fr)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2week{justify-content:start}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .v2week p{justify-self:start}
+}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .hmplan h2,:root:root:root:root:root:root:root:root[data-ui="v2"] .hmact h2,:root:root:root:root:root:root:root:root[data-ui="v2"] .hmboard h2{font-size:20px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .pldays{gap:8px!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .plday{border-radius:50%!important;width:38px!important;min-width:38px!important;height:38px!important;border:1.6px solid var(--rule2)!important;background:transparent!important;color:var(--mute)!important;box-shadow:none!important;font-variant-numeric:tabular-nums}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .plday.miss{color:var(--bad)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .plday.done,:root:root:root:root:root:root:root:root[data-ui="v2"] .plday.full,:root:root:root:root:root:root:root:root[data-ui="v2"] .plday.ok{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--sheet)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .plday.today{background:var(--marker)!important;border-color:var(--marker)!important;color:#15171a!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .plday[aria-selected="true"]{outline:2px solid var(--ink);outline-offset:2px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .plitems{gap:0!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .plitems li{border:0!important;border-top:1px solid var(--rule)!important;border-radius:0!important;background:transparent!important;padding:13px 4px!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .plitems li::before{display:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .plitems input[type=checkbox]{appearance:none;-webkit-appearance:none;width:26px!important;height:26px!important;border-radius:50%;border:1.8px solid var(--rule2);background:transparent;cursor:pointer;flex:none}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .plitems input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 4px var(--sheet)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .hmbg{padding:18px 20px!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .hmcard{padding:18px 20px!important;border-top:4px solid var(--sc)!important;border-radius:4px 4px 12px 12px!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .hmcard .hmic{display:none}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .hmcard h2{font-size:19px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .hmtoday{background:var(--marker)!important;color:#15171a!important;border-radius:5px!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .hbtab{border-radius:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .hbtab[aria-selected="true"]{box-shadow:inset 0 -3px 0 var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .hmc{border-radius:50%!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlmodes{gap:12px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlmode{border:1.6px solid transparent!important;transition:border-color .12s;padding:20px!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlmode:hover{border-color:var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlmode b{font-size:19px;color:var(--ink)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlmode b .i{color:var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlsetvoc{border:0!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlsvtr>li{background:var(--sunken)!important;border-radius:10px!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlsvprog i{background:var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .cxsay,:root:root:root:root:root:root:root:root[data-ui="v2"] .vcosay,:root:root:root:root:root:root:root:root[data-ui="v2"] .vnsay,:root:root:root:root:root:root:root:root[data-ui="v2"] [data-say]{filter:grayscale(1)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlhbar i{background:var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .wbar{background:var(--ink)!important;color:var(--sheet)!important;border-radius:12px!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"][data-theme="dark"] .wbar{background:var(--sheet)!important;color:var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .wbar .btn{background:transparent!important;color:inherit!important;border-color:color-mix(in srgb,currentColor 35%,transparent)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .wbar .btn.primary{background:var(--marker)!important;border-color:var(--marker)!important;color:#15171a!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rldots button{border-radius:8px!important;border:1px solid var(--rule2)!important;background:var(--sheet)!important;color:var(--mute)!important;box-shadow:none!important;font-weight:650;font-variant-numeric:tabular-nums}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rldots button.ok{color:var(--ink)!important;border-color:var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rldots button.on{background:var(--marker)!important;border-color:var(--marker)!important;color:#15171a!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlopt{border:1px solid var(--rule)!important;border-radius:10px!important;background:var(--sheet)!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlopt:hover{border-color:var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlL{border-radius:50%!important;width:28px!important;height:28px!important;min-width:28px;border:1.6px solid var(--rule2)!important;background:transparent!important;color:var(--ink2)!important;box-shadow:none!important;font-weight:750;display:grid!important;place-items:center}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlopt:has(input:checked),:root:root:root:root:root:root:root:root[data-ui="v2"] .rlopt.sel{border-color:var(--ink)!important;background:var(--sheet)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlopt:has(input:checked) .rlL,:root:root:root:root:root:root:root:root[data-ui="v2"] .rlopt.sel .rlL{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--sheet)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlopt.ok{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 9%,var(--sheet))!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlopt.ok .rlL{background:var(--ok)!important;border-color:var(--ok)!important;color:#fff!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlopt.bad{border-color:var(--bad)!important;background:color-mix(in srgb,var(--bad) 8%,var(--sheet))!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlopt.bad .rlL{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlqty{border-radius:5px!important;background:var(--sunken)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlqn{color:var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlpsg,:root:root:root:root:root:root:root:root[data-ui="v2"] .rllisten,:root:root:root:root:root:root:root:root[data-ui="v2"] .rlcw{padding:22px 24px!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcart{background:var(--sunken)!important;box-shadow:none!important;border:0!important;border-radius:16px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcw{letter-spacing:-.05em!important;font-weight:800;color:var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcfkr{color:var(--ink)!important;font-weight:700}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcjudge{background:var(--desk)!important;border:0!important;border-radius:14px!important;box-shadow:0 -10px 18px -6px var(--desk)!important;padding:8px 0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcjudge .btn{min-height:54px;font-size:16px;background:var(--sheet)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcjudge .vcyes{background:var(--btn)!important;border-color:var(--btn)!important;color:var(--btn-ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcsyn .chip,:root:root:root:root:root:root:root:root[data-ui="v2"] .vcsynl span{border-radius:5px!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcprog .bar{height:6px;background:var(--rule)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcprog .bar i,:root:root:root:root:root:root:root:root[data-ui="v2"] .bar i,:root:root:root:root:root:root:root:root[data-ui="v2"] .progrow .bar i{background:var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vctx mark,:root:root:root:root:root:root:root:root[data-ui="v2"] .vcex b{background:var(--marker-soft);color:inherit}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcday{border:1px solid var(--rule)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] table.hist th{color:var(--mute);font-weight:650;border-color:var(--rule)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] table.hist td{border-color:var(--rule)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .wnbt i{background:var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .scrim .modal{border-radius:16px!important;box-shadow:0 30px 70px -20px rgba(0,0,0,.35)!important;border:0!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .toast{border-radius:10px;background:var(--ink)!important;color:var(--sheet)!important;box-shadow:none!important;border:0!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .inkdk-t{box-shadow:0 2px 10px rgba(0,0,0,.16)!important}
+@media (max-width:700px){
+:root:root:root:root:root:root:root:root[data-ui="v2"] .btabs .lg{background:var(--sheet)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--rule)!important;box-shadow:0 6px 20px -8px rgba(0,0,0,.28)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .btpill>a[aria-current="page"]{background:var(--marker)!important;color:#15171a!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .msecsw{background:transparent!important;border:0!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .msecsw a[aria-selected="true"]{background:linear-gradient(transparent 48%,var(--marker) 48% 82%,transparent 82%) center/calc(100% - 16px) 100% no-repeat!important;color:var(--ink)!important;box-shadow:none!important;font-weight:800}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .welcome .row{width:100%}
+}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .topbar .themebtn:not(.quietbtn){margin-left:auto}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .topbar .crumb{flex:0 1 auto}
+@media (min-width:701px){
+:root:root:root:root:root:root:root:root[data-ui="v2"] main{padding-top:18px!important}
+}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .bsub,:root:root:root:root:root:root:root:root[data-ui="v2"] .board .bsub{background:transparent!important;padding:6px 0 0!important;border:0!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .board .cell:not(.on){--sc:var(--marker)}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcsyns>*,:root:root:root:root:root:root:root:root[data-ui="v2"] .vcsyn>*,:root:root:root:root:root:root:root:root[data-ui="v2"] .vcsyn b,:root:root:root:root:root:root:root:root[data-ui="v2"] .vcsynk{border-radius:5px!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .wnbt{background:var(--sunken)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcfilt{border:0!important;padding:0!important;gap:4px!important;flex-wrap:wrap;background:transparent!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcfilt button{border:1px solid var(--rule2)!important;border-radius:999px!important;padding-inline:13px!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .vcfilt button[aria-pressed="true"]{border-color:var(--btn)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .welcome>div:first-child{flex:1 1 380px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .lnb .nl[href="#settings"],:root:root:root:root:root:root:root:root[data-ui="v2"] .lnb .nl[href="#start"]{display:none}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .tsk,:root:root:root:root:root:root:root:root[data-ui="v2"] .cxtag{background:var(--sunken)!important;color:var(--ink2)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .crumbback,:root:root:root:root:root:root:root:root[data-ui="v2"] .vcback{color:var(--mute)}
+@media (min-width:701px){
+:root:root:root:root:root:root:root:root[data-ui="v2"] .crumbback{display:none}
+}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .brow .bl{color:var(--ink)!important}
+@media (min-width:701px){
+:root:root:root:root:root:root:root:root[data-ui="v2"] .cathead>div>a.small:first-child{display:none}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .cathead h1{margin-top:0!important}
+}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .inkdk-t b{font-size:14.5px;font-weight:700;color:var(--ink)}
+@media (max-width:700px){
+:root:root:root:root:root:root:root:root[data-ui="v2"] .topbar .mbrand,:root:root:root:root:root:root:root:root[data-ui="v2"] .topbar .hmbtn,:root:root:root:root:root:root:root:root[data-ui="v2"] .topbar .envchip{display:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .topbar .crumb{min-width:0;flex:1 1 0!important;width:auto!important;order:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .topbar .themebtn:not(.quietbtn){margin-left:0}
+}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .cxsum{background:var(--sheet)!important;border:0!important;border-radius:12px!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .cxsum .h2coin{display:none}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .cxsumh a{color:var(--ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlvsw a{background:transparent!important;border:1px solid var(--rule2)!important;border-radius:8px!important;color:var(--mute)!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlvsw a[aria-selected="true"]{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--sheet)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlvsw a[aria-selected="true"] *{color:inherit!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .cxk{background:transparent!important;color:var(--mute)!important;border:0!important;padding:0!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .cxlink{background:transparent!important;border-radius:0!important;border-top:1px solid var(--rule);padding:14px 0 6px!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .cxch{border-radius:8px!important;min-height:40px}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .cxch.read,:root:root:root:root:root:root:root:root[data-ui="v2"] .cxlink.read{background:var(--marker-soft)!important}
+@media (min-width:701px){
+:root:root:root:root:root:root:root:root[data-ui="v2"][data-theme="dark"] .v2rail a[aria-current="page"] span{background:linear-gradient(transparent 38%,rgba(232,198,46,.42) 38% 92%,transparent 92%)}
+}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .rlhbar,:root:root:root:root:root:root:root:root[data-ui="v2"] .bar{background-color:var(--rule)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .uistyle button[aria-pressed="true"]{border-color:var(--ink)!important;background:var(--sheet)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .btabs.runctl .bt-next{background:var(--btn)!important;color:var(--btn-ink)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .li[aria-selected="true"]{background:var(--marker-soft)!important}
+:root:root:root:root:root:root:root:root[data-ui="v2"] .li[role="option"][aria-selected="true"]>:first-child{background:var(--ink)!important;color:var(--sheet)!important}
+/*V2END*/
 </style>
 </head>
 <body>
@@ -2398,10 +2725,11 @@ body:has(.kjtools) .inkdock{display:none!important}
 <script>(function(){const l=document.querySelector('link[rel=apple-touch-icon]'),i=document.querySelector('#splash .sp-ic');if(l&&i)i.src=l.href;else if(i)i.remove()})()</script>
 <script>(function(){const b=document.querySelector('#splash .sp-snow');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;let h='';for(let i=0;i<40;i++){const z=2+Math.random()*4;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;opacity:${(.4+Math.random()*.5).toFixed(2)};--dx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${(5+Math.random()*7).toFixed(1)}s;animation-delay:-${(Math.random()*10).toFixed(1)}s"></i>`}b.innerHTML=h})()</script>
 <div class="shell">
+  <nav class="v2rail" id="v2rail" aria-label="과목"></nav>
   <aside class="lnb" id="lnb" aria-label="메뉴"></aside>
   <div class="lnbscrim" id="lnbscrim"></div>
   <div class="content">
-    <header class="topbar"><button class="menubtn" id="menubtn" aria-label="메뉴 열기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="navtoggle" id="navtoggle" aria-label="메뉴 접기/펼치기" title="메뉴 접기/펼치기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="mbrand"><span class="mk">iBT</span></span><div class="crumb" id="crumb"></div><span class="envchip" id="env"></span><button class="themebtn" id="themebtn" type="button" title="화면 모드 바꾸기" aria-label="화면 모드 바꾸기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M12 20.4a8.4 8.4 0 0 0 0-16.8z" fill="currentColor" stroke="none"/></svg></button><button class="themebtn quietbtn" id="quietbtn" type="button" aria-label="조용히 모드"></button><a class="gear" href="#settings" aria-label="설정"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8.4"/><path d="M12 2.4v2.4M12 19.2v2.4M19.8 7.8l-2.1 1.2M6.3 15l-2.1 1.2M19.8 16.2l-2.1-1.2M6.3 9 4.2 7.8"/></svg></a><nav class="msecsw" id="msecsw" aria-label="영역 선택"><a href="#rd" data-s="r">Reading</a><a href="#ls" data-s="l">Listening</a><a href="#home" data-s="s">Speaking</a><a href="#w" data-s="w">Writing</a><a href="#vc" data-s="v">Vocab</a></nav></header>
+    <header class="topbar"><button class="v2back" id="v2back" type="button" aria-label="이전 화면" title="이전 화면"></button><button class="menubtn" id="menubtn" aria-label="메뉴 열기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="navtoggle" id="navtoggle" aria-label="메뉴 접기/펼치기" title="메뉴 접기/펼치기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="mbrand"><span class="mk">iBT</span></span><div class="crumb" id="crumb"></div><span class="envchip" id="env"></span><button class="themebtn" id="themebtn" type="button" title="화면 모드 바꾸기" aria-label="화면 모드 바꾸기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M12 20.4a8.4 8.4 0 0 0 0-16.8z" fill="currentColor" stroke="none"/></svg></button><button class="themebtn quietbtn" id="quietbtn" type="button" aria-label="조용히 모드"></button><a class="gear" href="#settings" aria-label="설정"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8.4"/><path d="M12 2.4v2.4M12 19.2v2.4M19.8 7.8l-2.1 1.2M6.3 15l-2.1 1.2M19.8 16.2l-2.1-1.2M6.3 9 4.2 7.8"/></svg></a><nav class="msecsw" id="msecsw" aria-label="영역 선택"><a href="#rd" data-s="r">Reading</a><a href="#ls" data-s="l">Listening</a><a href="#home" data-s="s">Speaking</a><a href="#w" data-s="w">Writing</a><a href="#vc" data-s="v">Vocab</a></nav></header>
     <main id="view"></main>
     <nav class="btabs" aria-label="하단 메뉴">
       <a href="#home" data-tab="home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="2.7" width="6" height="11.1" rx="3"/><path d="M5.4 11.4a6.6 6.6 0 0 0 13.2 0M12 18v3.3M8.6 21.3h6.8"/></svg>메인</a>
@@ -2880,12 +3208,14 @@ const THEMQ=matchMedia('(prefers-color-scheme: dark)');THEMQ.addEventListener?.(
 /* 시험 화면은 실제 시험처럼 늘 밝게: 시험을 시작하면 잠깐 밝은 화면으로 바꾸고, 끝나면 고른 화면 모드로 돌아가요 */
 (function(){const run=()=>{const t=document.body.classList.contains('testing');if(t&&!window.__thHold){window.__thHold=1;document.documentElement.setAttribute('data-theme','light')}else if(!t&&window.__thHold){window.__thHold=0;applyTheme()}};
   const go=()=>{if(!document.body)return setTimeout(go,50);new MutationObserver(run).observe(document.body,{attributes:true,attributeFilter:['class']});run()};go()})();
-function applyTheme(){if(window.__thHold)return;const t=S.cfg.theme||'light',r=document.documentElement;r.dataset.ui=store.get('ui3d',true)?'3d':'flat';if(typeof clayDecor==='function')setTimeout(clayDecor,0);setTimeout(()=>{try{dispatchEvent(new Event('themechange'))}catch(e){}},0);r.setAttribute('data-theme',t==='system'?(THEMQ.matches?'dark':'light'):t);r.dataset.mode=t;
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0c0e12':'#f2f4f6'}
+/* 화면 디자인: 2.0이 기본. 설정에서 예전 입체 디자인으로 되돌릴 수 있어요 */
+function uiv(){return store.get('uiv','v2')==='3d'?'3d':'v2'}
+function applyTheme(){if(window.__thHold)return;const t=S.cfg.theme||'light',r=document.documentElement;r.dataset.ui=uiv();if(typeof clayDecor==='function')setTimeout(clayDecor,0);setTimeout(()=>{try{dispatchEvent(new Event('themechange'))}catch(e){}},0);r.setAttribute('data-theme',t==='system'?(THEMQ.matches?'dark':'light'):t);r.dataset.mode=t;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=uiv()==='v2'?(t==='dark'||t==='system'&&THEMQ.matches?'#101215':'#e6e9ec'):t==='dark'?'#0c0e12':'#f2f4f6'}
 const THEMES=[['light','밝게','sun'],['dark','어둡게','moon'],['system','기기 설정 따라','theme']];
 function themeBtnSync(){const b=document.getElementById('themebtn');if(!b)return;const t=THEMES.find(x=>x[0]===S.cfg.theme)||THEMES[0];b.innerHTML=ICON(t[2]);b.title='화면 모드: '+t[1]+' (눌러서 바꾸기)'}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='inkmouseset'){store.set('rlinkm',e.target.checked);toast(e.target.checked?'컴퓨터에서도 필기 도구가 보여요':'컴퓨터에서는 필기 도구를 숨겨요',1500)}});
-document.addEventListener('click',e=>{const u=e.target.closest&&e.target.closest('[data-ui3d]');if(u){store.set('ui3d',u.dataset.ui3d==='3d');applyTheme();$$('[data-ui3d]').forEach(x=>x.setAttribute('aria-pressed',String(x===u)))}});
+document.addEventListener('click',e=>{const u=e.target.closest&&e.target.closest('[data-ui3d]');if(u){store.set('uiv',u.dataset.ui3d);applyTheme();route();$$('[data-ui3d]').forEach(x=>x.setAttribute('aria-pressed',String(x===u)))}});
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#themebtn'))return;const i=THEMES.findIndex(x=>x[0]===S.cfg.theme),n=THEMES[(i+1)%THEMES.length];S.cfg.theme=n[0];saveCfg();applyTheme();themeBtnSync();try{toast('화면 모드: '+n[1])}catch(_){}});
 applyTheme();setTimeout(themeBtnSync,0);
 /* 상단 바 높이를 --tbh 로 알려 줘요 (필기 도구·배경지식 고정 바가 그 아래에 붙어요) */
@@ -3652,7 +3982,7 @@ function renderLnb(cur){
 
 /* ---------- LNB: desktop collapse + foldable groups (v18) ---------- */
 const NAVF=store.get('navfold',{});
-if(store.get('navmin',!store.get('ui3d',true)))document.body.classList.add('navmin');
+if(store.get('navmin',false))document.body.classList.add('navmin');
 $('#navtoggle').onclick=()=>{const c=document.body.classList,m=!c.contains('navmin');c.toggle('navmin',m);if(c.contains('navauto')||c.contains('rltest')){c.toggle('navauto',m);return}store.set('navmin',m)};
 function lnbEnhance(){const l=$('#lnb');if(!l)return;
   $$('.navgrp',l).forEach(g=>{const gh=g.querySelector(':scope>.gh');if(!gh||gh.dataset.f)return;gh.dataset.f='1';
@@ -3674,6 +4004,19 @@ function msecSync(){const h=location.hash.slice(1)||'start';   /* an empty addre
   document.documentElement.dataset.sec=k;
   $$('#msecsw a').forEach(a=>{a.setAttribute('aria-selected',String(a.dataset.s===k));if(a.dataset.s==='r')a.setAttribute('href',store.get('rdlv','rd')==='rb'?'#rb':'#rd')})}
 window.addEventListener('hashchange',msecSync);msecSync();
+/* ---- 2.0: 왼쪽 레일(과목) · 이전 버튼 · 제목 앞 이모지 정리 ---- */
+function railSync(){const n=$('#v2rail');if(!n)return;const h=location.hash.slice(1)||'start',cx=h==='cx'||h.startsWith('cx-');
+  const k=h==='start'?'home':h==='settings'?'set':cx?'cx':/^bg/.test(h)?'home':/^(rd|rb)/.test(h)?'r':/^ls/.test(h)?'l':/^w($|-)/.test(h)?'w':/^vc($|-)/.test(h)?'v':'s';
+  const L=[['home','grid','홈','#start'],['r','read','리딩','#'+(store.get('rdlv','rd')==='rb'?'rb':'rd')],['l','listen','리스닝','#ls'],['s','speak','스피킹','#home'],['w','write','라이팅','#w'],['v','vocab','보카','#vc'],['cx','book','개념','#cx'],['','','',''],['set','gear','설정','#settings']];
+  n.innerHTML=L.map(([id,ic,t,u])=>id?`<a href="${u}" ${id===k?'aria-current="page"':''}>${ICON(ic)}<span>${t}</span></a>`:'<div class="sp"></div>').join('');
+  document.body.classList.toggle('nolnb',k==='home'||k==='set');
+  const b=$('#v2back');if(b){if(!b.innerHTML)b.innerHTML=ICON('back');b.hidden=k==='home'&&h==='start'}}
+window.addEventListener('hashchange',railSync);setTimeout(railSync,0);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#v2back')){e.preventDefault();navBack()}});
+/* 제목 앞 이모지는 2.0에서 떼요 (본문·단어 그림은 그대로) */
+function v2Clean(){if(document.documentElement.dataset.ui!=='v2')return;const re=/^\s*(?:\p{Extended_Pictographic}|[\u2600-\u27BF])\uFE0F?\s*/u;
+  $$('#view h1,#view h2,#view h3,#view summary>b,#view .rlmode b,#view .btn.primary').forEach(x=>{if(x.dataset.v2c)return;x.dataset.v2c=1;for(const n of x.childNodes){if(n.nodeType===3&&n.textContent.trim()){if(re.test(n.textContent)&&!/^\s*[✓✕△]/.test(n.textContent))n.textContent=n.textContent.replace(re,'');break}if(n.nodeType===1&&!n.matches('svg')){const f=n.firstChild;if(f&&f.nodeType===3&&re.test(f.textContent)&&!/^\s*[✓✕△]/.test(f.textContent))f.textContent=f.textContent.replace(re,'');break}}})}
+{let q=0;const v=$('#view');if(v)new MutationObserver(()=>{cancelAnimationFrame(q);q=requestAnimationFrame(v2Clean)}).observe(v,{childList:true,subtree:true})}
 /* 서랍을 여는 동안 뒤 화면은 고정해요: iOS에서 손가락 스크롤이 뒤 화면으로 새면 서랍이 안 움직여요 */
 let LNBY=0;
 function toggleLnb(open){const was=$('#lnb').classList.contains('open');$('#lnb').classList.toggle('open',open);$('#lnbscrim').classList.toggle('open',open);
@@ -4412,7 +4755,7 @@ function renderSettings(){
       :`<input type="password" id="ghtok2" placeholder="github_pat_… (토큰)" autocomplete="off" style="width:100%;padding:9px 11px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit"><button class="btn primary" id="ghcon" style="margin-top:8px">연결하기</button><div class="hint">연결하면 교재 데이터를 GitHub 비공개 저장소에서 받고, 공부 기록이 기기끼리 이어져요.</div>`}<div class="hint" id="ghst"></div></div>`:''}
     ${window.PACKIO?`<div class="field"><label>데이터 파일 ${window.HASVOICES?'· 영국 목소리·기본 교재 녹음 있음':'· 영국 목소리·기본 교재 녹음 아직 없음 (toefl-voices.bin)'}</label><label class="btn">받은 파일 불러오기<input type="file" id="repack" accept=".bin,application/octet-stream" multiple hidden></label>
       <div class="hint">Claude 채팅에서 받은 파일을 <b>한 번에 여러 개 같이</b> 골라도 돼요. <b>toefl-pack.bin</b>(교재 데이터)이 있으면 먼저 넣고, <b>toefl-voices.bin</b>(목소리·한국어 녹음)을 그 위에 얹어요. 목소리 파일만 골라도 돼요. 응시 기록은 그대로 남아요.</div><div class="hint" id="repackst"></div></div>`:''}
-    <div class="field"><label>화면 스타일</label><div class="uistyle">${[['flat','기본','납작하고 조용한 면'],['3d','입체','부드러운 3D 면·파스텔 타일·마스코트']].map(([k,t,d])=>`<button type="button" data-ui3d="${k}" aria-pressed="${(store.get('ui3d',true)?'3d':'flat')===k}"><span class="sw ${k==='3d'?'d3':''}"><i></i><i class="a"></i></span><b>${t}</b><small>${d}</small></button>`).join('')}</div></div>
+    <div class="field"><label>화면 스타일</label><div class="uistyle">${[['v2','2.0','시험지와 형광펜 · 새 디자인'],['3d','이전 디자인','입체 면·파스텔 타일·마스코트']].map(([k,t,d])=>`<button type="button" data-ui3d="${k}" aria-pressed="${uiv()===k}"><span class="sw ${k==='3d'?'d3':'v2'}"><i></i><i class="a"></i></span><b>${t}</b><small>${d}</small></button>`).join('')}</div></div>
     <div class="field"><label>필기 도구</label><label class="small" style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="inkmouseset" ${store.get('rlinkm',false)?'checked':''}> 펜·터치가 없는 컴퓨터에서도 마우스로 필기하기 (필기 도구 버튼 보이기)</label><p class="small muted" style="margin:4px 0 0">iPad·터치 화면에서는 늘 보여요. 컴퓨터에서는 이걸 켰을 때만 오른쪽에 필기 도구가 나와요.</p></div>
     ${rstHTML()}
     <div class="field"><label for="pers">Task 2 템플릿 · 내 페르소나 (Step 4) · 지금 목표: ${PTRACK[ptrack()].l}</label><p class="small muted" style="margin:0 0 6px">MBA / AI 석사 / 신학은 템플릿 연습 화면에서 바꿀 수 있어요. 여기서 고친 문장은 지금 목표에만 저장돼요.</p>
@@ -6716,7 +7059,7 @@ function rlInkBar(){const t=store.get('rlinkt','k'),touch=rlCoarse(),pw=store.ge
     <span class="inkg"><button type="button" class="inkt" data-ink="e" aria-pressed="${t==='e'}">🧽 지우개</button><button type="button" class="inkt" data-inkundo>↶ 되돌리기</button><button type="button" class="inkt" data-inkclr title="이 화면 필기 모두 지우기">🗑 모두 지우기</button></span></div>
     <div class="inkopt"><span class="inkw" role="group" aria-label="펜 굵기"><span class="small muted">굵기</span>${[['thin','가늘게'],['mid','보통'],['bold','굵게']].map(([k,l])=>`<button type="button" class="inkt" data-inkw="${k}" aria-pressed="${pw===k}"><i style="height:${RLPENW[k]}px"></i>${l}</button>`).join('')}</span><label class="small inkm"><input type="checkbox" data-inkdbl ${store.get('rlinkdbl',true)?'checked':''}> 빈 곳 두 번 탭 = 지우개 전환</label>${touch?`<label class="small inkm"><input type="checkbox" data-inkfinger ${store.get('rlinkf',false)?'checked':''}> 노트에 손가락으로 쓰기</label>`:`<label class="small inkm"><input type="checkbox" data-inkmouse ${store.get('rlinkm',false)?'checked':''}> 마우스로 쓰기</label>`}
     <span class="small muted inkh">${touch?'점선 안 어디든 펜슬로 쓰세요 · 펜슬로 빈 곳 톡톡 두 번 = 지우개 ↔ 펜 · 손가락은 스크롤':'점선 안에 펜(태블릿)이나 마우스로 쓸 수 있어요'}</span></div></div>`}
-function inkFace(){const f=$('.inkdock .inkdk-t');if(!f)return;const t=store.get('rlinkt','k');f.innerHTML=t==='e'?'🧽':`<i style="background:${RLINKC[t]||RLINKC.k}" class="${RLINKHL.has(t)?'hl':''}"></i>✏️`}
+function inkFace(){const f=$('.inkdock .inkdk-t');if(!f)return;const t=store.get('rlinkt','k');f.innerHTML=uiv()==='v2'?(t==='e'?'<b>지우개</b>':`<i style="background:${RLINKC[t]||RLINKC.k}" class="${RLINKHL.has(t)?'hl':''}"></i><b>${RLINKHL.has(t)?'형광펜':'펜'}</b>`):t==='e'?'🧽':`<i style="background:${RLINKC[t]||RLINKC.k}" class="${RLINKHL.has(t)?'hl':''}"></i>✏️`}
 /* 펜·터치가 있는 기기(iPad 등)에서만 필기 도구를 띄워요. 컴퓨터는 설정에서 '마우스로 필기하기'를 켰을 때만 */
 const inkCanPen=()=>('ontouchstart' in window)||(navigator.maxTouchPoints||0)>0||store.get('rlinkm',false);
 function inkDock(){if(!inkCanPen()||/^#w-ty-/.test(location.hash)){$('.inkdock')?.remove();document.body.classList.remove('inkshow');return}if($('.inkdock'))return;document.body.insertAdjacentHTML('beforeend',`<div class="inkdock"><button type="button" class="inkdk-t" aria-expanded="false" aria-label="필기 도구 열기 · 끌어서 옮기기" title="필기 도구 · 끌어서 옮길 수 있어요"></button><div class="inkdk-p" hidden>${rlInkBar()}</div></div>`);
@@ -6850,7 +7193,7 @@ function rlInk(bar,box,key,opt={}){if(!box)return;box.classList.add('inkbox');
 /* ---- 화면 필기 (문제·해설·결과 화면): 펜슬로 문제 어디에나 써요.
    획은 그 자리의 문단·문항 상자에 붙여 저장해서, 해설이 펼쳐지거나 화면 폭이 바뀌어도 그 상자를 따라 움직여요. ---- */
 const PINK={key:null,strokes:[],cur:null,er:null,erasing:false,undo:[],raf:0,wired:false};
-const PINKA='.rlq,.rlexp,.rlpara,.rlev,.rlwhy,.rlopt,li,p,h1,h2,h3,h4,tr,summary,.panel,section,.card';
+const PINKA='.cxmg,.rlq,.rlexp,.rlpara,.rlev,.rlwhy,.rlopt,li,p,h1,h2,h3,h4,tr,summary,.panel,section,.card';
 function pinkView(){return document.getElementById('view')}
 function pinkPath(el){const v=pinkView(),out=[];while(el&&el!==v){const pa=el.parentElement;if(!pa)return null;out.unshift([...pa.children].indexOf(el));el=pa}return el===v?out.join('/'):null}
 function pinkAt(path){let el=pinkView();for(const i of String(path).split('/')){if(path==='')break;el=el&&el.children[+i]}return el}
@@ -6864,6 +7207,8 @@ function inkPage(key){const v=pinkView();if(!v)return;PINK.key=key||null;PINK.ha
   let cv=$('#pinkcv'),lv=$('#pinklv');
   document.body.classList.toggle('pinkon',!!key);if(!key){cv?.remove();lv?.remove();inkDockSync();return}
   PINK.strokes=store.get(key,[]);
+  /* 지난번에 지우개로 끝냈어도 새 화면은 펜으로 시작해요 */
+  if(store.get('rlinkt','k')==='e')setTimeout(()=>inkTool(store.get('rlinkprev','k')),0);
   if(!cv||!v.contains(cv)){cv?.remove();lv?.remove();cv=document.createElement('canvas');cv.id='pinkcv';lv=document.createElement('canvas');lv.id='pinklv';cv.className=lv.className='pinkcv';v.append(cv,lv)}
   inkDock();if(!PINK.area){PINK.area={alive:()=>!!PINK.key,get:()=>PINK.strokes.slice(),set:v=>{PINK.strokes=v;pinkSave();pinkRedraw()},redraw:pinkRedraw};INK.areas.add(PINK.area)}
   if(!PINK.wired){PINK.wired=true;pinkWire()}
@@ -7975,6 +8320,12 @@ function hmPlanWire(){const box=$('.hmplan');if(!box)return;
   $$('.plday',box).forEach(b=>b.onclick=()=>{HMSEL=+b.dataset.d;const y=scrollY;renderHome();scrollTo(0,y)});
   $$('.plitems input',box).forEach(c=>c.onchange=()=>{const p=plGet();p.chk=p.chk||{};p.chk[c.dataset.k]=c.checked?1:0;plSet(p);const y=scrollY;renderHome();scrollTo(0,y)});
   const t=$('.plday.today',box)||$('.plday[aria-selected="true"]',box);if(t&&t.parentElement)t.parentElement.scrollLeft=t.offsetLeft-t.parentElement.clientWidth/2}
+function hmHeroV2({byDay,today,week,rec,total}){const now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
+  const P=plState();let left=null;if(P&&P.cur>=1&&P.cur<=P.D.length)left=P.stat[P.cur-1].filter(x=>!x).length;
+  const h=left==null?'오늘은 <mark>무엇부터</mark> 할까요?':left?`오늘 할 것 <mark>${left}개</mark> 남았어요`:'오늘 할 것을 <mark>다 했어요</mark>';
+  return `<section class="v2hero"><div><p class="v2date">${now.getMonth()+1}월 ${now.getDate()}일 ${'일월화수목금토'[now.getDay()]}요일</p><h1>${h}</h1></div>
+    <div class="v2week" aria-label="이번 주 학습일">${[0,1,2,3,4,5,6].map(i=>`<span>${'월화수목금토일'[i]}</span>`).join('')}${[0,1,2,3,4,5,6].map(i=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const k=hmKey(d);return `<i class="${byDay[k]?'on':''} ${k===today?'td':''} ${k>today?'fu':''}" title="${d.getMonth()+1}/${d.getDate()} ${byDay[k]?'공부했어요':k>today?'':'기록 없음'}">${d.getDate()}</i>`}).join('')}<p>최근 7일 중 ${week}일 · 모두 ${total}일 공부했어요</p></div>
+    ${rec?`<a class="v2next" href="${rec.s.href}"><span><b>${rec.plan?'다음 할 일':'추천'} · ${esc(rec.s.name)}</b><small>${esc(rec.why)}</small></span><em>시작하기</em></a>`:''}</section>`}
 function renderHome(){
   setCrumb(['대시보드']);store.set('sec','');
   const E=hmEvents(),today=hmKey(new Date()),byDay={};E.forEach(e=>{const k=hmKey(new Date(e.ts));(byDay[k]=byDay[k]||{})[e.k]=(byDay[k][e.k]||0)+e.n});
@@ -7992,7 +8343,8 @@ function renderHome(){
   const until=new Date(Math.max(t0.getTime(),pend?pend.getTime():fend.getTime()));
   const N=Math.max(1,Math.round((until-from)/864e5)+1),days=Array.from({length:N},(_,i)=>{const d=new Date(from);d.setDate(d.getDate()+i);return d});
   view.innerHTML=`<div class="hm">
-    <section class="hmhero panel">
+    ${uiv()==='v2'?hmHeroV2({byDay,today,week,rec,total:Object.keys(byDay).length}):''}
+    <section class="hmhero panel" ${uiv()==='v2'?'hidden':''}>
       <div class="hmhi"><p class="hmk">${hi}</p><h1>오늘은 어떤 과목부터 할까요?</h1>
         <p class="hmsub">${todayDone.length?`오늘 <b>${todayDone.map(s=>s.name).join(' · ')}</b> 공부했어요.`:'오늘은 아직 공부 기록이 없어요.'}</p>
         ${rec?`<a class="hmrec" href="${rec.s.href}" style="--sc:${rec.s.c}"><span class="hmrec-ic">${ICON(rec.s.ic)}</span><span><b>${rec.plan?'다음 할 일':'추천'} · ${rec.s.name}</b><small>${esc(rec.why)}</small></span><span class="hmgo">→</span></a>`:''}</div>
@@ -8037,7 +8389,7 @@ function renderHome(){
       <div class="navgrp"><div class="gh">내 학습</div><a class="nl" href="#settings"><span class="ic" aria-hidden="true">${ICON('gear')}</span><span>설정</span></a></div>`;
     $$('#lnb a').forEach(a=>a.addEventListener('click',()=>toggleLnb(false)));
     /* 폰에서는 탭을 5개까지만: 리딩은 마지막에 보던 급(중급/기본)으로 들어가요 */
-    const t=$('.btabs');if(t){const ph=matchMedia('(max-width:700px)').matches;const L=ph?[{k:'r',name:'Reading',ko:'리딩',ic:'read',href:'#'+store.get('rdlv','rd')},...HM_SUBJ.filter(s=>s.k!=='r'&&s.k!=='r2')]:HM_SUBJ;
+    const t=$('.btabs');if(t){const ph=matchMedia('(max-width:700px)').matches;const L=ph?[{k:'r',name:'Reading',ko:'리딩',ic:'read',href:'#'+store.get('rdlv','rd')},...HM_SUBJ.filter(s=>s.k!=='r'&&s.k!=='r2'),...(cxData()?[{k:'cx',name:'개념',ko:'개념',ic:'book',href:'#cx'}]:[])]:HM_SUBJ;
       t.innerHTML=L.map(s=>`<a href="${s.href}" aria-label="${s.name}">${ICON(s.k==='r2'?'book':s.ic)}${s.k==='v'?'보카':s.ko}</a>`).join('')}
     const c=$('#env');if(c){c.className='envchip';c.innerHTML='<i></i><span>5과목 한눈에 보기</span>'}
     renderHome();window.scrollTo(0,0);hmMsec();return}
@@ -8224,9 +8576,9 @@ function cxForSet(sec,set){const B=cxData();if(!B||!B[sec]||!set)return null;con
 function cxTaskFor(sec,cat){const B=cxData();if(!B||!B[sec])return null;return (B[sec].tasks||[]).find(t=>t.id===cat||(t.cats||[]).includes(cat))||null}
 const CXSEC={r:'Reading 중급',r2:'Reading 기본',l:'Listening',s:'Speaking',w:'Writing'},CXPRE={r:'rd',r2:'rb',l:'ls'};
 /* 개념에 딸린 세트: 리딩·리스닝은 같은 단원의 세트, 스피킹·라이팅은 그 챕터 페이지 */
-function cxSetsOf(x){try{if(x.sec==='r'||x.sec==='r2'||x.sec==='l'){const ss=rlSets(x.sec).filter(s=>x.kind==='task'?s.cat===x.cat||s.cat===x.id:(s.cat===x.cat&&cxChOf(s.title)===String(x.ch)));return ss.map(s=>({t:s.title.replace(/ · Hackers .*/,''),href:`#${CXPRE[x.sec]}-s-${s.id}`}))}
-  if(x.sec==='s'){const c=CATS.find(c=>c.id===(x.catId||x.id.replace(/^s-/,'')));return c?[{t:c.label+' · '+c.sub+' 세트 '+c.sets.length+'개',href:'#'+c.id}]:[]}
-  if(x.sec==='w'){const c=WCATS.find(c=>c.id===(x.catId||x.id));return c?[{t:c.label+' · '+(c.sub||'')+' 세트 '+(c.sets||[]).length+'개',href:'#'+c.id}]:[]}}catch(e){}return []}
+function cxSetsOf(x){try{if(x.sec==='r'||x.sec==='r2'||x.sec==='l'){const ss=rlSets(x.sec).filter(s=>x.kind==='task'?s.cat===x.cat||s.cat===x.id:(s.cat===x.cat&&cxChOf(s.title)===String(x.ch)));return ss.map(s=>({t:s.title.replace(/ · Hackers /,' · '),href:`#${CXPRE[x.sec]}-s-${s.id}`}))}
+  if(x.sec==='s'){const c=CATS.find(c=>c.id===(x.go||x.catId||x.id.replace(/^s-/,'')));return c?[{t:c.label+' · '+c.sub+' 세트 '+c.sets.length+'개',href:'#'+c.id}]:[]}
+  if(x.sec==='w'){const c=WCATS.find(c=>c.id===(x.go||x.catId||x.id));return c?[{t:c.label+' · '+(c.sub||'')+' 세트 '+(c.sets||[]).length+'개',href:'#'+c.id}]:[]}}catch(e){}return []}
 function cxEsc(t){return esc(String(t||'')).replace(/\n/g,'<br>')}
 const cxSay=(text,lbl='🔊')=>`<button type="button" class="btn sm quiet cxsay" data-cxsay="${esc(text)}" data-l="${lbl}" aria-label="듣기">${lbl}</button>`;
 function cxBlock(b,i){
@@ -8239,32 +8591,70 @@ function cxBlock(b,i){
   if(b.t==='tip')return `<p class="cxtip"><b>Tip</b> ${cxEsc(b.text)}</p>`;
   if(b.t==='note')return `<div class="cxnote">${b.h?`<b>${esc(b.h)}</b>`:''}${cxEsc(b.text)}</div>`;
   if(b.t==='table')return `<div class="hmscroll"><table class="cxtable">${b.head?`<tr>${b.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`:''}${(b.rows||[]).map(r=>`<tr>${r.map(c=>`<td>${cxEsc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
-  if(b.t==='ex')return `<div class="cxex" data-ex="${i}"><div class="cxexh"><span class="mtag sm">예제</span>${b.head?`<b>${esc(b.head)}</b>`:''}</div>
-    ${b.text?`<div class="cxext">${cxEsc(b.text)} ${cxSay(b.text,'🔊 지문 듣기')}</div>`:''}${b.script?`<div class="cxext cxscript">${cxEsc(b.script)}</div>`:''}
+  if(b.t==='steps')return `<ol class="cxsteps">${b.items.map(x=>`<li><span class="s">${/^\d+$/.test(x.s)?x.s+'단계':esc(x.s)}</span><div><b>${esc(x.h)}</b><p>${cxEsc(x.p)}</p></div></li>`).join('')}</ol>`;
+  if(b.t==='trap')return `<ul class="cxtraps">${b.items.map(x=>`<li><b>${esc(x.h)}</b><p class="w">${esc(x.w)}</p><p class="f">${esc(x.f)}</p></li>`).join('')}</ul>`;
+  if(b.t==='check')return `<ul class="cxcheck">${b.items.map((x,k)=>`<li><label><input type="checkbox" data-cxck="${i}-${k}"><span>${esc(x)}</span></label></li>`).join('')}</ul>`;
+  if(b.t==='ex')return `<div class="cxex" data-ex="${i}"><div class="cxexh">${b.own?`<b>${b.opts?'풀어 보기':'연습'}</b>`:`<span class="mtag sm">예제</span>${b.head?`<b>${esc(b.head)}</b>`:''}`}</div>
+    ${b.text?`<div class="cxext">${cxEsc(b.text)} ${b.own&&!b.opts?'':cxSay(b.text,'🔊 지문 듣기')}</div>`:''}${b.script?(b.own?`<div class="cxext">${cxSay(b.script.replace(/^[A-Z][a-z]*: /gm,''),'🔊 듣기')}<details class="cxpsg"><summary>대본 보기</summary><div>${esc(b.script)}</div></details></div>`:`<div class="cxext cxscript">${cxEsc(b.script)}</div>`):''}
     ${b.q?`<p class="cxexq">${cxEsc(b.q)}</p>`:''}
     ${b.opts?`<div class="rlopts cxopts">${b.opts.map((o,k)=>`<button type="button" class="rlopt" data-k="${k}"><span class="rlL">${'ABCD'[k]}</span><span>${cxEsc(o)}</span></button>`).join('')}</div>`:''}
-    <div class="cxexa" hidden>${b.ans!=null?`<p class="okc"><b>정답 ${'ABCD'[b.ans]}</b></p>`:''}${b.ansText?`<p class="okc"><b>정답</b> ${cxEsc(b.ansText)}</p>`:''}${b.model?`<div class="cxmodel"><b>모범 답안</b>${cxEsc(b.model)}</div>`:''}${(b.notes||[]).map(n=>`<p class="cxnoteln"><span class="cxn">${esc(n.n||'')}</span>${cxEsc(n.text)}</p>`).join('')}${b.ko?`<details class="cxko"><summary>해석</summary><p>${cxEsc(b.ko)}</p></details>`:''}${b.tip?`<p class="cxtip"><b>Tip</b> ${cxEsc(b.tip)}</p>`:''}</div>
+    <div class="cxexa" hidden>${b.ans!=null?`<p class="okc"><b>정답 ${'ABCD'[b.ans]}</b></p>`:''}${b.ansText?`<p class="okc"><b>정답</b> ${cxEsc(b.ansText)}</p>`:''}${b.model?`<div class="cxmodel"><b>모범 답안</b>${cxEsc(b.model)}</div>`:''}${(b.notes||[]).map(n=>`<p class="cxnoteln ${b.own&&b.ans!=null&&n.n==='ABCD'[b.ans]?'a':''}"><span class="cxn">${esc(n.n||'')}</span><span>${cxEsc(n.text)}</span></p>`).join('')}${b.ko?`<details class="cxko"><summary>해석</summary><p>${cxEsc(b.ko)}</p></details>`:''}${b.tip?`<p class="cxtip"><b>Tip</b> ${cxEsc(b.tip)}</p>`:''}</div>
     ${b.opts?'':`<button type="button" class="btn sm cxreveal">해설 보기</button>`}</div>`;
   return ''}
-function cxSumHTML(x,compact){if(!x||!x.sum)return '';const s=x.sum;return `<div class="cxsum ${compact?'compact':''}"><div class="cxsumh"><span class="h2coin" aria-hidden="true">📘</span><b>${compact?esc(x.title)+' · 한눈에':'한눈에 보기'}</b>${compact?`<a class="small" href="#cx-${x.id}">책 설명 전체 →</a>`:''}</div><ul>${(s.tl||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${(s.tips||[]).length?`<div class="cxtips">${s.tips.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>`:''}</div>`}
+function cxSumHTML(x,compact){if(!x||!x.sum)return '';const s=x.sum;return `<div class="cxsum ${compact?'compact':''}"><div class="cxsumh"><span class="h2coin" aria-hidden="true">📘</span><b>${compact?esc(x.title)+' · 한눈에':'한눈에 보기'}</b>${compact?`<a class="small" href="#cx-${x.id}">자세히 보기 ›</a>`:''}</div><ul>${(s.tl||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${(s.tips||[]).length?`<div class="cxtips">${s.tips.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>`:''}</div>`}
+/* 심화 설명(제가 쓴 것): CX.deep[key]={core,b}, CX.deepmap[개념 id]=key */
+function cxDeep(id){const C=window.CX||{},k=(C.deepmap||{})[id];return k&&C.deep?C.deep[k]:null}
+const CXTY={rtopic:['Main Topic','Purpose','Main Purpose','Main Idea'],rfact:['Fact','Negative Fact','Detail'],rvocab:['Vocabulary'],rref:['Reference'],rinf:['Inference'],rint:['Intention'],rsimp:['Sentence Simplification'],rrhet:['Organization','Intention','Purpose'],rins:['Insertion','Click'],
+  ltopic:['Main Topic','Main Purpose'],ldetail:['Detail'],lcontext:['Context'],linf:['Inference','Prediction'],lnext:['Discuss Next'],latt:['Intention','Attitude'],lorg:['Organization'],lwh:['Who','What','Where','When','Why','How','Which'],lnwh:['Auxiliary Verb','Be Verb','Negative','Tag','Alternative','Suggestion','Offer','Request'],lstate:['Informative','Opinion','Advisory','Emotional','Informative Statement','Opinion Statement','Advisory Statement']};
+/* 이 개념에 해당하는, 내가 실제로 푼 문제들: 유형이 정해진 개념은 유형으로, 나머지는 그 단원 세트로 모아요 */
+function cxMine(x){const out=new Map();let all=0,ok=0;const seq=[];try{const key=((window.CX||{}).deepmap||{})[x.id],ty=CXTY[key],secs=x.sec==='l'?['l']:['r','r2'];
+  const mine=new Set(cxSetsOf(x).map(s=>s.href.split('-s-')[1])),grp=x.sec==='l'?x.cat:/t3/.test(x.id)?'t3':/t2/.test(x.id)?'t2':'t1';
+  RLH.hist.filter(h=>secs.includes(h.sec)&&h.res).sort((a,b)=>a.ts-b.ts).forEach(h=>{const set=(RLD[h.sec]||[]).find(s=>s.id===h.set);if(!set)return;const same=x.sec==='l'?set.cat===x.cat||/-(at|dt)$/.test(set.cat):new RegExp(grp+'$').test(set.cat)||(ty&&/-(at|dt)$/.test(set.cat));
+    h.res.forEach(r=>{if(r.my==null||String(r.my).trim()==='')return;if(ty?!(same&&ty.includes(r.t)):!mine.has(h.set))return;const b=set.blocks.find(b=>b.qs.some(q=>q.n===r.n));if(!b)return;const q=b.qs.find(q=>q.n===r.n);all++;if(r.ok)ok++;seq.push(!!r.ok);out.set(h.sec+'|'+h.set+'|'+r.n,{sec:h.sec,set,b,q,my:r.my,ok:!!r.ok,ts:h.ts})})})}catch(e){}
+  const L=[...out.values()].filter(z=>z.q.o&&Array.isArray(z.q.o)&&typeof z.q.a==='number');L.sort((a,b)=>(a.ok-b.ok)||(b.ts-a.ts));return {all,ok,seq:seq.slice(-12),list:L}}
+function cxRealHTML(z,k){const q=z.q,b=z.b,isL=z.sec==='l',cv=[...String(q.why||'').matchAll(/['‘“"]([A-Za-z][^'’”"]{14,}|[A-Za-z].{14,}?)['’”"](?=[^A-Za-z]|$)/g)].map(m=>m[1].replace(/\s*(\.\.\.|…).*$/,'').trim());
+  let t=esc(String(b.text||b.script||(b.lines||[]).map(l=>Array.isArray(l)?l.join(': '):l).join('\n')||'').replace(/\[([^|\]]+)\|([^\]]+)\]/g,'$1$2').replace(/<[^>]+>/g,''));cv.forEach(c=>{const e=esc(c);if(e.length>12&&t.includes(e))t=t.replace(e,'<mark>'+e+'</mark>')});
+  const My=typeof z.my==='number'?z.my:'ABCD'.indexOf(String(z.my));
+  return `<div class="cxex cxreal" data-real="${k}"><div class="cxexh"><b>${z.ok?'맞힌 문제':'틀린 문제'}</b><span class="small muted">${esc(z.set.title)} · ${q.n}번</span>${rlTyTag(q.t)}</div>
+    ${t?`<details class="cxpsg"><summary>${isL?'대본':'지문'} 보기 <span class="small muted" style="margin-left:8px;font-weight:500">답을 고르면 근거가 노랗게 보여요</span></summary><div>${t}</div></details>`:''}
+    <p class="cxexq">${cxEsc(String(q.q||'들은 말에 알맞은 응답은?').replace(/<[^>]+>/g,''))}</p>
+    <div class="rlopts cxopts">${q.o.map((o,i)=>`<button type="button" class="rlopt" data-k="${i}"><span class="rlL">${'ABCD'[i]||i+1}</span><span>${cxEsc(String(o).replace(/<[^>]+>/g,''))}</span></button>`).join('')}</div>
+    <div class="cxexa" hidden>${My>=0&&!z.ok?`<p class="small muted" style="margin:0 0 8px">그때는 ${'ABCD'[My]||''}를 골랐어요.</p>`:''}${q.why?`<p class="cxp">${cxEsc(q.why)}</p>`:''}${(q.ox||[]).map((n,i)=>n?`<p class="cxnoteln ${i===q.a?'a':''}"><span class="cxn">${'ABCD'[i]||''}</span><span>${cxEsc(n)}</span></p>`:'').join('')}
+      <p style="margin:10px 0 0"><a class="small" href="#${CXPRE[z.sec]}-s-${z.set.id}">이 세트로 가기 ›</a></p></div></div>`}
 function cxPage(id){const x=cxGet(id);if(!x){view.innerHTML='<div class="empty">아직 준비되지 않은 개념이에요.</div>';return}
-  const read=!!cxRead()[id],sets=cxSetsOf(x),all=cxAll().filter(y=>y.sec===x.sec),k=all.findIndex(y=>y.id===id),prev=all[k-1],next=all[k+1];
+  const read=!!cxRead()[id],sets=cxSetsOf(x),all=cxAll().filter(y=>y.sec===x.sec),k=all.findIndex(y=>y.id===id),prev=all[k-1],next=all[k+1],D=cxDeep(id),book=x.blocks||[],mg=store.get('gh:cxmg',innerWidth>=900);
+  const M=/^(r|r2|l)$/.test(x.sec)?cxMine(x):null,N=book.length,deep=(D&&D.b)||[];x.blocks=book.concat(deep);
+  const row=(h,c='')=>`<div class="cxr ${c}"><div class="cxm">${h}</div><div class="cxmg"></div></div>`,sec=(i,t,h)=>`<section class="cxsec" id="cxs-${i}">${t?row(`<h2 class="cxst">${t}</h2>`):''}${h}</section>`;
+  const at=store.get('cxq:'+id,0),show=M?[0,1].map(i=>M.list[(at+i)%Math.max(1,M.list.length)]).filter((z,i,a)=>z&&a.indexOf(z)===i):[];
+  const S=[['sum','한눈에'],...(N?[['book','교재 설명']]:[]),...(deep.length?[['deep','자세히']]:[]),...(M?[['mine','내 문제로']]:[]),['note','내 노트']];
   setCrumb(['개념',x.title]);
-  view.innerHTML=`<div class="cxpage"><div class="cathead"><div><a class="small" href="#cx">← 개념 전체</a><span class="badge">${esc(CXSEC[x.sec]||x.sec)} · ${x.kind==='task'?'Task 소개':'Chapter '+esc(String(x.ch))}${x.pages?' · '+esc(x.pages):''}</span><h1 style="margin-top:6px">${esc(x.title)}</h1><p class="small muted">${esc(x.book||'')}</p></div></div>
-    ${cxSumHTML(x)}
-    <div class="panel ph cxbody">${(x.blocks||[]).map(cxBlock).join('')}</div>
-    <div class="panel ph cxfoot"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><button type="button" class="btn ${read?'':'primary'}" data-cxread>${read?'✓ 읽었어요 (다시 누르면 취소)':'읽었어요 ✓'}</button>${sets.length?`<a class="btn" href="${sets[0].href}">${x.kind==='task'?'이 Task 첫 세트 풀기':'이 챕터 세트 풀기'} →</a>`:''}</div>
-      ${sets.length>1?`<p class="small muted" style="margin:10px 0 0">세트: ${sets.map(s=>`<a href="${s.href}">${esc(s.t)}</a>`).join(' · ')}</p>`:''}
-      <div class="row" style="justify-content:space-between;margin-top:12px">${prev?`<a class="btn sm quiet" href="#cx-${prev.id}">‹ ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn sm quiet" href="#cx-${next.id}">${esc(next.title)} ›</a>`:''}</div></div></div>`;
-  cxWire(view,x);
-  $('[data-cxread]',view).onclick=()=>{const R=cxRead();if(R[id])delete R[id];else R[id]=Date.now();store.set('cxread',R);cxPage(id);try{hmMsec()}catch(e){}}}
+  view.innerHTML=`<div class="cx2 ${mg?'mgon':''}"><div class="cx2head"><div><p class="small muted">${esc(CXSEC[x.sec]||x.sec)} · ${x.kind==='task'?'Task 소개':'Chapter '+esc(String(x.ch))}${x.pages?' · '+esc(x.pages):''}</p><h1>${esc(x.title)}</h1></div><button type="button" class="btn ${read?'':'primary'}" data-cxread>${read?'✓ 읽음':'다 읽었어요'}</button></div>
+    <nav class="cx2nav" aria-label="이 개념의 차례">${S.map(([i,t],n)=>`<a href="#cxs-${i}" data-cxgo="${i}" class="${n?'':'on'}">${t}</a>`).join('')}<button type="button" class="btn sm" data-cxmg aria-pressed="${mg}">여백 노트 ${mg?'끄기':'켜기'}</button></nav>
+    ${sec('sum','',(D?row(`<p class="cxcore"><span>${esc(D.core)}</span></p>`):'')+(x.sum&&(x.sum.tl||[]).length?row(`<ul class="cxgl">${x.sum.tl.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`):''))}
+    ${N?sec('book','교재 설명',book.map((b,i)=>row(cxBlock(b,i))).join('')):''}
+    ${deep.length?sec('deep','자세히 알아보기',deep.map((b,i)=>(b.t==='trap'&&(deep[i-1]||{}).t!=='sub'?row('<h3 class="cxsub">자주 빠지는 함정</h3>'):b.t==='check'?row('<h3 class="cxsub">풀고 나서 확인</h3>'):b.t==='steps'&&(deep[i-1]||{}).t!=='sub'?row('<h3 class="cxsub">푸는 순서</h3>'):'')+row(cxBlock(b,N+i))).join('')):''}
+    ${M?sec('mine','내 문제로 확인하기',M.all?row(`<div class="cxscore"><span class="n">${Math.round(M.ok/M.all*100)}%</span><span>${M.all}문제 가운데 ${M.ok}개 맞혔어요</span><span class="d" aria-label="최근 결과">${M.seq.map(o=>`<i class="${o?'ok':''}"></i>`).join('')}</span></div>`)+(show.length?show.map((z,i)=>row(cxRealHTML(z,i))).join('')+(M.list.length>2?row(`<button type="button" class="btn sm" data-cxmore>다른 문제 보기 (${M.list.length}개)</button>`):''):row('<p class="cxp">빈칸 문제는 풀이 기록과 오답 노트에서 문장째로 다시 볼 수 있어요.</p>')):row(`<p class="cxp">아직 이 유형을 푼 기록이 없어요. 한 세트를 풀면 정답률과 틀린 문제가 여기에 모여요.</p>`)):''}
+    <section class="cxsec cxpad" id="cxs-note"><div class="cxr" style="--mg:0px"><div class="cxm" id="cxnote"><h2 class="cxst">내 노트</h2></div></div></section>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin:4px 0 12px">${sets.map((s,i)=>`<a class="btn ${i?'':'primary'}" href="${s.href}">${esc(s.t)} 풀기</a>`).slice(0,4).join('')}</div>
+    <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">${prev?`<a class="btn quiet" href="#cx-${prev.id}">‹ ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn quiet" href="#cx-${next.id}">${esc(next.title)} ›</a>`:''}</div></div>`;
+  cxWire(view,x);const root=$('.cx2',view),nav=$('.cx2nav',view),tb=$('.topbar');root.style.setProperty('--cxtop',(tb&&getComputedStyle(tb).position==='sticky'?tb.offsetHeight:0)+'px');
+  rlNoteAttach($('#cxnote'),'ink:cx:'+id);
+  $$('[data-cxgo]',nav).forEach(a=>a.onclick=e=>{e.preventDefault();e.stopPropagation();$('#cxs-'+a.dataset.cxgo).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+  $('[data-cxmg]',nav).onclick=e=>{const on=root.classList.toggle('mgon');store.set('gh:cxmg',on);e.currentTarget.textContent='여백 노트 '+(on?'끄기':'켜기');e.currentTarget.setAttribute('aria-pressed',on);try{pinkRedraw()}catch(x){}};
+  const ck=store.get('cxck:'+id,{});$$('[data-cxck]',view).forEach(c=>{c.checked=!!ck[c.dataset.cxck];c.onchange=()=>{ck[c.dataset.cxck]=c.checked?1:0;store.set('cxck:'+id,ck)}});
+  $$('.cxreal',view).forEach(el=>{const z=show[+el.dataset.real];$$('.rlopt',el).forEach(o=>o.onclick=()=>{if(el.dataset.done)return;el.dataset.done=1;$$('.rlopt',el).forEach(p=>{if(+p.dataset.k===z.q.a)p.classList.add('ok');else if(p===o)p.classList.add('bad')});$('.cxexa',el).hidden=false;try{pinkRedraw()}catch(e){}})});
+  const keep=()=>{const y=scrollY;cxPage(id);scrollTo(0,y)};
+  const m=$('[data-cxmore]',view);if(m)m.onclick=()=>{store.set('cxq:'+id,(at+2)%M.list.length);keep()};
+  $('[data-cxread]',view).onclick=()=>{const R=cxRead();if(R[id])delete R[id];else R[id]=Date.now();store.set('cxread',R);keep();try{hmMsec()}catch(e){}};
+  try{inkPage('pink:cx:'+id)}catch(e){}
+  if(window.CXIO)CXIO.disconnect();window.CXIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$('[data-cxgo]',nav).forEach(a=>a.classList.toggle('on','cxs-'+a.dataset.cxgo===e.target.id))}),{rootMargin:'-25% 0px -65% 0px'});$$('.cxsec',view).forEach(s=>CXIO.observe(s))}
 function cxWire(host,x){
   $$('.cxsay',host).forEach(b=>b.onclick=()=>rlSayCtl(b,b.dataset.cxsay,{ko:/[가-힣]/.test(b.dataset.cxsay),rate:1,eng:'dev'}));
-  $$('.cxex',host).forEach(ex=>{const a=$('.cxexa',ex),blk=(x.blocks||[])[+ex.dataset.ex]||{};const open=()=>{a.hidden=false;const r=$('.cxreveal',ex);if(r)r.hidden=true};
+  $$('.cxex:not(.cxreal)',host).forEach(ex=>{const a=$('.cxexa',ex),blk=(x.blocks||[])[+ex.dataset.ex]||{};const open=()=>{a.hidden=false;const r=$('.cxreveal',ex);if(r)r.hidden=true};
     $$('.rlopt',ex).forEach(o=>o.onclick=()=>{if(ex.dataset.done)return;ex.dataset.done=1;$$('.rlopt',ex).forEach(p=>{if(+p.dataset.k===blk.ans)p.classList.add('ok');else if(p===o)p.classList.add('bad')});open()});
     $('.cxreveal',ex)?.addEventListener('click',open)})}
 function cxIndex(){setCrumb(['개념']);const B=cxData()||{},R=cxRead();
-  view.innerHTML=`<div class="cathead"><div><a class="small" href="#start">← 대시보드</a><h1 style="margin-top:6px">개념 · 교재 설명</h1><p>교재의 Task 소개와 챕터별 유형 설명·공략·예제를 그대로 옮겼어요. 세트를 풀기 전에 읽고, 다 읽으면 ✓ 표시해 두세요.</p></div></div>
+  view.innerHTML=`<div class="cathead"><div><a class="small" href="#start">← 대시보드</a><h1 style="margin-top:6px">개념 · 교재 설명</h1><p>교재 설명에 신호 표현, 푸는 순서, 자주 빠지는 함정, 새 예제를 더했어요. 어디든 펜으로 쓸 수 있어요.</p></div></div>
     ${['r','r2','l','s','w'].map(k=>{const b=B[k];if(!b)return '';const T=b.tasks||[],C=b.chapters||[];const n=[...T,...C].filter(x=>R[x.id]).length;
       return `<section class="panel ph cxidx" style="--sc:var(--k-${k==='r2'?'r':k})"><h2>${esc(CXSEC[k])} <span class="small muted" style="font-weight:500">${esc(b.book)}</span><span class="mono cxcnt">${n}<small> / ${T.length+C.length}</small></span></h2>
         ${T.map(t=>`<div class="cxrow"><a class="cxlink ${R[t.id]?'read':''}" href="#cx-${t.id}"><span class="cxk">Task</span><b>${esc(t.title)}</b><span class="small muted">${esc(t.pages||'')}</span>${R[t.id]?'<span class="cxok">✓</span>':''}</a>
@@ -8291,7 +8681,7 @@ function cxCatCard(sec,catId){const B=cxData();if(!B||!B[sec])return '';const c=
       ${['r','r2','l','s','w'].map(k=>{const b=(cxData()||{})[k];if(!b)return '';return `<div class="navgrp"><div class="gh">${esc(CXSEC[k])}</div>${(b.tasks||[]).map(t=>`<a class="nl sub" href="#cx-${t.id}" ${h==='cx-'+t.id?'aria-current="page"':''}><span>${esc(t.title)}</span></a>${(b.chapters||[]).filter(c=>c.cat===t.id||(t.cats||[]).includes(c.cat)).map(c=>`<a class="nl sub cxnl" href="#cx-${c.id}" ${h==='cx-'+c.id?'aria-current="page"':''}><span>Ch ${esc(String(c.ch))} ${esc(c.title)}</span></a>`).join('')}`).join('')}</div>`}).join('')}`;
     $$('#lnb a').forEach(a=>a.addEventListener('click',()=>toggleLnb(false)));
     const c=$('#env');if(c){c.className='envchip';c.innerHTML='<i></i><span>개념 · 교재의 유형 설명과 전략</span>'}
-    {const t=$('.btabs');if(t)t.innerHTML=`<a href="#cx" data-tab="cx" ${h==='cx'?'aria-current="page"':''}>${ICON('book')}개념</a>`}
+    {const t=$('.btabs');if(t)t.innerHTML=`<a href="#cx" data-tab="cx" ${h==='cx'?'aria-current="page"':''}>${ICON('book')}개념</a><a href="#cx" data-tab="cxall" ${h==='cx'?'aria-current="page"':''} aria-label="개념 전체">${ICON('book')}개념 전체</a>${cxAll().length&&h!=='cx'?(()=>{const L=cxAll(),i=L.findIndex(y=>y.id===h.slice(3)),n=L[i+1];return n?`<a href="#cx-${n.id}" aria-label="다음 개념">${ICON('play')}다음 개념</a>`:''})():''}`}
     document.documentElement.dataset.sec='';
     if(h==='cx')cxIndex();else cxPage(h.slice(3));window.scrollTo(0,0);try{hmMsec()}catch(e){}return}
   _routeC();
