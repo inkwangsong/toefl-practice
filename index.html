@@ -2538,6 +2538,20 @@ body:has(.kjtools) .inkdock{display:none!important}
 .mmkey .btn[aria-pressed=true]{background:var(--ink)!important;color:var(--sheet,#fff)!important;border-color:var(--ink)!important}
 #wnm{min-height:40px}
 @media (max-width:700px){.mmtabs a{flex:1 1 auto;padding:0 8px}.mmtabs a:not([aria-current]) em{display:none}.mml>li:has(>.btn){grid-template-columns:minmax(0,1fr) auto}.mml>li:has(>.btn)>:nth-child(2){grid-column:1/-1;grid-row:2}.mml>li>.btn{grid-column:2;grid-row:1}}
+
+/* ---- 단어 카드·지문 창: 창 안에서만 스크롤하고 제목 줄은 위에 고정 ---- */
+.scrim.psgscrim{display:flex!important;align-items:center;justify-content:center;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px)!important}
+.scrim .modal.psgmodal{box-sizing:border-box;width:100%;min-height:0!important;max-height:100%!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 24px 24px!important;border-radius:16px!important}
+.psgmodal .psgh{position:sticky;top:0;z-index:5;align-items:center;margin:0 -24px 16px;padding:12px 16px 12px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.psgmodal .psgh .badge{white-space:normal;line-height:1.45}.psgmodal .psgh h2{margin:4px 0 2px!important}
+.scrim .modal.psgmodal .btn{min-height:44px;font-size:15px;border-radius:10px;padding:0 14px}
+.scrim .modal.psgmodal .btn.quiet{background:none!important;border-color:transparent!important;min-height:36px;min-width:40px;padding:0 6px;vertical-align:middle}
+.scrim .modal.psgmodal [data-x]{min-height:40px}
+.scrim .modal.psgmodal .vccard{margin:0;border:0!important;padding:4px 0 0!important;max-width:none!important;box-shadow:none!important;min-height:0!important}
+.scrim .modal.psgmodal .vccard p{font-size:16.5px;line-height:1.7}.scrim .modal.psgmodal .vcex,.scrim .modal.psgmodal .vcex b{color:var(--ink)!important}
+@media (max-width:700px){.scrim.psgscrim{padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px)!important}.scrim .modal.psgmodal{padding:0 18px 20px!important}.psgmodal .psgh{margin:0 -18px 14px;padding:10px 12px 10px 18px}}
+.rlsvcm .vcf .vcart .art-box{transform:none!important}.rlsvcm .vcf .vcart{overflow:hidden}
+.scrim .modal.psgmodal .psgbody{background:none;border:0;padding:4px 0;max-height:none;overflow:visible}.scrim .modal.psgmodal .psgbody p{color:var(--ink)!important;font-size:17px;line-height:1.85}
 :root:root:root:root:root:root:root:root[data-ui="v2"]{--desk:#e6e9ec; --sheet:#ffffff; --marker:#ffe04a; --marker-soft:#fff6c9; --rule:#d5dadf; --rule2:#b9c0c8;--paper:var(--desk); --surface:var(--sheet); --sunken:#f1f3f5; --ink:#15171a; --ink2:#33383f; --mute:#626a74;--line:var(--rule); --line2:var(--rule2); --edge:var(--rule); --glass:var(--sheet); --glass2:var(--sheet);--shadow:none; --lift:none; --btn:#15171a; --btn-ink:#ffffff; --rail:84px;--k-r:#1f57d6; --k-l:#0b7468; --k-s:#cf2b45; --k-w:#6b3fc9; --k-v:#2f7a22;--r1:8px; --r2:10px; --r3:12px; --r4:14px; --r:12px;}
 :root:root:root:root:root:root:root:root[data-ui="v2"][data-theme="dark"]{--desk:#101215; --sheet:#1a1d21; --marker:#e8c62e; --marker-soft:rgba(232,198,46,.16); --rule:#2c3137; --rule2:#474e57;--sunken:#22262b; --ink:#eef0f2; --ink2:#cdd2d8; --mute:#969ea8; --btn:#eef0f2; --btn-ink:#101215;--k-r:#7fa6ff; --k-l:#4cc9b8; --k-s:#ff8496; --k-w:#b59bff; --k-v:#7fce6c;}
 :root:root:root:root:root:root:root:root[data-ui="v2"] body{background:var(--desk)!important;color:var(--ink);letter-spacing:-.014em}
@@ -6953,6 +6967,7 @@ function rlSvCard(sec,set,w,k){const R=window.RLVX||{},cand=[sec,String(sec)[0],
   const o=rlVW({key,w,k,src:set.title});const vk=sec+':'+w;
   const m=el(`<div class="scrim psgscrim" role="dialog" aria-modal="true" aria-label="${esc(w)} 단어 카드"><div class="modal psgmodal rlsvcm"><div class="psgh"><div><span class="badge">${esc(set.title)}</span></div><button class="btn sm" data-x>닫기 ✕</button></div>
     <div class="vcbtns top"><button class="btn" data-say="w">🔊 단어</button><button class="btn" data-save></button></div>${vcCardHTML(o)}</div></div>`);
+  {const v=$('.vcart',m);if(v)v.innerHTML=vcArtOf(o,112)}
   const card=$('.vccard',m);card.classList.add('on');$('.vcb',m).hidden=false;$('[data-peek]',m)?.remove();$('.vcflip',m)?.remove();
   const sv=$('[data-save]',m),paint=()=>{const on=!!RLH.voc[vk];sv.textContent=on?'★ 단어장에 있어요':'☆ 단어장에 저장';sv.classList.toggle('primary',!on)};paint();
   sv.onclick=()=>{if(RLH.voc[vk])delete RLH.voc[vk];else RLH.voc[vk]={sec,w,k,ex:String(o.ctx&&o.ctx.c||'').replace(/<[^>]+>/g,''),ts:Date.now(),src:set.title};rlSave();try{SFX.ok()}catch(_){}paint();toast(RLH.voc[vk]?'단어장 ★에 저장했어요':'단어장에서 뺐어요')};
