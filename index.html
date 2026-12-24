@@ -3172,11 +3172,13 @@ function iconSVG(id, size){
   function rlFixWhy(R){(R.r||[]).forEach(st=>st.blocks.forEach((b,i)=>{if(b.kind==='cw'&&!b.why&&RCWWHY[st.id+'#'+i])b.why=RCWWHY[st.id+'#'+i]}));
     (R.r2||[]).forEach(st=>{if(st.id!=='R2_T2C2_P')return;st.blocks.forEach(b=>(b.qs||[]).forEach(q=>{if(q.ox&&q.ox[2]&&/숫자를 비튼 함정이라 이것이 정답/.test(q.ox[2]))q.ox[2]=q.ox[2].replace('숫자를 비튼 함정이라 이것이 정답이에요.','지문과 다른 내용이라 NOT 문제의 정답이에요.')}))})}
   /* 단어 예문 바로잡기: 삽입 문제 표시([A]~[D]) 때문에 여러 문장이 붙고 해석이 어긋난 예문을 한 문장과 맞는 해석으로 (비공개 저장소의 vxfix) */
+  /* 듣고 따라 말하기 문장의 받아쓰기 오타 바로잡기 (비공개 저장소의 t1fix) */
+  function t1Fix(){const f=window.CX&&CX.t1fix;if(!f)return;for(const s of SETS){const x=f[s.id];if(!x||s.task!==1)continue;if(x.sc)s.scenario=x.sc;s.items.forEach((it,i)=>{if(x[i])it.text=x[i]})}}
   function rlFixVx(){const f=window.CX&&CX.vxfix,R=window.RLVX;if(!f||!R)return;for(const k in f)if(R[k]){R[k].c=f[k].c;R[k].ck=f[k].ck}}
   const WT1WHY=new Proxy({},{get:(o,k)=>(window.CX&&CX.why&&CX.why.wt1||{})[k]});
   window.wt1Why=function(it){return (it&&(it.why||WT1WHY[it.q]))||''};
   function boot(meta,files){
-    window.SETS=meta.sets;window.MOCKS=meta.mocks;window.WDATA=meta.wdata||{sets:[],ben:{}};window.RLDATA=meta.rldata||{r:[],l:[]};window.VOCA=meta.voca||null;window.RLVX=meta.rlvx||{};window.RLART=meta.rlart||{};if(meta.gkey)window.DEFAULT_GKEY=meta.gkey;window.PLAN=meta.plan||null;window.TTSIX=meta.ttsix||null;window.BG=meta.bg||null;window.CX=meta.cx||null;try{rlFixWhy(window.RLDATA);addEventListener('cxready',()=>rlFixWhy(window.RLDATA))}catch(e){};try{rlFixVx();addEventListener('cxready',rlFixVx)}catch(e){};window.PACKURL={};window.PACKBLOB={};
+    window.SETS=meta.sets;window.MOCKS=meta.mocks;window.WDATA=meta.wdata||{sets:[],ben:{}};window.RLDATA=meta.rldata||{r:[],l:[]};window.VOCA=meta.voca||null;window.RLVX=meta.rlvx||{};window.RLART=meta.rlart||{};if(meta.gkey)window.DEFAULT_GKEY=meta.gkey;window.PLAN=meta.plan||null;window.TTSIX=meta.ttsix||null;window.BG=meta.bg||null;window.CX=meta.cx||null;try{rlFixWhy(window.RLDATA);addEventListener('cxready',()=>rlFixWhy(window.RLDATA))}catch(e){};try{rlFixVx();addEventListener('cxready',rlFixVx)}catch(e){};try{t1Fix();addEventListener('cxready',t1Fix)}catch(e){};window.PACKURL={};window.PACKBLOB={};
     for(const [name,blob] of Object.entries(files)){if(name.startsWith('images/'))PACKURL[name.slice(7)]=URL.createObjectURL(blob);else PACKBLOB[name]=blob}
     window.HASVOICES=Object.keys(files).some(n=>n.startsWith('tts/bf/'));
     const s=document.createElement('script');s.text=document.getElementById('appjs').textContent;document.body.appendChild(s);
