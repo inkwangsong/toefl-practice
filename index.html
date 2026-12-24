@@ -2625,6 +2625,10 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 .rlcwt .cw input{margin-left:3px!important}
 .rlcwt .cw:focus-within{background:var(--marker-soft,#fff3b8)}
 :root:root:root:root:root:root:root:root:root .rlcwt .cw input:is(:focus,:focus-visible),:root:root:root:root:root:root:root:root:root .vcspell input:is(:focus,:focus-visible){outline:0!important;box-shadow:none!important;border-radius:0!important;background-color:transparent!important;background-size:100% 3px!important}
+#plpick{white-space:nowrap;text-decoration:underline;text-underline-offset:3px;padding-inline:6px}
+.trctxt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:40px;margin:0 0 10px;font-weight:650;font-size:15px;cursor:pointer}.trctxt input{width:20px;height:20px;accent-color:var(--ink)}
+.trctx p{margin:0 0 12px;font-size:17px;line-height:1.85;color:var(--ink2,var(--mute))}.trctx.post{margin-top:14px}.trctx~.rlcwt,.trctxt~.rlcwt{border-left:3px solid var(--marker,var(--accent));padding-left:14px;margin:6px 0}
+.trctx[hidden]{display:none}
 :root:root:root:root:root:root:root:root[data-ui="v2"]{--desk:#e6e9ec; --sheet:#ffffff; --marker:#ffe04a; --marker-soft:#fff6c9; --rule:#d5dadf; --rule2:#b9c0c8;--paper:var(--desk); --surface:var(--sheet); --sunken:#f1f3f5; --ink:#15171a; --ink2:#33383f; --mute:#626a74;--line:var(--rule); --line2:var(--rule2); --edge:var(--rule); --glass:var(--sheet); --glass2:var(--sheet);--shadow:none; --lift:none; --btn:#15171a; --btn-ink:#ffffff; --rail:84px;--k-r:#1f57d6; --k-l:#0b7468; --k-s:#cf2b45; --k-w:#6b3fc9; --k-v:#2f7a22;--r1:8px; --r2:10px; --r3:12px; --r4:14px; --r:12px;}
 :root:root:root:root:root:root:root:root[data-ui="v2"][data-theme="dark"]{--desk:#101215; --sheet:#1a1d21; --marker:#e8c62e; --marker-soft:rgba(232,198,46,.16); --rule:#2c3137; --rule2:#474e57;--sunken:#22262b; --ink:#eef0f2; --ink2:#cdd2d8; --mute:#969ea8; --btn:#eef0f2; --btn-ink:#101215;--k-r:#7fa6ff; --k-l:#4cc9b8; --k-s:#ff8496; --k-w:#b59bff; --k-v:#7fce6c;}
 :root:root:root:root:root:root:root:root[data-ui="v2"] body{background:var(--desk)!important;color:var(--ink);letter-spacing:-.014em}
@@ -4320,7 +4324,7 @@ const BARSRC=[['.rlrun #rlb','‹ 이전'],['.rlrun #rln',null,1],
   ['#mmck',null,1],['#mmmo'],['#mmai',null,1],['#tyskip'],['#tynext',null,1],['#tyxdone',null,1],['#tqai',null,1]];
 function barKey(){const h=location.hash.slice(1)||'start';return /^(rd|rb)/.test(h)?'r':/^ls/.test(h)?'l':/^w($|-)/.test(h)?'w':/^vc($|-)/.test(h)?'v':h==='settings'?'set':/^(start|train|cx|bg|notes|lplan)/.test(h)?'home':'s'}
 function subItems(k,h){const R=/^rb/.test(h)||(k==='r'&&!/^rd/.test(h)&&store.get('rdlv','rd')==='rb')?'rb':'rd',P=k==='l'?'ls':R;
-  if(k==='home')return [['start','오늘',/^start$/],['train','훈련',/^train/],['cx','개념',/^cx/],['bg','배경지식',/^bg/],['notes','내 필기',/^notes/],['lplan','인강',/^lplan/]];
+  if(k==='home')return [['start','오늘',/^start$/],['train','훈련',/^train/],['cx','개념',/^cx/],['bg','배경지식',/^bg/],['notes','내 필기',/^notes/]];
   if(k==='r'||k==='l')return [[P,'메인',new RegExp('^'+P+'$')],['*','문제 목록',new RegExp('^'+P+'-s-')],[P+'-note','오답 노트',/-note/],[P+'-voc','단어장',/-voc/],[P+'-hist','기록',/-(hist|r)/]];
   if(k==='s')return [['home','메인',/^home$/],['practice','연습',/^(practice|t[12]-)/],['tpl','템플릿',/^tpl/],['mock','모의고사',/^mock/],['history','기록',/^(history|r-)/]];
   if(k==='w')return [['w','메인',/^w$/],['w-practice','연습',/^w-(practice|t\d)/],['w-tpl2','템플릿',/^w-(tpl|tq)/],['w-type','따라 쓰기',/^w-ty/],['w-mock','모의고사',/^w-mock/],['w-note','오답 노트',/^w-note/],['w-hist','기록',/^w-(hist|r)/]];
@@ -8673,10 +8677,10 @@ function hmPlanHTML(){if(window.PLSETUP&&plGet()&&window.PLAN)return plSetupHTML
   const items=D[sel-1],S_=Object.fromEntries(HM_SUBJ.map(s=>[s.k,s]));
   const head=cur<1?`시작까지 ${1-cur}일`:cur>L?'플랜 기간 끝 · 남은 항목을 마무리해요':LEC?`오늘은 <b>${cur}강</b> / ${L}강 · 평일 하루 1강`:`오늘은 <b>Day ${cur}</b> / ${L}`;
   const fold=store.get('plfold',false);
-  return `<section class="panel ph hmplan ${fold?'fold':''}">${plTabs(LEC?'lec':'book')}
+  return `<section class="panel ph hmplan ${fold?'fold':''}">${window.PLPICK?plTabs(LEC?'lec':'book'):''}
     <div class="plhead"><div><h2><button type="button" class="plfold" id="plfold" aria-expanded="${!fold}" title="${fold?'펼치기':'접기'}">${LEC?'📺 인강 스케줄 플랜':L+'일 완성 플랜'} <span class="plcar" aria-hidden="true">▾</span></button></h2><p class="small muted" style="margin:2px 0 0">${md(st)} – ${md(end)} · ${head}</p></div>
       <div class="plprog"><div class="bar"><i style="width:${total?done/total*100:0}%"></i></div><span class="small"><b class="mono">${done}</b> / ${total} 완료${behind?` · <span class="plbehind">밀린 항목 ${behind}개</span>`:''}</span></div>
-      <label class="small hmfrom">시작일 <input type="date" id="plst2" value="${p.start}"></label>${LEC?'':`<label class="small hmfrom">기간 <select id="pllen">${[10,20,30,40].map(n=>`<option value="${n}" ${n===L?'selected':''}>${n}일</option>`).join('')}</select></label>`}</div>
+      <label class="small hmfrom">시작일 <input type="date" id="plst2" value="${p.start}"></label>${LEC?'':`<label class="small hmfrom">기간 <select id="pllen">${[10,20,30,40].map(n=>`<option value="${n}" ${n===L?'selected':''}>${n}일</option>`).join('')}</select></label>`}<button type="button" class="btn sm quiet" id="plpick" aria-expanded="${!!window.PLPICK}">${window.PLPICK?'그대로 두기':'스케줄 바꾸기'}</button></div>
     <div class="pldays" role="tablist" aria-label="플랜 날짜">${D.map((_,i)=>{const n=i+1,a=stat[i],k=a.filter(Boolean).length,cls=k===a.length?'full':k?'part':n<cur?'miss':'';
       return `<button type="button" role="tab" class="plday ${cls} ${n===cur?'today':''}" aria-selected="${n===sel}" data-d="${n}" title="${LEC?n+'강':'Day '+n} · ${k}/${a.length}">${n}</button>`}).join('')}</div>
     <div class="plsel"><h3>${LEC?sel+'강':'Day '+sel} <span class="small muted">${md(dd)}${LEC?'('+'일월화수목금토'[dd.getDay()]+')':''}${sel===cur?' · 오늘':''} · ${stat[sel-1].filter(Boolean).length}/${items.length}</span></h3>
@@ -8692,9 +8696,11 @@ function hmPlanWire(){const box=$('.hmplan');if(!box)return;
     if(n==='lec'&&!lpData()){toast('인강 일정을 받는 중이에요…');try{await window.cxRefresh()}catch(e){}if(!lpData()){toast('인강 일정을 아직 못 받았어요. 인터넷 연결을 확인하고 다시 눌러 주세요',4000);return}}
     plSwitch(n,$('#plst').value||hmKey(new Date()));window.PLSEL=null;plRedraw()};
   const fb=$('#plfold');if(fb)fb.onclick=()=>{const f=!box.classList.contains('fold');box.classList.toggle('fold',f);fb.setAttribute('aria-expanded',String(!f));fb.title=f?'펼치기':'접기';store.set('plfold',f)};
-  $$('[data-pk]',box).forEach(b=>b.onclick=async()=>{const k=b.dataset.pk,p=plGet();if(b.getAttribute('aria-selected')==='true')return;
+  $$('[data-pk]',box).forEach(b=>b.onclick=async()=>{const k=b.dataset.pk,p=plGet();if(b.getAttribute('aria-selected')==='true')return;window.PLPICK=0;
     if(k==='lec'){window.PLSETUP=0;if(p.n!=='lec'){if(!lpData()){toast('인강 일정을 받는 중이에요. 잠시 뒤에 다시 눌러 주세요');return}plSwitch('lec')}}
     else{const n=p.alt&&p.alt.book;if(n)plSwitch(n);else window.PLSETUP=1}plRedraw()});
+  /* 평소에는 고른 스케줄 하나만 보이고, 「스케줄 바꾸기」를 눌렀을 때만 둘 중에 고르게 해요 */
+  const pp=$('#plpick');if(pp)pp.onclick=()=>{window.PLPICK=window.PLPICK?0:1;plRedraw()};
   const ln=$('#pllen');if(ln)ln.onchange=()=>{const p=plGet(),n=+ln.value,o=p.alt&&p.alt[n];plSwitch(n,o?o.start:p.start);plRedraw()};
   const s2=$('#plst2');if(s2)s2.onchange=()=>{if(!s2.value)return;const p=plGet();p.start=s2.value;plSet(p);HMSEL=null;const y=scrollY;renderHome();scrollTo(0,y)};
   $$('.plday',box).forEach(b=>b.onclick=()=>{HMSEL=+b.dataset.d;const y=scrollY;renderHome();scrollTo(0,y)});
@@ -9139,7 +9145,7 @@ function trClean(t){return String(t||'').replace(/<[^>]+>/g,'').replace(/\[\[[A-
 function trSents(t){return t.replace(/\n+/g,' ').replace(/\b(Dr|Mr|Mrs|Ms|St|vs|etc|e\.g|i\.e|U\.S|No|Prof|approx|ca|c)\. /g,'$1.\u0001').split(/(?<=[.?!]["”’)]?) +(?=["“‘(]?[A-Z])/).map(x=>x.replace(/\u0001/g,' ').trim()).filter(Boolean)}
 function trBlanks(sents){const out=[];let n=0,k=0;sents.forEach((s,si)=>{const W=s.split(' ').map((w,wi)=>{const m=w.match(/^([("“‘]*)([A-Za-z]+)([.,;:!?)"”’]*)$/);const ok=si>0&&m&&m[2].length>1&&m[2].length<=13&&(wi===0||!/[A-Z]/.test(m[2]));if(!ok||n>=10||(k++%2))return {w};n++;const L=m[2].length,h=Math.floor(L/2);return {w,b:{pre:m[1]+m[2].slice(0,h),h:m[2].slice(0,h),a:m[2],r:m[2].slice(h),post:m[3],s}}});out.push(W)});return n===10?out:null}
 let TRPOOL=null;
-function trPool(){if(TRPOOL)return TRPOOL;const out=[],add=(id,t,ko,title)=>{const S_=trSents(trClean(t));let a=0,c=0;while(a<S_.length){let b=a,w=0;while(b<S_.length&&(w<62||b-a<3)){w+=S_[b].split(' ').length;b++}if(w<48)break;const W=trBlanks(S_.slice(a,b));if(W)out.push({id:id+'#'+c,W,ko,title,part:c});c++;a=b}};
+function trPool(){if(TRPOOL)return TRPOOL;const out=[],add=(id,t,ko,title)=>{const full=trClean(t),S_=trSents(full);let a=0,c=0,o=0;const at=[];S_.forEach(x=>{const i=full.indexOf(x.slice(0,24),o);at.push(i<0?o:i);if(i>=0)o=i+1});at.push(full.length);while(a<S_.length){let b=a,w=0;while(b<S_.length&&(w<62||b-a<3)){w+=S_[b].split(' ').length;b++}if(w<48)break;const W=trBlanks(S_.slice(a,b));if(W)out.push({id:id+'#'+c,W,ko,title,part:c,pre:full.slice(0,at[a]).trim(),post:full.slice(at[b]).trim()});c++;a=b}};
   for(const k of ['r','r2'])for(const s of RLD[k]||[]){if(!/t3$/.test(s.cat))continue;s.blocks.forEach((b,i)=>{if(b.kind==='passage'&&b.text)add(s.id+'.'+i,b.text,b.ko,s.title)})}
   for(const s of RLD.l||[]){if(!/t4$/.test(s.cat))continue;s.blocks.forEach((b,i)=>{if(b.kind==='talk'&&b.script)add(s.id+'.'+i,b.script,b.ko,s.title)})}
   return TRPOOL=out}
@@ -9147,17 +9153,20 @@ function trPick(P,log){const cnt={},last={};log.forEach(x=>{cnt[x.id]=(cnt[x.id]
 function trKind(my,a){const x=String(my||'').toLowerCase(),y=a.toLowerCase();if(TRFUNC.has(y))return 'f';if(!x)return 'n';let i=0;while(i<x.length&&x[i]===y[i])i++;return i>=Math.max(3,y.length-3)?'e':'v'}
 const TRKN={f:['기능어','the, of, that, which 같은 짧은 말이에요. 앞뒤 두 단어의 문법으로 정해져요.'],e:['어미·철자','단어는 알았지만 끝이 달라요. 시제, 복수, 품사를 다시 보세요.'],v:['다른 단어','문장의 뜻과 맞는지, 칸 수가 맞는지 보세요.'],n:['못 떠올림','뜻과 철자를 같이 외울 단어예요.']};
 const trBl=(b,n)=>`<span class="cw"><sup>${String(n).padStart(2,'0')}</sup>${esc(b.pre)}<input data-n="${n}" style="--n:${b.r.length}" maxlength="${b.r.length}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="${n}번 빈칸, ${b.r.length}글자"></span>${esc(b.post)}`;
+/* 빈칸 문단은 긴 지문의 일부예요. 나머지 문단도 지우지 않고 원문 그대로 앞뒤에 보여 줘요 */
+function trCtx(t,k){return t?`<div class="trctx ${k}" ${store.get('gh:trctx',true)?'':'hidden'}>${t.split(/\n+/).filter(x=>x.trim()).map(x=>`<p>${esc(x.trim())}</p>`).join('')}</div>`:''}
 function trCw(miss){setCrumb(['훈련','빈칸 채우기']);const st=store.get('trcw',{log:[],miss:{}}),P=trPool();if(!P.length){view.innerHTML='<div class="empty">교재 데이터를 받은 뒤에 쓸 수 있어요.</div>';return}
   let it;if(miss){const M=Object.entries(st.miss||{}).sort((a,b)=>b[1].n-a[1].n||a[1].ts-b[1].ts).slice(0,10);if(!M.length)return trCw();const G=new Map();M.forEach(([w,o])=>{if(!G.has(o.s))G.set(o.s,new Set());G.get(o.s).add(w)});
     it={id:'miss',miss:1,title:'자주 놓친 단어',W:[...G].map(([sn,ws])=>sn.split(' ').map(x=>{const m=x.match(/^([("“‘]*)([A-Za-z]+)([.,;:!?)"”’]*)$/),k=m&&m[2].toLowerCase();if(!m||!ws.has(k))return {w:x};ws.delete(k);const h=Math.floor(m[2].length/2);return {w:x,b:{pre:m[1]+m[2].slice(0,h),h:m[2].slice(0,h),a:m[2],r:m[2].slice(h),post:m[3],s:sn}}}))}}else it=trPick(P,st.log||[]);
   const B=it.W.flat().filter(x=>x.b).map(x=>x.b);let n=0,t0=Date.now(),done=false;const L=(st.log||[]).slice(-20),tot=L.reduce((a,x)=>a+x.n,0),ok=L.reduce((a,x)=>a+x.ok,0),K={};L.forEach(x=>Object.entries(x.k||{}).forEach(([k,v])=>K[k]=(K[k]||0)+v));const worst=Object.entries(K).sort((a,b)=>b[1]-a[1])[0],mc=Object.keys(st.miss||{}).length;
   view.innerHTML=`<div class="tr"><div class="cx2head"><div><h1>빈칸 채우기</h1><p class="small muted">${it.miss?'틀렸던 단어만 모았어요':'첫 문장으로 주제를 잡고, 짧은 단어부터 채우세요'}</p></div><span class="trclock mono" id="trck">0:00</span></div>
-   <section class="cxsec trsec rlcw">${it.miss?`<ol class="rlcwt trmiss">${it.W.map(s=>`<li>${s.map(x=>x.b?trBl(x.b,++n):esc(x.w)).join(' ')}</li>`).join('')}</ol>`:`<p class="rlcwt">${it.W.flat().map(x=>x.b?trBl(x.b,++n):esc(x.w)).join(' ')}</p>`}
+   <section class="cxsec trsec rlcw">${it.miss?`<ol class="rlcwt trmiss">${it.W.map(s=>`<li>${s.map(x=>x.b?trBl(x.b,++n):esc(x.w)).join(' ')}</li>`).join('')}</ol>`:`${it.pre||it.post?`<label class="trctxt"><input type="checkbox" id="trctx" ${store.get('gh:trctx',true)?'checked':''}> 앞뒤 문단도 보기 <span class="small muted">${esc(it.title||'')}</span></label>`:''}${trCtx(it.pre,'pre')}<p class="rlcwt">${it.W.flat().map(x=>x.b?trBl(x.b,++n):esc(x.w)).join(' ')}</p>${trCtx(it.post,'post')}`}
     <div class="tract"><button type="button" class="btn primary" id="trok">채점하기</button><button type="button" class="btn quiet" id="trskip">다른 문단</button></div><div id="trfb"></div></section>
    ${L.length?`<section class="cxsec trsec"><h2 class="cxst">최근 ${L.length}번</h2><div class="cxscore"><span class="n">${Math.round(ok/tot*100)}%</span><span>${tot}칸 가운데 ${ok}칸 맞혔어요${worst?` · 가장 많이 놓친 것은 ${TRKN[worst[0]][0]}`:''}</span></div>${mc&&!it.miss?`<button type="button" class="btn" id="trmissb">놓친 단어 ${Math.min(10,mc)}개만 다시</button>`:''}</section>`:''}
    <p class="small muted trnote">새 문단은 교재 학술 지문과 강의 대본에서 실제 시험과 같은 규칙으로 만들어요. 지금 ${P.length}개를 낼 수 있어요.</p></div>`;
   const I=$$('.rlcwt input',view),ck=$('#trck'),tm=setInterval(()=>{if(!ck.isConnected||done){clearInterval(tm);return}const x=Math.floor((Date.now()-t0)/1000);ck.textContent=Math.floor(x/60)+':'+String(x%60).padStart(2,'0');ck.classList.toggle('over',x>180)},500);
   I.forEach((i,k)=>{i.oninput=()=>{const c=rlCwClean(i.value);if(c!==i.value)i.value=c;if(i.value.length>=i.maxLength&&I[k+1]&&!I[k+1].value)I[k+1].focus()};i.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();I[k+1]?I[k+1].focus():$('#trok').click()}else if(e.key==='Backspace'&&!i.value&&I[k-1]){e.preventDefault();I[k-1].focus()}}});
+  $('#trctx')?.addEventListener('change',e=>{store.set('gh:trctx',e.target.checked);$$('.trctx').forEach(x=>x.hidden=!e.target.checked)});
   $('#trskip').onclick=()=>trCw();$('#trmissb')?.addEventListener('click',()=>trCw(1));
   $('#trok').onclick=()=>{if(done)return trCw(it.miss&&0);const s2=store.get('trcw',{log:[],miss:{}});s2.log=s2.log||[];s2.miss=s2.miss||{};if(I.every(i=>!i.value)){toast('한 칸이라도 채운 뒤에 채점해요');return}done=true;const wr=[],kk={};
     B.forEach((b,i)=>{const v=(b.h+I[i].value.trim()).toLowerCase(),good=v===b.a.toLowerCase(),w=b.a.toLowerCase();I[i].classList.add(good?'ok':'bad');I[i].readOnly=true;const m=s2.miss[w];if(good){if(m&&it.miss){m.n--;if(m.n<=0)delete s2.miss[w]}}else{const k=trKind(I[i].value?v:'',b.a);kk[k]=(kk[k]||0)+1;wr.push({i:i+1,b,v:I[i].value?b.h+I[i].value:'',k});s2.miss[w]={n:Math.min(3,(m?m.n:0)+1),ts:Date.now(),s:b.s}}});
