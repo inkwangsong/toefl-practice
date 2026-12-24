@@ -137,6 +137,11 @@ body.rltest .topbar{background:var(--paper)!important;-webkit-backdrop-filter:no
 .rlinkbar.two .inkt{white-space:nowrap}
 .inkdk-p .rlinkbar.two{max-width:min(720px,calc(100vw - 32px));width:max-content}
 .inkbox{isolation:isolate}.inkcv.inkhv{z-index:-1}
+/* 위에 붙은 답변 바: 본문과 또렷이 나뉘게, 녹음 중에도 낮게 */
+:root:root:root:root:root:root:root:root:root:root #tplq.tplq.stuck{border:1px solid rgba(100,112,130,.42)!important;box-shadow:0 12px 22px -6px rgba(15,23,42,.30)!important}
+.tplq.stuck #recbox.inq #rs{flex-direction:row;justify-content:center;gap:14px}
+.tplq.stuck #recbox.inq .meter{margin:0}
+@media (max-width:600px){.tplq.stuck #recbox.inq #rt.on~.cue{display:none}}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
@@ -396,7 +401,7 @@ table.hist{width:100%;border-collapse:collapse;font-size:16px}
 .tq{padding:12px 0;border-bottom:1px solid var(--line)}.tq:last-child{border-bottom:0}
 .tqq{margin:6px 0;font-size:18px}
 .tplprac{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto auto min-content min-content 1fr;gap:16px;align-items:start}
-.tplq{grid-column:1/-1;position:sticky;top:calc(var(--tbh,64px) + 6px);z-index:5;box-shadow:0 6px 18px rgba(20,30,60,.10)}
+.tplq{grid-column:1/-1;position:relative;z-index:5;box-sizing:border-box;box-shadow:0 6px 18px rgba(20,30,60,.10)}
 .tplq .tqq{margin:8px 0 0}.tplqph{grid-column:1/-1;height:0;margin-bottom:-16px}.tplq.stuck{padding:10px 14px!important}.tplq.stuck>.row,.tplq.stuck #showq,.tplq.stuck>.small{display:none}.tplq.stuck .tplqrow{float:left;margin:2px 10px 0 0}.tplq.stuck #playq{padding:6px 10px;font-size:13px}.tplq.stuck .tqq{font-size:14.5px;line-height:1.45;margin:0;max-height:none}.tplqrow{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .tplqph{grid-row:1}.tplq{grid-row:2}.tplskel{grid-column:1;grid-row:3}.tplans{grid-column:1;grid-row:4}#recbox{grid-column:2;grid-row:3/span 3;position:sticky;top:calc(var(--tbh,64px) + var(--tqh,100px) + 14px)}
 .tplh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}.tpln{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700;flex:none}
@@ -410,7 +415,7 @@ table.hist{width:100%;border-collapse:collapse;font-size:16px}
 .recstate .rt .v{font:700 22px var(--mono);padding:6px 14px;color:var(--mute)}
 .recstate .rt.on .v{color:var(--rec)}
 .recstate .meter i.on{background:var(--accent)}
-.recbtns{display:flex;gap:8px}.recbtns .btn{flex:1}
+.recbtns{display:flex;gap:8px}.recbtns .btn{flex:1;white-space:nowrap}.tplq.stuck .recbtns .rel{display:none}
 .tscore{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--line2)}
 .tsbig{display:flex;align-items:baseline;gap:3px;flex:none;white-space:nowrap}.tsbig b{font-size:40px;line-height:1;color:var(--accent)}.tsbig span{color:var(--mute);font-weight:600}
 .weakp{margin-top:6px;display:grid;gap:6px}.weakp h4{margin:6px 0 0;font-size:16px}.weakp ul{margin:0;padding-left:18px;display:grid;gap:3px}
@@ -3883,7 +3888,7 @@ const AI={
     /* 지난번에 성공한 모델부터 바로 써요(없는 모델을 차례로 두드리는 왕복을 줄여요) */
     const ok=store.get('gemok','');const fl=m=>/flash/.test(m||'')&&!/tts|image|live/.test(m);
     /* 단어 뜻처럼 짧은 일은 설정 모델이 Pro여도 빠른 Flash로 보내요 */
-    const list=[...new Set((opt&&opt.flash?[fl(pref)?pref:'',fl(ok)?ok:'','gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash']:[pref,ok,'gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash']).filter(Boolean))];let first=null;
+    const list=[...new Set((opt&&opt.flash?[fl(pref)?pref:'',fl(ok)?ok:'','gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash']:[pref,ok,'gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash']).filter(Boolean))].sort((a,b)=>AI.cooling(a)-AI.cooling(b));let first=null;
     /* 응답이 없으면 끝없이 기다리지 않아요: 오디오 40초·글 60초 넘으면 끊고 다시 보내요.
        iPhone에서 앱을 잠깐 나갔다 오면 요청이 조용히 죽어 있어서, 돌아왔을 때 12초 넘게 기다리던 요청은 바로 다시 보내요 */
     const hasAudio=parts.some(p=>p.inline_data),TO=hasAudio?40000:60000;
@@ -3912,7 +3917,7 @@ const AI={
       if(r.status>=597&&r.status<=599){if(tries++<(r.status===598?1:2)){mi--;continue}throw e}
       if(![400,403,404,429,500,503].includes(r.status))throw e;
       if(r.status===403&&/api key|permission|denied/i.test(e.message))throw e;
-      if(r.status===429)(this._q=this._q||[]).push(e.message)}
+      if(r.status===429){AI.cool(m,e.message);(this._q=this._q||[]).push(e.message)}}
     const q=this._q||[];this._q=null;
     if(q.length){aiUse('g',{q:1});throw aiQuotaErr(q,first)}
     throw first},
@@ -3942,12 +3947,19 @@ function aiProgHTML(title,prog,t0,bg=true){prog=String(prog||'');const m=/(\d+)\
 /* ---- 빠른 채점: 한 번만 요청하고, 답이 써지는 대로 읽어서 점수부터 보여 줘요 ---- */
 /* 아직 다 안 온 JSON에서 완성된 값까지만 읽기 */
 function pjson(t){t=String(t||'');const a=t.search(/[\[{]/);if(a<0)return null;const s=t.slice(a),st=[];let q=false,e=false,safe=-1,ss='';for(let i=0;i<s.length;i++){const c=s[i];if(q){if(e)e=false;else if(c==='\\')e=true;else if(c==='"')q=false;continue}if(c==='"'){q=true;continue}if(c==='{'||c==='['){st.push(c==='{'?'}':']');continue}if(c==='}'||c===']'){st.pop();safe=i+1;ss=st.slice().reverse().join('');if(!st.length)break;continue}if(c===','){safe=i;ss=st.slice().reverse().join('')}}if(safe<0)return null;try{return JSON.parse(s.slice(0,safe)+ss)}catch(x){return null}}
+/* 사용 한도(429)에 걸린 모델은 잠시 쉬게 하고 다음 모델부터 불러요. 하루 한도면 3시간, 분당 한도면 안내받은 시간(없으면 1분) */
+AI.cd=store.get('gh:gcool',{});
+AI.cool=function(m,msg){const w=/retry in ([\d.]+)\s*s/i.exec(msg||'');this.cd[m]=Date.now()+(/per ?day/i.test(msg||'')?108e5:w?Math.min(3e5,+w[1]*1000+1500):6e4);store.set('gh:gcool',this.cd)};
+AI.cooling=function(m){return (this.cd[m]||0)>Date.now()?1:0};
 AI.stream=async function(parts,onp){
   const full=t=>{const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1))};
   if(this.provider()!=='gemini'){return full(await this.text(parts.filter(p=>p.text).map(p=>p.text).join('\n')))}
-  const saved=(S.cfg.geminiModel||'').trim(),m=(/^gemini-(1|2)\./.test(saved)?'':saved)||store.get('gemok','')||'gemini-3.8-flash',lv=store.get('gemthink:'+m+':minimal','minimal'),t0=Date.now();
+  const saved=(S.cfg.geminiModel||'').trim(),pref=/^gemini-(1|2)\./.test(saved)?'':saved,t0=Date.now();
+  const MS=[...new Set([pref||store.get('gemok','')||'gemini-3.8-flash',store.get('gemok',''),'gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash'].filter(Boolean))].sort((x,y)=>AI.cooling(x)-AI.cooling(y));let m=MS[0];
   window.AIBUSY=(window.AIBUSY||0)+1;const ac=new AbortController();let to=setTimeout(()=>ac.abort(),20000);
-  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`,{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-goog-api-key':S.cfg.geminiKey},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',thinkingConfig:{thinkingLevel:lv}}})});
+  try{let r=null;for(m of MS){if(AI.cooling(m)&&m!==MS[0])break;AI.st={m,t0:Date.now(),n:1};const lv=store.get('gemthink:'+m+':minimal','minimal');
+      r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`,{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-goog-api-key':S.cfg.geminiKey},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',thinkingConfig:{thinkingLevel:lv}}})});
+      if(r.status!==429)break;const j=await r.json().catch(()=>null),g=Array.isArray(j)?j[0]:j;AI.cool(m,JSON.stringify(g&&g.error||''));AI.last={m,ms:0,st:429,at:Date.now()}}
     if(!r.ok||!r.body||!r.body.getReader)throw new Error('stream '+r.status);
     const rd=r.body.getReader(),dec=new TextDecoder();let buf='',txt='',um=null,seen='';
     for(;;){const {done,value}=await rd.read();if(done)break;clearTimeout(to);to=setTimeout(()=>ac.abort(),15000);buf+=dec.decode(value,{stream:true});let i;while((i=buf.search(/\r?\n/))>=0){const l=buf.slice(0,i);buf=buf.slice(i+(buf[i]==='\r'?2:1));if(!l.startsWith('data:'))continue;try{const j=JSON.parse(l.slice(5));um=j.usageMetadata||um;txt+=((j.candidates||[])[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')}catch(e){}}
@@ -4716,7 +4728,7 @@ function renderTplPractice(a){
           <div class="row"><span class="small">준비 시간</span><div class="seg" id="prep">${[0,15,30].map(v=>`<button data-v="${v}" aria-pressed="${prep===v}">${v?v+'초':'없음(실전)'}</button>`).join('')}</div></div>
           <div class="recstate" id="rs"><div class="rt" id="rt"><div class="h">RESPONSE TIME</div><div class="v" id="rtv">00:00:45</div></div><div class="meter" id="meter" hidden>${'<i></i>'.repeat(12)}</div><div class="cue" id="cue"></div></div>
           <div class="recbtns"><button class="btn primary lg" id="recgo">${rec?'● 다시 답변하기':'● 답변 시작'}</button>
-            <button class="btn lg" id="recstop" hidden>■ 중지</button><button class="btn lg quiet" id="recre" hidden>↺ 처음부터 다시</button></div>
+            <button class="btn lg" id="recstop" hidden>■ 중지</button><button class="btn lg quiet" id="recre" hidden>↺ <span class="rel">처음부터 </span>다시</button></div>
           <p class="small muted" id="rechint" style="margin:0;text-align:center"></p>
           <div id="fbk"></div>
         </div>
@@ -4734,10 +4746,16 @@ function renderTplPractice(a){
      const q=$('#tplq'),ph=document.createElement('div');ph.className='tplqph';q.before(ph);
      /* 모바일: 녹음 영역을 질문 카드 안으로 합쳐요 (위에 붙어 있을 때도 타이머·녹음 버튼이 보여요). 채점 결과는 카드 아래 따로 */
      if(innerWidth<=900){const rb=$('#recbox'),fb=$('#fbk');if(rb&&fb){const w=document.createElement('div');w.className='panel ph tplfbk';w.id='tplfbk';q.after(w);w.appendChild(fb);rb.classList.remove('panel','ph');rb.classList.add('inq');q.appendChild(rb);const h=rb.querySelector('.tplh');if(h)h.innerHTML='<span class="tpln" aria-hidden="true">🎙</span>45초 답변 녹음'}}
-     if(window._tplStk)window.removeEventListener('scroll',window._tplStk);
-     window._tplStk=()=>{if(!document.body.contains(q)){window.removeEventListener('scroll',window._tplStk);return}const y=ph.getBoundingClientRect().top,T=tb?tb.offsetHeight:0,was=q.classList.contains('stuck'),st=was?y<T+12:y<T;if(st===was)return;
-       /* 접힐 때 줄어든 높이만큼 아래 여백을 남겨 화면 길이가 그대로이게 해요. 안 그러면 길이가 바뀌면서 접힘·펼침이 계속 반복돼 화면이 흔들려요 */
-       const h0=q.offsetHeight;q.classList.toggle('stuck',st);q.style.marginBottom=st?Math.max(0,h0-q.offsetHeight)+'px':'';document.documentElement.style.setProperty('--tqh',(st?q.offsetHeight+6:100)+'px')};
+     if(window._tplStk){window.removeEventListener('scroll',window._tplStk);window.removeEventListener('resize',window._tplStk)}
+     /* 카드는 그대로 흘러 올라가고, 남은 높이가 작은 바만큼 줄었을 때 그 자리를 작은 바가 이어받아요. 그래서 빈칸도, 화면 길이 변화도 없어요 */
+     let HC=0;const top=()=>(tb?tb.offsetHeight:0)+6;
+     const place=()=>{const r=ph.getBoundingClientRect();q.style.left=r.left+'px';q.style.width=r.width+'px';q.style.top=top()+'px'};
+     const nx=document.querySelector('.tplskel'),stick=()=>{const h=q.offsetHeight,y=nx.getBoundingClientRect().top;q.classList.add('stuck');ph.style.height=h+'px';ph.style.marginBottom='0';q.style.position='fixed';const d=y-nx.getBoundingClientRect().top;if(d)ph.style.marginBottom=d+'px';place();HC=q.offsetHeight};
+     const unstick=()=>{q.classList.remove('stuck');ph.style.height=ph.style.marginBottom='';q.style.position=q.style.left=q.style.width=q.style.top=''};
+     window._tplStk=()=>{if(!document.body.contains(q)){window.removeEventListener('scroll',window._tplStk);window.removeEventListener('resize',window._tplStk);return}
+       if(!q.classList.contains('stuck')){const b=q.getBoundingClientRect().bottom;if(b>top()+(HC||260))return;stick();if(b>top()+HC+1)unstick();else document.documentElement.style.setProperty('--tqh',HC+6+'px')}
+       else{HC=q.offsetHeight;if(ph.getBoundingClientRect().bottom>top()+HC+4)unstick();else place()}};
+     window.addEventListener('resize',window._tplStk,{passive:true});
      window.addEventListener('scroll',window._tplStk,{passive:true})}
     $$('#tpltrk button').forEach(b=>b.onclick=()=>{store.set('ptrack',b.dataset.v);paint()});
     $('#tplskd')?.addEventListener('toggle',e=>store.set('tplSkelOpen',e.target.open));$('#tplans')?.addEventListener('toggle',e=>store.set('tplAnsOpen',e.target.open));
@@ -4791,7 +4809,7 @@ function renderTplPractice(a){
     if(se.restart){go45();return}
     if(se.cancel||!r){toast('연습을 멈췄어요');return}
     $('#recgo').textContent='● 다시 답변하기';
-    rec={r,text:'',fb:null,busy:true,early:!!se.ctl.stopped,t0:Date.now(),stage:'녹음 정리'};showFeedback();const stg=t=>{rec.stage=t;showFeedback()};
+    rec={r,text:'',fb:null,busy:true,early:!!se.ctl.stopped,t0:Date.now(),stage:'녹음 정리'};showFeedback();seeFb();const stg=t=>{rec.stage=t;showFeedback()};
     /* AI가 녹음을 듣고 채점하다 실패하거나 받아쓰기를 안 돌려주면: 받아쓰기만 따로(AI) → 기기 받아쓰기(Whisper) → 받아쓴 글로 다시 채점 */
     const rescue=async R=>{if(R.text||(r.peak||0)<0.06)return;
       const quota=R.err&&/한도|quota|429|RESOURCE_EXHAUSTED/i.test(R.err);
@@ -4825,10 +4843,12 @@ function renderTplPractice(a){
     showFeedback();
   }
   const qn=()=>cur.set.questions.indexOf(cur.q);
+  /* 답을 마치면 채점 카드가 위에 붙은 바 바로 아래에 오게 해요 */
+  function seeFb(){const q=$('#tplq'),f=$('#tplfbk');if(!q||!f||!q.classList.contains('stuck'))return;requestAnimationFrame(()=>{const d=f.getBoundingClientRect().top-q.getBoundingClientRect().bottom-12;if(Math.abs(d)>8)window.scrollBy({top:d,behavior:'smooth'})})}
   function showFeedback(){
     let f=$('#fbk');if(!f||!rec)return;if(!rec.busy){const d=$('#tplans');if(d)d.open=true}
     clearInterval(rec._tk);if(rec.busy){const draw=()=>{if(!document.body.contains(f)){const g=document.getElementById(f.id||'fbk');if(g)f=g}if(!rec.busy||!document.body.contains(f)){clearInterval(rec._tk);return}const ST=['녹음 정리','받아쓰기','AI'],cur=rec.stage||'';const k=cur.startsWith('받아쓰기')?1:/AI/.test(cur)?2:0;
-      f.innerHTML=`<div style="margin-top:12px">${aiProgHTML('채점하는 중',cur,rec.t0,false)}${AI.st&&/AI/.test(cur)?`<p class="small muted" style="margin:6px 0 0">${esc(AI.st.m)}에 보냄 · ${Math.round((Date.now()-AI.st.t0)/1000)}초째${AI.last&&AI.last.st===0?' · 지난 시도: '+esc(AI.last.why||'끊김'):AI.last&&AI.last.st>=400?' · 지난 시도: HTTP '+AI.last.st:''}</p>`:''}<ol class="aisteps">${['녹음 정리','받아쓰기','AI 채점'].map((t,i)=>`<li class="${i<k?'ok':i===k?'now':''}">${i<k?'✓':i===k?'●':'○'} ${t}</li>`).join('')}</ol></div>`};draw();rec._tk=setInterval(draw,1000);return}
+      f.innerHTML=`<div style="margin-top:12px">${aiProgHTML('채점하는 중',cur,rec.t0,false)}${AI.st&&/AI/.test(cur)?`<p class="small muted" style="margin:6px 0 0">${esc(AI.st.m)}에 보냄 · ${Math.round((Date.now()-AI.st.t0)/1000)}초째${AI.last&&AI.last.st===0?' · 지난 시도: '+esc(AI.last.why||'끊김'):AI.last&&AI.last.st===429&&Date.now()-AI.last.at<6e4?' · 앞 모델은 사용 한도가 차서 다른 모델로 바꿨어요':AI.last&&AI.last.st>=400&&AI.last.at>rec.t0?' · 지난 시도: HTTP '+AI.last.st:''}</p>`:''}<ol class="aisteps">${['녹음 정리','받아쓰기','AI 채점'].map((t,i)=>`<li class="${i<k?'ok':i===k?'now':''}">${i<k?'✓':i===k?'●':'○'} ${t}</li>`).join('')}</ol></div>`};draw();rec._tk=setInterval(draw,1000);return}
     const L=rec.loc||tplLocal(a,cur.q,rec),ck=L.ck,j=rec.fb,u=rec.r.blob?URL.createObjectURL(rec.r.blob):null;
     const ai=j&&Number.isFinite(+j.score)?Math.max(0,Math.min(5,Math.round(+j.score))):null,sc=ai!=null?ai:L.score;
     f.innerHTML=`<div class="tplfb">
