@@ -635,6 +635,17 @@ body.testing .shell{display:none}
 .ttext{font-size:20px;line-height:1.6;max-width:680px;margin:0 auto 18px;text-align:center}
 .tfig{display:flex;justify-content:center;margin:0 0 20px}
 .tfig img{max-width:100%;max-height:min(52vh,440px);object-fit:contain;border-radius:2px}
+.tfig svg.scn{display:block;width:min(100%,calc(min(54vh,470px)*4/3));height:auto;border:1px solid #d5d9de;border-radius:4px;background:#fff}
+.tinner:has(.ttext) svg.scn{width:min(100%,calc(min(44vh,470px)*4/3))}
+@media (max-height:520px) and (orientation:landscape){
+  .tmain:has(svg.scn){padding-block:12px}
+  .tinner:has(svg.scn){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:22px;align-items:start}
+  .tinner:has(svg.scn) .ttask{display:none}
+  .tinner:has(svg.scn) .tfig{grid-column:1;grid-row:1/3;margin:0}
+  .tinner:has(svg.scn) :is(.tprompt,.ttext){grid-column:2;grid-row:1;font-size:17px;line-height:1.45;text-align:left;margin:0 0 10px}
+  .tinner:has(svg.scn) .tstat{grid-column:2;grid-row:2;min-height:0}
+  .tinner .tfig svg.scn{width:min(50vw,calc((100vh - 100px)*4/3))}
+}
 .tfig .ph{width:min(100%,420px);aspect-ratio:4/3;background:#eef0f1;color:#888;display:grid;place-items:center;font-size:16px}
 .tstat{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:96px}
 .rt{border:1px solid #b5b9bc;border-radius:8px;overflow:hidden;min-width:170px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.12);background:#fff}
@@ -5181,12 +5192,18 @@ async function exitPrompt(){
 const tb=()=>$('#tb');
 function setQ(n){$('#tq').textContent=n?`Question ${n} of ${CUR.total}`:'';$('#tprog').style.width=(n?((n-1)/CUR.total*100):0)+'%'}
 const mmss=s=>'00:00:'+pad2(Math.max(0,Math.ceil(s-1e-6)));
-function qScreen({task,qn,prompt,img,text,rt}){
+/* Task 1 scenes: everything grey, the part the sentence is about in colour with an outline (as on the real screen) */
+const SCNHL='#0f9f8c';
+function scnGray(s){return s.replace(/#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/g,(m,r,g,b)=>{const v=.299*parseInt(r,16)+.587*parseInt(g,16)+.114*parseInt(b,16),h=Math.round(255-(255-v)*.88).toString(16).padStart(2,'0');return '#'+h+h+h})}
+function scnHalo(s){s=s.replace(/<text.*?<\/text>/g,'').replace(/<ellipse[^>]*fill="#c3c5c8"[^>]*\/>/g,'').replace(/ fill-opacity="[^"]*"/g,'').replace(/(fill|stroke)="#[0-9a-f]{6}"/g,(m,k)=>k+'="'+SCNHL+'"').replace(/stroke-width="([\d.]+)"/g,(m,w)=>'stroke-width="'+(+w+13)+'"');return `<g stroke="${SCNHL}" stroke-width="13">${s}</g>`}
+function scnSvg(set,i){const x=window.CX&&CX.scn&&set&&CX.scn[set.id];if(!x)return '';const on=i==null?null:x.m[i];
+  return `<svg class="scn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" font-family="Helvetica,Arial,sans-serif" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="${i==null?'장면 그림':'장면 그림, 지금 문장에 해당하는 곳이 강조됨'}">${x.l.map(([k,g])=>k!=null&&k===on?scnHalo(g)+g:scnGray(g)).join('')}</svg>`}
+function qScreen({task,qn,prompt,img,svg,text,rt}){
   setQ(qn);
   tb().innerHTML=`<div class="ttask">${task===1?'Listen and Repeat':'Take an Interview'}</div>
     ${prompt?`<p class="tprompt"><span class="qn">${pad2(qn)}</span>${esc(prompt)}</p>`:''}
     ${text?`<p class="ttext">${esc(text)}</p>`:''}
-    ${img!==undefined?`<div class="tfig">${img?`<img src="${imgSrc(img)}" alt="">`:'<div class="ph">이미지 없음</div>'}</div>`:''}
+    ${svg?`<div class="tfig">${svg}</div>`:img!==undefined?`<div class="tfig">${img?`<img src="${imgSrc(img)}" alt="">`:'<div class="ph">이미지 없음</div>'}</div>`:''}
     <div class="tstat">${rt!=null?`<div class="rt" id="rt"><div class="h">RESPONSE TIME</div><div class="v" id="rtv">${mmss(rt)}</div></div>`:''}
       <div class="cue" id="cue" aria-live="polite"></div><div class="meter" id="meter" hidden>${'<i></i>'.repeat(12)}</div></div>`;
   const im=tb().querySelector('.tfig img');if(im)im.onerror=()=>im.replaceWith(el('<div class="ph">이미지 없음</div>'));
@@ -5264,12 +5281,12 @@ async function skippable(fn){
 }
 async function runT1(set,buf){
   if(!set.skipIntro){
-    qScreen({task:1,qn:0,text:set.scenario,img:set.introImg||null});setQ(0);
+    qScreen({task:1,qn:0,text:set.scenario,img:set.introImg||null,svg:scnSvg(set,null)});setQ(0);
     await skippable(()=>playChk(buf,set.intro[0],set.intro[1]));
   }
   for(let i=0;i<set.items.length;i++){
     const it=set.items[i],qn=++CUR.qi;
-    qScreen({task:1,qn,prompt:'Listen and repeat only once.',img:(set.itemImgs||[])[i]||null,rt:it.window});
+    qScreen({task:1,qn,prompt:'Listen and repeat only once.',img:(set.itemImgs||[])[i]||null,svg:scnSvg(set,set.idxMap?set.idxMap[i]:i),rt:it.window});
     await wait(500);cue('listen');await playChk(buf,it.start,it.end);cue('');
     await wait(S.cfg.gapT1*1000);await beep();chk();
     const r=await respond(it.window);
