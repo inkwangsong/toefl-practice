@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="261228-161451">
+<meta name="build" content="261228-162107">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -8458,7 +8458,10 @@ function vcNote(host,ws,opt={}){const PG=8,N=Math.max(1,Math.ceil(ws.length/PG))
     if(store.get('rlinkt','k')==='e')inkTool(store.get('rlinkprev','k'))};
   draw()}
 /* ===== 단어 노래: 녹음된 단어·뜻 소리를 박자에 맞춰 얹고, 반주는 기기에서 바로 연주해 한 곡(8단어)으로 만들어요 ===== */
-const SGBPM={slow:84,mid:100,fast:116},SGN=8;let SGA=null,SGGEN=0;
+const SGST={pop:{n:'팝',bpm:{slow:84,mid:100,fast:116},V:['Am','F','C','G'],H:['F','G','Em','Am'],I:'C',sg:.75},
+  country:{n:'컨트리',bpm:{slow:88,mid:104,fast:120},V:['C','F','C','G'],H:['F','C','G','C'],I:'C',sg:.6},
+  hip:{n:'힙합',bpm:{slow:76,mid:88,fast:100},V:['Am7','FM','Dm7','Em7'],H:['FM','Em7','Dm7','Am7'],I:'Am7',sg:.6,mg:.72,dg:.72},
+  edm:{n:'EDM',bpm:{slow:112,mid:124,fast:134},V:['Am','F','C','G'],H:['F','G','Am','C'],I:'Am',sg:.85,mg:.68,dg:.62}},SGSO=['pop','country','hip','edm'],SGN=8;let SGA=null,SGGEN=0;
 const sgKr=o=>o.rlk||vcKr(o),sgHz=m=>440*Math.pow(2,(m-69)/12);
 function sgSyl(o){const i=String(o.ipa||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[aeiouæɑɒɔəɚɛɜɪʊʌ]+ː?/gi);if(i)return Math.max(1,Math.min(6,i.length));const w=String(o.word||'').toLowerCase().replace(/[^a-z ]/g,'').replace(/e\b/g,'');return Math.max(1,Math.min(6,(w.match(/[aeiouy]+/g)||['a']).length))}
 /* 소리 조각 → 앞뒤 빈 소리를 뺀 버퍼 (박자에 정확히 맞추려고) */
@@ -8490,18 +8493,55 @@ function sgKit(){if(SGW.kit)return SGW.kit;const L=s=>new Float32Array(Math.roun
 const sgNote=(k,f)=>SGW[k]||(SGW[k]=f());
 const sgPluck=m=>sgNote('p'+m,()=>{const b=new Float32Array(.42*SGSR|0);sgOsc(b,'tri',sgHz(m),.8,0,b.length);const c=sgDec(sgOsc(new Float32Array(b.length),'sin',sgHz(m+12),.35,0,b.length),.002,.04);sgDec(b,.004,.11);for(let i=0;i<b.length;i++)b[i]+=c[i];return b});
 const sgBass=m=>sgNote('b'+m,()=>sgDec(sgOsc(new Float32Array(.36*SGSR|0),'tri',sgHz(m),1,0,1e9),.007,.13));
-const SGCH={Am:[57,60,64],F:[53,57,60],C:[55,60,64],G:[55,59,62],Em:[55,59,64]},SGRT={Am:45,F:41,C:48,G:43,Em:40},SGV=['Am','F','C','G'],SGH=['F','G','Em','Am'];
+const SGCH={Am7:[57,60,64,67],FM:[53,57,60,64],Dm7:[50,53,57,60],Em7:[52,55,59,62],Am:[57,60,64],F:[53,57,60],C:[55,60,64],G:[55,59,62],Em:[55,59,64]},SGRT={Am7:45,FM:41,Dm7:38,Em7:40,Am:45,F:41,C:48,G:43,Em:40};
+/* 스타일별 악기: 통기타·밴조(줄 튕김), 피들, 전자피아노, 808 베이스, 신시사이저 */
+const sgNz=(n,r=9)=>{const b=new Float32Array(n);for(let i=0;i<n;i++){r=r*16807%2147483647;b[i]=r/1073741823.5-1}return b};
+const sgStr=(m,sec,br)=>sgNote('s'+m+sec+br,()=>{const n=sec*SGSR|0,y=new Float32Array(n),D=SGSR/sgHz(m)-.5,L=Math.ceil(D)+1,x=sgBq(sgNz(L,m*7+3),'lp',br,.7),k=Math.floor(D),f=D-k,fb=br>4000?.988:.995;let pk=.01;for(let i=0;i<n;i++){let v=i<L?x[i]:0;if(i>k+2){const a=y[i-k]*(1-f)+y[i-k-1]*f,b=y[i-k-1]*(1-f)+y[i-k-2]*f;v+=(a+b)*.5*fb}y[i]=v;pk=Math.max(pk,Math.abs(v))}for(let i=0;i<n;i++)y[i]*=.8/pk*Math.min(1,(n-i)/600);return y});
+const sgFid=(m,n)=>sgNote('f'+m+'_'+n,()=>{const t=sgTab('saw'),b=new Float32Array(n);let p=0;for(let i=0;i<n;i++){const s=i/SGSR;p=(p+sgHz(m)*(1+.006*Math.min(1,s*2.5)*Math.sin(34.5*s))*2048/SGSR)%2048;const k=p|0;b[i]=t[k]+(t[k+1]-t[k])*(p-k)}const y=sgBq(sgBq(b,'lp',3000,.8),'hp',380,.7);for(let i=0;i<n;i++)y[i]*=Math.min(1,i/4500,(n-i)/3500);return y});
+const sgEp=m=>sgNote('e'+m,()=>{const n=1.9*SGSR|0,b=new Float32Array(n),w=2*Math.PI*sgHz(m)/SGSR;for(let i=0;i<n;i++){const t=i/SGSR;b[i]=Math.sin(w*i+.9*Math.exp(-t*5)*Math.sin(w*i)+.22*Math.exp(-t*14)*Math.sin(w*7*i))*Math.exp(-t*1.5)*(1+.16*Math.sin(30*t))*Math.min(1,i/150,(n-i)/2500)}return b});
+const sg808=(m,sec)=>sgNote('8'+m+'_'+sec.toFixed(2),()=>{const n=sec*SGSR|0,b=new Float32Array(n),f=sgHz(m);let p=0;for(let i=0;i<n;i++){const t=i/SGSR;p+=f*(1+.9*Math.exp(-t*45))/SGSR;b[i]=Math.tanh(2.6*Math.sin(2*Math.PI*p))*Math.exp(-t*1.7)*Math.min(1,i/90,(n-i)/1800)*.75}return sgBq(b,'lp',900,.7)});
+const sgSaw=(ns,n,f,dc,sd,key)=>sgNote('w'+key+n+'_'+f+'_'+dc+'_'+sd,()=>{const b=new Float32Array(n);ns.forEach((m,j)=>[-11,-4,5,12].forEach((d,q)=>sgOsc(b,'saw',sgHz(m)*(1+q*.0003),.17,0,n,sd*(d+j))));const y=sgBq(b,'lp',f,.8);for(let i=0;i<n;i++)y[i]*=Math.min(1,i/120,(n-i)/700)*(dc?Math.exp(-i/SGSR/dc):1);return y});
+const sgKit2=()=>SGW.kit2||(SGW.kit2=(()=>{const n1=sgBq(sgNz(SGSR*.22|0),'bp',2100,.6),sn=new Float32Array(n1.length);for(let i=0;i<sn.length;i++){const t=i/SGSR;sn[i]=n1[i]*1.5*Math.exp(-t/.055)+.65*Math.sin(2*Math.PI*(185*t+1.2*(1-Math.exp(-t*40))))*Math.exp(-t/.045)}
+  const oh=sgDec(sgBq(sgNz(SGSR*.2|0,5),'hp',7000,.8),.002,.055),br=sgDec(sgBq(sgNz(SGSR*.09|0,11),'bp',3800,.7),.004,.022),cr=sgDec(sgBq(sgNz(SGSR*1.8|0,21),'hp',4200,.6),.002,.5);
+  const dk=new Float32Array(SGSR*.32|0);let p=0;for(let i=0;i<dk.length;i++){const t=i/SGSR;p+=(49+190*Math.exp(-t/.018))/SGSR;dk[i]=Math.tanh(2*Math.sin(2*Math.PI*p))*Math.exp(-t/.11)*Math.min(1,(dk.length-i)/900)}return {sn,oh,br,cr,dk}})());
+/* 한 마디씩 연주: g = {add,at,ML,MR,DR,SD,plk,c,ch,p,cho,b,n,B,last} */
+const SGPLAY={
+  country(g){const {b,c,ch,cho,K,Q}=g,two=(s,x,v,pan=0)=>{g.add(g.ML,s,g.at(b+x),v*(1-pan));g.add(g.MR,s,g.at(b+x),v*(1+pan))},hi=[...ch.map(m=>m+12),ch[0]+24].sort((x,y)=>x-y),bs=m=>sgStr(m,.9,1100),up=(x,v,dn)=>(dn?ch:[...ch].reverse()).forEach((m,k)=>g.add2(sgStr(m+(k===0&&dn?0:12)-(m>60&&dn?12:0),1.1,3200),g.at(b+x)+k*Math.round(.011*SGSR),v,-.35));
+    if(g.p==='out'){two(bs(SGRT[c]),0,.6);up(0,.26,1);[0,1,2,3].forEach(k=>two(sgStr(hi[k],.7,6500),1+k*.25,.24,.3));up(2,.3,1);g.add(g.DR,K.kick,g.at(b),.5);return}
+    two(bs(SGRT[c]),0,.62);two(bs(SGRT[c]-5<36?SGRT[c]+7:SGRT[c]-5),2,.55);
+    const R=[0,2,1,3,0,2,1,3],st=cho?.5:.5;for(let k=0;k<8;k++)two(sgStr(hi[R[k]],.7,6500),k*st,(k%4===0?.25:.18)*(cho?1.15:1),.3);if(cho)[.75,1.75,2.75,3.75].forEach((x,k)=>two(sgStr(hi[3-k%2],.5,6500),x,.13,.3));
+    if(g.p==='intro'){for(let x=0;x<4;x+=.5)g.add(g.DR,Q.br,g.at(b+x),x%1?.5:.25);up(3,.2,1);return}
+    [1,3].forEach(x=>{up(x,cho?.22:.17,1);up(x+.5,.09,0)});[0,2].forEach(x=>g.add(g.DR,K.kick,g.at(b+x),.5));for(let x=0;x<4;x+=.25)g.add(g.DR,Q.br,g.at(b+x),x%1===.5?.62:x%1===0?.34:.18);if(cho)[1,3].forEach(x=>g.add(g.DR,Q.sn,g.at(b+x),.16));
+    if(cho){const n=g.at(4);g.add2(sgFid(ch[1]+12,n),g.at(b),.075,.45);g.add2(sgFid(ch[2]+12,n),g.at(b),.06,.45)}},
+  hip(g){const {b,c,ch,cho,K,Q}=g,sw=x=>x%1===.5?x+.1:x%1===.25||x%1===.75?x+.05:x,ep=(x,v)=>ch.forEach((m,k)=>g.add2(sgEp(m),g.at(b+x)+k*Math.round(.006*SGSR),v,(k-1.5)*.22));
+    {const n=g.at(4);let r=g.n*97+13;for(let k=0;k<26;k++){r=r*16807%2147483647;const t=g.at(b)+r%n,a=.012+.03*((r>>9)%100)/100;for(let q=0;q<14&&t+q<g.ML.length;q++){const v=a*(q%2?-1:1)*Math.exp(-q/4);g.ML[t+q]+=v;g.MR[t+q]+=v*.7}}}
+    ep(0,.17);if(g.p==='out'){g.add(g.DR,Q.dk,g.at(b),.55);g.add2(sg808(SGRT[c],1.4),g.at(b),.4,0);return}
+    ep(sw(2.5),.1);if(g.p==='intro'){[1,3].forEach(x=>g.add(g.DR,Q.sn,g.at(b+x),.22));for(let x=0;x<4;x+=.5)g.add(g.DR,K.hat,g.at(b+sw(x)),x%1?.14:.24);return}
+    (cho?[0,.75,2.5]:[0,2.5]).forEach(x=>g.add(g.DR,Q.dk,g.at(b+sw(x)),x===.75?.36:.55));g.add2(sg808(SGRT[c],1.35*g.B),g.at(b),.42,0);g.add2(sg808(SGRT[c],1.2*g.B),g.at(b+sw(2.5)),.38,0);
+    [1,3].forEach(x=>g.add(g.DR,Q.sn,g.at(b+x),.5));for(let x=0;x<4;x+=.5)g.add(g.DR,K.hat,g.at(b+sw(x)),x%1?.17:.3);if(cho)[1.75,3.25,3.75].forEach(x=>g.add(g.DR,K.hat,g.at(b+sw(x)),.15));if(g.n%2)g.add(g.DR,Q.oh,g.at(b+sw(3.5)),.13);
+    if(cho)[[0,2],[.75,1],[1.5,3],[2.75,1]].forEach(([x,k])=>g.plk(ch[k]+12,b+sw(x),.12,.35))},
+  edm(g){const {b,c,ch,cho,K,Q}=g,n=g.at(4),two=(ns,x,len,f,dc,v,key)=>{const m=Math.round(len*g.B*SGSR);g.add(g.ML,sgSaw(ns,m,f,dc,1,key),g.at(b+x),v);g.add(g.MR,sgSaw(ns,m,f,dc,-1,key),g.at(b+x),v)},hi=[...ch.map(m=>m+12),ch[0]+24].sort((x,y)=>x-y),oct=ch.map(m=>m+12);
+    if(g.p==='out'){g.add(g.DR,Q.dk,g.at(b),.6);g.add(g.DR,Q.cr,g.at(b),.16);two(oct,0,3.6,3200,.9,.34,c+'h');two([SGRT[c]],0,2,500,.7,.6,c+'b');return}
+    for(let k=0;k<16;k++)if(cho?k%2===0:1)g.plk(hi[[0,2,1,3,2,1,3,2][k%8]]+(cho?0:0),b+k*.25,(cho?.1:.055)*(k%4===0?1.3:1),k%2?.35:-.35);
+    if(g.p==='intro'){two(ch,0,4,900,0,.26,c+'l');[0,1,2,3].forEach(x=>g.add(g.DR,Q.dk,g.at(b+x),.4));return}
+    const build=g.last;if(build){const rs=sgNote('rise'+n,()=>{const z=sgBq(sgNz(n,31),'hp',2600,.7);for(let i=0;i<n;i++)z[i]*=Math.pow(i/n,2)*Math.min(1,(n-i)/300);return z});g.add(g.DR,rs,g.at(b),.22);for(let x=0;x<4;x+=x<2?.5:.25)g.add(g.DR,Q.sn,g.at(b+x),.1+.07*x);[0,1].forEach(x=>g.add(g.DR,Q.dk,g.at(b+x),.55))}
+    else{[0,1,2,3].forEach(x=>g.add(g.DR,Q.dk,g.at(b+x),.62));[1,3].forEach(x=>g.add(g.DR,K.clap,g.at(b+x),cho?.36:.26));[.5,1.5,2.5,3.5].forEach(x=>g.add(g.DR,Q.oh,g.at(b+x),cho?.26:.17));for(let x=.25;x<4;x+=.5)g.add(g.DR,K.hat,g.at(b+x),.09)}
+    [.5,1.5,2.5,3.5].forEach(x=>two([SGRT[c]],x,.45,cho?900:520,.2,cho?.95:.75,c+'b'));
+    if(cho){if(g.first)g.add(g.DR,Q.cr,g.at(b),.2);[0,.75,1.5,2,2.75,3.5].forEach(x=>two(oct,x,.6,5200,.22,.36,c+'h'))}else two(ch,0,4,build?1900:1000,0,.24,c+'l')}};
+
 /* 멜로디: 목소리의 모양(14개 대역 크기)을 재서 화음 음높이에 씌워 '노래하는' 소리를 만들어요 */
 function sgSing(c,mel,oct){const x0=c.b.getChannelData(0),a=Math.round(c.off*SGSR),n=Math.round(c.dur*SGSR),x=x0.subarray(a,a+n),tail=Math.round(.05*SGSR),car=new Float32Array(n+tail),out=new Float32Array(n+tail);
   mel.forEach((m,j)=>{const s=Math.round(n*j/mel.length),e=j===mel.length-1?n+tail:Math.round(n*(j+1)/mel.length);[[0,.5,4],[-12,.4,-3],[0,.25,-9],...(oct?[[7,.18,0]]:[])].forEach(([d,v,q])=>sgOsc(car,'saw',sgHz(m+d),v,s,e,q))});
   for(let k=0;k<14;k++){const f=170*Math.pow(40,k/13),v=sgBq(x,'bp',f,4.5),r=sgBq(car,'bp',f,4.5);let env=0;const up=1-Math.exp(-1/(SGSR*.003)),dn=1-Math.exp(-1/(SGSR*.018)),em=1+k*.12;for(let i=0;i<out.length;i++){const z=i<n?Math.abs(v[i]):0;env+=(z-env)*(z>env?up:dn);out[i]+=r[i]*env*em}}
   let e=0;for(const v of out)e+=v*v;const g=.15/Math.max(.001,Math.sqrt(e/out.length));for(let i=0;i<out.length;i++)out[i]*=g*Math.min(1,(out.length-i)/900);return out}
-async function sgRender(W,mode,bpm){const C=[];for(const o of W)C.push([await sgClip(o,'w'),await sgClip(o,'k')]);
+async function sgRender(W,mode,bk,sty){const ST=SGST[sty]||SGST.pop,bpm=ST.bpm[bk]||ST.bpm.mid,PL=SGPLAY[sty];const C=[];for(const o of W)C.push([await sgClip(o,'w'),await sgClip(o,'k')]);
   const P=sgPlan(W,C,mode,bpm),B=P.B,N=Math.ceil((P.end*B+.6)*SGSR),ML=new Float32Array(N),MR=new Float32Array(N),DR=new Float32Array(N),VX=new Float32Array(N),SD=new Float32Array(N),DK=new Float32Array(N),K=sgKit(),at=b=>Math.round(b*B*SGSR),rest=()=>new Promise(r=>setTimeout(r,0));
-  const add=(to,b,t,v)=>{const e=Math.min(b.length,N-t);for(let i=0;i<e;i++)to[t+i]+=b[i]*v},plk=(m,b,v,pan)=>{const s=sgPluck(m),t=at(b);add(ML,s,t,v*(1-(pan||0)));add(MR,s,t,v*(1+(pan||0)));add(SD,s,t,v)};
-  const bars=Math.round((P.end-4)/4)+1,partAt=b=>{const e=P.ev.find(e=>b>=e.t&&b<e.t+e.n);return e?e.part:b<4?'intro':'out'},chordAt=b=>{const n=Math.floor(b/4),p=partAt(b);if(p==='intro'||p==='out')return 'C';let s=n;while(s>0&&partAt((s-1)*4)===p)s--;return (p==='chorus'?SGH:SGV)[(n-s)%4]};
+  const add=(to,b,t,v)=>{const e=Math.min(b.length,N-t);for(let i=0;i<e;i++)to[t+i]+=b[i]*v},plk=(m,b,v,pan)=>{const s=sty==='country'?sgStr(m,.7,6500):sgPluck(m),t=at(b);add(ML,s,t,v*(1-(pan||0)));add(MR,s,t,v*(1+(pan||0)));add(SD,s,t,v)};
+  const bars=Math.round((P.end-4)/4)+1,partAt=b=>{const e=P.ev.find(e=>b>=e.t&&b<e.t+e.n);return e?e.part:b<4?'intro':'out'},chordAt=b=>{const n=Math.floor(b/4),p=partAt(b);if(p==='intro'||p==='out')return ST.I;let s=n;while(s>0&&partAt((s-1)*4)===p)s--;return (p==='chorus'?ST.H:ST.V)[(n-s)%4]};
   const PD={},pad=(c,cho)=>PD[c+cho]||(PD[c+cho]=(()=>{const n=at(4),mk=s=>{const b=new Float32Array(n);SGCH[c].forEach((m,k)=>{sgOsc(b,'saw',sgHz(m),.07,0,n,s*(6-k*3));sgOsc(b,'tri',sgHz(m+12),.05,0,n,-s*(5-k*2))});const f=sgBq(b,'lp',cho?2400:1300,.7);for(let i=0;i<n;i++)f[i]*=Math.min(1,i/2200,(n-i)/3500);return f};return [mk(1),mk(-1)]})());
-  for(let n=0;n<bars;n++){const b=n*4,p=partAt(b),c=chordAt(b),cho=p==='chorus',[l,r]=pad(c,cho),v=p==='out'?.8:cho?1.1:.9;add(ML,l,at(b),v);add(MR,r,at(b),v);
+  for(let n=0;n<bars;n++){const b=n*4,p=partAt(b),c=chordAt(b),cho=p==='chorus',v=p==='out'?.8:cho?1.1:.9;
+    if(PL){PL({add,add2:(s,t,v,pan)=>{add(ML,s,t,v*(1-(pan||0)));add(MR,s,t,v*(1+(pan||0)))},at,ML,MR,DR,plk,K,Q:sgKit2(),c,ch:SGCH[c],p,cho,b,n,B,last:p==='verse'&&partAt(b+4)==='chorus',first:cho&&partAt(b-4)!=='chorus'});if(n%3===2)await rest();continue}
+    const [l,r]=pad(c,cho);add(ML,l,at(b),v);add(MR,r,at(b),v);
     if(p==='out'){add(DR,K.kick,at(b),.6);add(ML,sgBass(36),at(b),.4);add(MR,sgBass(36),at(b),.4);[72,76,79,84].forEach((m,k)=>plk(m,b+k*.5,.15));continue}
     (cho?[0,.75,1.5,2,2.75,3.5]:[0,1.5,2,3.5]).forEach(x=>{const s=sgBass(SGRT[c]);add(ML,s,at(b+x),.3);add(MR,s,at(b+x),.3)});
     if(p==='intro'){[72,76,79,84].forEach((m,k)=>{add(DR,K.hat,at(b+k),.3);plk(m,b+k,.14)});add(DR,K.clap,at(b+3),.3);add(DR,K.clap,at(b+3.5),.3);continue}
@@ -8509,19 +8549,19 @@ async function sgRender(W,mode,bpm){const C=[];for(const o of W)C.push([await sg
   const MO={1:[0],2:[0,1],3:[0,2,1],4:[0,1,2,1],5:[0,1,2,1,0],6:[0,1,2,3,2,1]},SC={};
   for(const e of P.ev){const t=at(e.t),[w,k]=C[e.i],c=e.ty==='k'?k:(e.ty==='w'||e.ty==='w2')?w:null,ch=SGCH[chordAt(e.t)],cho=e.part==='chorus';
     if(c){const n=Math.round(c.dur*SGSR),a=Math.round(c.off*SGSR),x=c.b.getChannelData(0),sing=e.ty==='w2',v=c.g*(sing?.85:1);for(let i=0;i<n&&t+i<N;i++)VX[t+i]+=x[a+i]*v;for(let i=Math.max(0,t-600);i<t+n&&i<N;i++)DK[i]=1;
-      if(sing){const sc=[ch[0]+12,ch[1]+12,ch[2]+12,ch[0]+24].sort((a,b)=>a-b),mel=MO[sgSyl(W[e.i])].map(z=>sc[Math.min(3,z+(cho&&e.i%2?1:0))]),q=e.i+':'+mel+cho;if(!SC[q]){SC[q]=sgSing(c,mel,cho);await rest()}add(VX,SC[q],t,.75);add(SD,SC[q],t,.35);
+      if(sing){const sc=[ch[0]+12,ch[1]+12,ch[2]+12,ch[0]+24].sort((a,b)=>a-b),mel=MO[sgSyl(W[e.i])].map(z=>sc[Math.min(3,z+(cho&&e.i%2?1:0))]),q=e.i+':'+mel+cho;if(!SC[q]){SC[q]=sgSing(c,mel,cho);await rest()}add(VX,SC[q],t,ST.sg);add(SD,SC[q],t,.35);
         mel.forEach((m,j)=>plk(m,e.t+Math.round(c.dur*j/mel.length/B*2)/2,.1,.25))}}
     else if(e.ty==='ask'||e.ty==='you')for(let x=0;x<Math.min(4,e.n);x++)plk(ch[x%3]+12,e.t+x,.09,-.3)}
   /* 메아리 + 목소리가 나올 때 반주 낮추기 + 부드럽게 눌러 깨짐 막기 */
-  const D=Math.round(B*.75*SGSR);for(let i=D;i<N;i++)SD[i]+=SD[i-D]*.3;let g=1;const dn=1-Math.exp(-1/(SGSR*.012)),up=1-Math.exp(-1/(SGSR*.12)),o=new Int16Array(N*2),sat=x=>{const a=Math.abs(x);return a<.6?x:Math.sign(x)*(.6+.36*Math.tanh((a-.6)/.36))},fo=at(P.end-1);let pk=0;
-  for(let i=0;i<N;i++){const tg=DK[i]?.42:1;g+=(tg-g)*(tg<g?dn:up);const w=i>=D?SD[i-D]*.16:0,m=DR[i]*(.45+.4*g)+VX[i]*1.35+w,f=i>fo?Math.max(0,1-(i-fo)/(N-fo)):1,l=sat((ML[i]*g*.85+m)*f*1.05),r=sat((MR[i]*g*.85+m)*f*1.05);o[i*2]=l*32767;o[i*2+1]=r*32767}
+  const D=Math.round(B*.75*SGSR);for(let i=D;i<N;i++)SD[i]+=SD[i-D]*.3;let g=1;const dn=1-Math.exp(-1/(SGSR*.012)),up=1-Math.exp(-1/(SGSR*.12)),o=new Int16Array(N*2),sat=x=>{const a=Math.abs(x);return a<.6?x:Math.sign(x)*(.6+.36*Math.tanh((a-.6)/.36))},fo=at(P.end-1),i4=at(4),BS=B*SGSR,MG=.85*(ST.mg||1),DG=ST.dg||1;let sc=1;
+  for(let i=0;i<N;i++){const tg=DK[i]?.42:1;g+=(tg-g)*(tg<g?dn:up);if(sty==='edm'&&i>=i4&&i<fo){const h=(i/BS)%1;sc=h<.42?.3+.7*Math.pow(h/.42,1.5):1}else sc=1;const w=i>=D?SD[i-D]*.16:0,m=DR[i]*DG*(.45+.4*g)+VX[i]*1.35+w,f=i>fo?Math.max(0,1-(i-fo)/(N-fo)):1,l=sat((ML[i]*g*sc*MG+m)*f*1.05),r=sat((MR[i]*g*sc*MG+m)*f*1.05);o[i*2]=l*32767;o[i*2+1]=r*32767}
   return {url:URL.createObjectURL(sgWav(o)),P,C:C.map(c=>[!!c[0],!!c[1]])}}
 function sgWav(a){const h=new DataView(new ArrayBuffer(44)),s=(p,t)=>{for(let i=0;i<t.length;i++)h.setUint8(p+i,t.charCodeAt(i))},n=a.byteLength;
   s(0,'RIFF');h.setUint32(4,36+n,true);s(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,2,true);h.setUint32(24,SGSR,true);h.setUint32(28,SGSR*4,true);h.setUint16(32,4,true);h.setUint16(34,16,true);s(36,'data');h.setUint32(40,n,true);return new Blob([h,a],{type:'audio/wav'})}
 function sgStop(){SGGEN++;try{if(SGA&&!SGA.paused)SGA.pause()}catch(e){}}
 function vcSong(host,ws,opt={}){sgStop();if(!SGA)SGA=rlUnlockEl(new Audio());const A=SGA,N=Math.max(1,Math.ceil(ws.length/SGN)),K='gh:song:'+(opt.key||'x');let n=Math.min(store.get(K,0),N-1),cur=null,cache={},busy=false,last='',raf=0;const me=++SGGEN;
-  const mode=()=>store.get('songmode','echo'),bk=()=>store.get('songbpm','mid'),cont=()=>store.get('songcont',true),W=()=>ws.slice(n*SGN,n*SGN+SGN),alive=()=>me===SGGEN&&document.body.contains(host);
-  const ck=x=>x+'|'+mode()+'|'+bk(),make=x=>{const k=ck(x);if(!cache[k]){for(const q in cache)if(+q.split('|')[0]!==n&&+q.split('|')[0]!==x)drop(q);cache[k]=sgRender(ws.slice(x*SGN,x*SGN+SGN),mode(),SGBPM[bk()]);cache[k].catch(()=>{delete cache[k]})}return cache[k]};
+  const mode=()=>store.get('songmode','echo'),bk=()=>store.get('songbpm','mid'),sk=()=>{const v=store.get('songstyle','mix');return v==='mix'||SGST[v]?v:'mix'},sty=x=>sk()==='mix'?SGSO[x%SGSO.length]:sk(),cont=()=>store.get('songcont',true),W=()=>ws.slice(n*SGN,n*SGN+SGN),alive=()=>me===SGGEN&&document.body.contains(host);
+  const ck=x=>x+'|'+mode()+'|'+bk()+'|'+sty(x),make=x=>{const k=ck(x);if(!cache[k]){for(const q in cache)if(+q.split('|')[0]!==n&&+q.split('|')[0]!==x)drop(q);cache[k]=sgRender(ws.slice(x*SGN,x*SGN+SGN),mode(),bk(),sty(x));cache[k].catch(()=>{delete cache[k]})}return cache[k]};
   const drop=q=>{const c=cache[q];delete cache[q];c&&c.then(r=>URL.revokeObjectURL(r.url)).catch(()=>{})};
   const seg=(k,v,L)=>`<span class="rlrate" role="group">${L.map(([a,t])=>`<button type="button" data-sg${k}="${a}" aria-pressed="${v===a}">${t}</button>`).join('')}</span>`;
   const stage=(i,ty)=>{const o=W()[i],q=mode()==='quiz',hide=q&&(ty==='w'||ty==='ask'),st=$('.sgst',host);if(!o||!st)return;const id=n+':'+i;if(st.dataset.id!==id){st.dataset.id=id;$('.sgart',st).innerHTML=vcArtOf(o,innerWidth<=700?120:176);$('.sgw',st).textContent=o.word;$('.sgi',st).textContent=o.ipa||'';$('.sgk',st).textContent=sgKr(o)}
@@ -8536,15 +8576,15 @@ function vcSong(host,ws,opt={}){sgStop();if(!SGA)SGA=rlUnlockEl(new Audio());con
     try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:(opt.title||'단어 노래')+' · '+(n+1)+'곡',artist:'TOEFL'})}}catch(e){}
     if(play){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}if(at){const s=()=>{A.currentTime=at*r.P.B};A.readyState>0?s():A.addEventListener('loadedmetadata',s,{once:true})}A.play().catch(()=>toast('노래 시작 버튼을 한 번 더 눌러 주세요',2000))}lab();if(n<N-1&&cont())setTimeout(()=>{if(alive()&&!A.paused)make(n+1).catch(()=>{})},6000)};
   const go=x=>{const on=!A.paused||busy;A.pause();cur=null;n=Math.max(0,Math.min(N-1,x));store.set(K,n);draw();if(on)load(true)};
-  const draw=()=>{const L=W();host.innerHTML=`<div class="sg"><div class="panel sgst" data-ty="idle"><div class="sgtop"><span class="small muted">${n+1} / ${N}곡 · 단어 ${n*SGN+1}–${n*SGN+L.length}</span><b class="sgpt"></b></div><div class="sgart" aria-hidden="true"></div><div class="sgw"></div><div class="sgi mono"></div><div class="sgk"></div><div class="sgcue"></div><div class="sgb" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  const draw=()=>{const L=W();host.innerHTML=`<div class="sg"><div class="panel sgst" data-ty="idle"><div class="sgtop"><span class="small muted">${n+1} / ${N}곡 · 단어 ${n*SGN+1}–${n*SGN+L.length} · ${SGST[sty(n)].n}</span><b class="sgpt"></b></div><div class="sgart" aria-hidden="true"></div><div class="sgw"></div><div class="sgi mono"></div><div class="sgk"></div><div class="sgcue"></div><div class="sgb" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="sgpr" aria-hidden="true"><i></i></div><div class="sgc"><button type="button" class="btn" data-sgn="-1" ${n?'':'disabled'} aria-label="이전 곡">‹ 이전 곡</button><button type="button" class="btn primary sgpp"></button><button type="button" class="btn" data-sgn="1" ${n<N-1?'':'disabled'} aria-label="다음 곡">다음 곡 ›</button></div></div>
-     <div class="sgr"><div class="sgo">${seg('m',mode(),[['echo','듣고 따라 하기'],['quiz','뜻 맞히기']])}${seg('b',bk(),[['slow','느리게'],['mid','보통'],['fast','빠르게']])}<label class="small inkm"><input type="checkbox" data-sgc ${cont()?'checked':''}> 다음 곡 이어서</label></div>
+     <div class="sgr"><div class="sgo">${seg('s',sk(),[['mix','골고루'],...SGSO.map(k=>[k,SGST[k].n])])}${seg('m',mode(),[['echo','듣고 따라 하기'],['quiz','뜻 맞히기']])}${seg('b',bk(),[['slow','느리게'],['mid','보통'],['fast','빠르게']])}<label class="small inkm"><input type="checkbox" data-sgc ${cont()?'checked':''}> 다음 곡 이어서</label></div>
       <ol class="panel sgl${mode()==='quiz'?' qz':''}">${L.map((o,i)=>`<li><button type="button" data-sgi="${i}"><span class="rlsvt" aria-hidden="true">${vcArtOf(o,40)}</span><b>${esc(o.word)}</b><span>${esc(sgKr(o))}</span></button></li>`).join('')}</ol><p class="small muted sgnote"></p></div></div>`;
     stage(0,'idle');busy=false;lab();
     $('.sgpp',host).onclick=()=>{if(cur&&!A.paused){A.pause();return}vcStop();if(innerWidth<=700&&!host.closest('.modal'))$('.sgst',host).scrollIntoView({block:'start',behavior:'smooth'});if(cur){A.play().catch(()=>{});return}try{const su=RLSILF();A.onended=null;A.src=su;A.play().catch(()=>{})}catch(e){}load(true)};
     $$('[data-sgn]',host).forEach(b=>b.onclick=()=>go(n+ +b.dataset.sgn));
     const re=(k,v)=>{const on=!A.paused||busy,w=cur&&cur.P.ev.filter(e=>e.t*cur.P.B<=A.currentTime).pop();A.pause();store.set(k,v);cur=null;draw();if(on)load(true)};
-    $$('[data-sgm]',host).forEach(b=>b.onclick=()=>re('songmode',b.dataset.sgm));$$('[data-sgb]',host).forEach(b=>b.onclick=()=>re('songbpm',b.dataset.sgb));$('[data-sgc]',host).onchange=e=>store.set('songcont',e.target.checked);
+    $$('[data-sgm]',host).forEach(b=>b.onclick=()=>re('songmode',b.dataset.sgm));$$('[data-sgb]',host).forEach(b=>b.onclick=()=>re('songbpm',b.dataset.sgb));$$('[data-sgs]',host).forEach(b=>b.onclick=()=>re('songstyle',b.dataset.sgs));$('[data-sgc]',host).onchange=e=>store.set('songcont',e.target.checked);
     $$('[data-sgi]',host).forEach(b=>b.onclick=()=>{const i=+b.dataset.sgi;if(cur){const e=cur.P.ev.find(e=>e.i===i);A.currentTime=Math.max(0,e.t*cur.P.B-.05);last='';A.play().catch(()=>{});return}
       vcStop();try{A.onended=null;A.src=RLSILF();A.play().catch(()=>{})}catch(e){}make(n).then(r=>load(true,r.P.ev.find(e=>e.i===i).t-.05)).catch(()=>load(true));busy=true;lab()})};
   draw();tick();const bye=()=>{if(document.body.contains(host)&&me===SGGEN)return;removeEventListener('hashchange',byeS);clearInterval(iv);cancelAnimationFrame(raf);if(me===SGGEN||A.src.startsWith('blob:')&&me===SGGEN)A.pause();Object.keys(cache).forEach(drop)},byeS=()=>setTimeout(()=>{if(!document.body.contains(host)){if(me===SGGEN)A.pause();bye()}},60),iv=setInterval(()=>{if(!document.body.contains(host)){if(me===SGGEN)A.pause();bye()}},700);addEventListener('hashchange',byeS)}
