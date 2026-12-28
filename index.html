@@ -147,6 +147,37 @@ body.rltest .topbar{background:var(--paper)!important;-webkit-backdrop-filter:no
   .vtabs.vcmodes:has(a:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))!important}.vtabs.vcmodes:has(a:nth-child(5):last-child) a{padding-inline:2px!important;font-size:14px!important}}
 .vnote .vnc1{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 @media (max-width:700px){.vnnav{flex-wrap:wrap}.vnnav .btn{flex:1}.vnnav>span{order:3;flex:1 0 100%;text-align:center}}
+/* ---- 세트 단어: 전체 목록(왼쪽) + 고른 단어 카드(오른쪽) ---- */
+.rlsvsp{margin-top:12px}.rlsvsp[hidden]{display:none}.rlsvd{display:none}
+.rlsetvoc .rlsvsp .rlsvl{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:6px 10px}
+.rlsetvoc .rlsvsp .rlsvl>li{display:grid;grid-template-columns:22px 44px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:60px;box-sizing:border-box;padding:7px 6px 7px 8px;border-radius:10px;background:var(--sunken,rgba(127,127,127,.1));cursor:pointer}
+.rlsvl .svn{font:600 12px var(--mono);color:var(--mute);text-align:right}
+.rlsvsp .rlsvt{width:44px;height:44px;border-radius:9px;background:var(--surface);display:grid;place-items:center;overflow:hidden}.rlsvsp .rlsvt .art-box{transform:none}.rlsvsp .rlsvt .vcemo{font-size:26px;line-height:1}
+.rlsvl .svt{display:block;min-width:0;line-height:1.3}.rlsvl .svt b{display:block;font-size:16.5px;overflow-wrap:anywhere;color:var(--ink)!important}.rlsvl .svt>span{display:block;font-size:14px;color:var(--mute);margin-top:1px}
+.rlsvl>li:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.rlsvsp.two{display:grid;grid-template-columns:minmax(230px,5fr) minmax(0,7fr);gap:14px;height:min(74vh,720px)}
+.rlsetvoc .rlsvsp.two .rlsvl{display:block;overflow-y:auto;height:100%;padding-right:4px;box-sizing:border-box;-webkit-overflow-scrolling:touch}
+.rlsetvoc .rlsvsp.two .rlsvl>li{background:none;border-radius:8px}.rlsetvoc .rlsvsp.two .rlsvl>li+li{margin-top:2px}
+@media (hover:hover){.rlsetvoc .rlsvsp.two .rlsvl>li:hover{background:var(--sunken)}}
+.rlsetvoc .rlsvsp.two .rlsvl>li.sel{background:var(--marker,#ffe14d);--mute:#4a4a3a}.rlsetvoc .rlsvsp.two .rlsvl>li.sel :is(.svt b,.svt>span,.svn){color:#15171a!important}
+.rlsvsp.two .rlsvd{display:block;overflow-y:auto;height:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:12px 18px 18px;-webkit-overflow-scrolling:touch}
+.svnav{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}.rlsvd .svnav{justify-content:flex-end;margin:0 -6px 6px}
+.svnav button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}.svnav button:disabled{opacity:.35;cursor:default}.svnav span{min-width:62px;text-align:center}
+.svc-h{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 16px;align-items:center}
+.svc-a{width:104px;height:104px;border-radius:14px;background:var(--sunken);display:grid;place-items:center;overflow:hidden}.svc-a .art-box{transform:none}
+.svc-t{display:flex;align-items:center;gap:4px}.svc-t b{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.15;overflow-wrap:anywhere;color:var(--ink)}
+.svc-m{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:14px;color:var(--mute);margin-top:4px}.svc .svc-k{margin:6px 0 0;font-size:18px;font-weight:700;line-height:1.35;color:var(--ink)}
+.svc-y{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.svc-y>span{font-size:13px;color:var(--mute);margin-right:2px}.svc-y em{font-style:normal;font-size:15px;font-weight:600;line-height:1.3;padding:4px 9px;border-radius:6px;background:var(--sunken);color:var(--ink)}
+.svs{border:0;background:none;padding:0;width:34px;height:30px;font-size:15px;line-height:1;cursor:pointer;vertical-align:middle;position:relative;flex:none;filter:grayscale(1)}.svs::after{content:'';position:absolute;inset:-7px -5px}
+.svc-s{grid-column:1/-1;height:44px;border-radius:10px;border:1px solid var(--line2,var(--line));background:var(--surface);color:var(--ink);font:650 15px var(--ui);cursor:pointer}.svc-s[aria-pressed="true"]{background:var(--sunken)}
+.svc-b section{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.svc-b h4{margin:0 0 4px;font-size:13px;font-weight:650;color:var(--mute);letter-spacing:0}
+.svc .svc-e{margin:0;font-size:16.5px;line-height:1.6;color:var(--ink)}.svc-e b:not(.n){background:var(--marker-soft,#fff1a8);color:inherit;padding:0 2px;border-radius:3px}.svc .svc-r{margin:3px 0 0;font-size:15px;line-height:1.55;color:var(--mute)}.svc-x+.svc-x{margin-top:12px}
+.svc-p{border:0;background:none;padding:8px 0;margin:2px 0 -4px;font:650 14.5px var(--ui);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.svc .svc-f{margin:14px 0 0;font-size:13.5px;color:var(--mute)}
+.modal.psgmodal.rlsvcm{max-width:820px!important}.svnh{display:flex}
+@media (min-width:720px){.rlsvcm .svc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}.rlsvcm .svc-h{grid-template-columns:minmax(0,1fr);position:sticky;top:72px}.rlsvcm .svc-a{width:132px;height:132px}.rlsvcm .svc-b section:first-child{border-top:0;margin-top:0;padding-top:0}}
+@media (max-width:600px){.svh .small{display:block;margin-top:2px}.svc-a{width:96px;height:96px}.svc-t b{font-size:25px}}
+:root:root:root:root:root:root:root:root:root:root .modal .svc :is(.svc-k,.svc-e){color:var(--ink)!important}:root:root:root:root:root:root:root:root:root:root .modal .svc :is(.svc-r,.svc-f){color:var(--mute)!important}:root:root:root:root:root:root:root:root:root:root .modal .svc .svc-k{font-size:18px;font-weight:700}
+@media (max-width:600px){:root:root:root:root:root:root:root:root:root:root .rlsetvoc .svh{display:block!important}:root:root:root:root:root:root:root:root:root:root .rlsetvoc .svh .small{display:block!important;margin:3px 0 0!important}}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
@@ -7043,11 +7074,11 @@ function rlSetPage(sec,id){const set=rlSets(sec).find(s=>s.id===id);if(!set){vie
     ${H.length>5?`<a class="small" href="#${P}-hist">전체 기록 보기 ›</a>`:''}</section>`:'';
   /* 이 세트 단어 미리 보기: 풀기 전에 먼저 보도록 위에 크게 */
   const voc=[];(set.blocks||[]).forEach(b=>(b.vocab||[]).forEach(v=>{if(!voc.some(x=>x[0]===v[0]))voc.push(v)}));if(L)(L.voc||[]).forEach(v=>{if(!voc.some(x=>x[0].toLowerCase()===v[0].toLowerCase()))voc.push([v[0],v[1].replace(/^\((v|n|adj|adv)\)\s*/,'')])});
-  const vhtml=voc.length?`<section class="panel ph rlsetvoc"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">📖 이 세트 단어 미리 보기 <span class="small muted" style="font-weight:500">${voc.length}개 · 풀기 전에 먼저 훑어봐요 · 🔊 발음</span></h2><button type="button" class="btn primary sm" data-cxvoc>카드로 외우기 →</button></div>
+  const vhtml=voc.length?`<section class="panel ph rlsetvoc"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h2 class="svh" style="margin:0">📖 이 세트 단어 미리 보기 <span class="small muted" style="font-weight:500">${voc.length}개 · 풀기 전에 먼저 훑어봐요 · 🔊 발음</span></h2><button type="button" class="btn primary sm" data-cxvoc>카드로 외우기 →</button></div>
     <div class="rlsvc"><button type="button" class="rlsvnav" data-d="-1" aria-label="이전 단어">‹</button><div class="rlsvvp" tabindex="0" aria-label="단어 카드 (자동으로 넘어가요)"><ul class="rlsvtr">${voc.map(([w,k])=>`<li><span class="rlsvimg" aria-hidden="true">${vcArtOf({word:w},88)}</span><b>${esc(w)}</b><span class="ko">${esc(k)}</span><button type="button" class="btn sm quiet cxsay" data-cxsay="${esc(w)}" aria-label="${esc(w)} 발음">🔊</button></li>`).join('')}</ul></div><button type="button" class="rlsvnav" data-d="1" aria-label="다음 단어">›</button></div>
     <div class="rlsvprog" aria-hidden="true"><i></i></div>
     <div class="rlsvbar"><span class="rlsvdots" aria-hidden="true"></span><span class="small muted mono" id="rlsvpg"></span><button type="button" class="btn sm quiet" id="rlsvplay"></button><button type="button" class="btn sm quiet" id="rlsvmore">전체 ${voc.length}개 목록 보기 ▾</button></div>
-    <ul class="rlsvl" hidden>${voc.map(([w,k])=>`<li><span class="rlsvt" aria-hidden="true">${vcArtOf({word:w},34)}</span><button type="button" class="btn sm quiet cxsay" data-cxsay="${esc(w)}" aria-label="${esc(w)} 발음">🔊</button><b>${esc(w)}</b><span>${esc(k)}</span></li>`).join('')}</ul></section>`:'';
+    <div class="rlsvsp" hidden><ul class="rlsvl">${voc.map(([w,k],i)=>`<li tabindex="0" role="button" aria-label="${esc(w)} 카드 보기"><span class="svn">${i+1}</span><span class="rlsvt" aria-hidden="true">${vcArtOf({word:w},44)}</span><span class="svt"><b>${esc(w)}</b><span>${esc(k)}</span></span><button type="button" class="btn sm quiet cxsay" data-cxsay="${esc(w)}" aria-label="${esc(w)} 발음">🔊</button></li>`).join('')}</ul><div class="rlsvd" aria-live="polite"></div></div></section>`:'';
   /* 이 세트에 남은 필기 */
   const inkKeys=set.blocks.flatMap(b=>{const k=rlInkKey(sec,b);return [k,'pink:'+k.slice(4),'lnote:'+k.slice(4),...(b.audio?['ink:ls:'+b.audio,'lnote:p:'+b.audio,'lnote:p:'+b.audio+':t']:[])]}).filter(k=>{const v=localStorage.getItem(k);return v!=null&&!/^(\[\]|\{\}|""|null)$/.test(v)});
   view.innerHTML=`<div class="cathead"><div><span class="badge">${S_.name} · ${esc(set.page||'')}</span><h1>${esc(set.title)}</h1><p>${rlQs(set).length}문항 · ${set.blocks.length}개 지문/세트</p></div></div>
@@ -7070,7 +7101,9 @@ function rlSetPage(sec,id){const set=rlSets(sec).find(s=>s.id===id);if(!set){vie
     rlRun(sec,set,m)});try{if(typeof cxPrepWire==='function')cxPrepWire(view,sec,set)}catch(e){}
   rlPaceWire(view,sec,set,()=>{const y=scrollY;rlSetPage(sec,id);scrollTo(0,y)});
   rlSvWire(view);
-  [['.rlsvtr',0],['.rlsvl',0]].forEach(([q])=>$$(q+' > li',view).forEach((li,i)=>{li.classList.add('rlsvopen');li.onclick=e=>{if(e.target.closest('.cxsay,button'))return;const v=voc[i];if(v)rlSvCard(sec,set,v[0],v[1])}}));
+  $$('.rlsvtr > li,.rlsvl > li',view).forEach(li=>{const i=[...li.parentNode.children].indexOf(li),go=()=>{if(li.closest('.rlsvl.pane'))rlSvPick(view,sec,set,voc,i);else rlSvCard(sec,set,voc,i)};li.classList.add('rlsvopen');
+    li.onclick=e=>{if(!e.target.closest('.cxsay,button'))go()};li.onkeydown=e=>{if(e.target!==li)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+  {const sp=$('.rlsvsp',view);if(sp){sp._pick=i=>rlSvPick(view,sec,set,voc,i)}}
   $('#rlfresh')?.addEventListener('click',async()=>{if(!await rlAsk(`이 세트에 쓴 필기 <b>${inkKeys.length}곳</b>을 지우고 연습 모드를 처음부터 시작할까요?`,'지우고 시작','취소'))return;
     const bak={};inkKeys.forEach(k=>{const v=localStorage.getItem(k);bak[k]=v;let e=[];try{const p=JSON.parse(v);e=Array.isArray(p)?[]:typeof p==='string'?'':{}}catch(x){e=''}store.set(k,e)});store.set('inkbak:'+sec+':'+set.id,bak);rlRun(sec,set,'prac')});
   const bak=store.get('inkbak:'+sec+':'+set.id,null);
@@ -7150,45 +7183,62 @@ function rlLookWire(host,sec){if(!host||host.dataset.look)return;host.dataset.lo
     const sel=getSelection();if(sel&&String(sel).trim().length>1)return;const hit=rlLookWord(e.clientX,e.clientY);if(!hit||hit.w.length<2)return;rlLookShow(sec,hit)});
   if(!window.__wlg){window.__wlg=1;document.addEventListener('pointerdown',e=>{if(!e.target.closest('#wlpop,.rltext'))rlLookClose()},true);addEventListener('scroll',()=>rlLookClose(),{passive:true,capture:true});addEventListener('hashchange',rlLookClose)}}
 /* 세트 단어 미리 보기 캐러셀: 화면 너비에 따라 2~5장, 10초마다 자동으로 넘김 (손대면 멈춤) */
-/* 세트 단어 미리보기에서 단어를 누르면 그 단어 카드(앞·뒤 함께)를 띄워요 */
-function rlSvCard(sec,set,w,k){const R=window.RLVX||{},cand=[sec,String(sec)[0],'r','l'].flatMap(s=>[s+':'+w,s+':'+w.toLowerCase()]);const key=cand.find(x=>R[x])||(String(sec)[0]+':'+w);
-  const o=rlVW({key,w,k,src:set.title});const vk=sec+':'+w;
-  const m=el(`<div class="scrim psgscrim" role="dialog" aria-modal="true" aria-label="${esc(w)} 단어 카드"><div class="modal psgmodal rlsvcm"><div class="psgh"><div><span class="badge">${esc(set.title)}</span></div><button class="btn sm" data-x>닫기 ✕</button></div>
-    <div class="vcbtns top"><button class="btn" data-say="w">🔊 단어</button><button class="btn" data-save></button></div>${vcCardHTML(o)}</div></div>`);
-  {const v=$('.vcart',m);if(v)v.innerHTML=vcArtOf(o,112)}
-  const card=$('.vccard',m);card.classList.add('on');$('.vcb',m).hidden=false;$('[data-peek]',m)?.remove();$('.vcflip',m)?.remove();
-  const sv=$('[data-save]',m),paint=()=>{const on=!!RLH.voc[vk];sv.textContent=on?'★ 단어장에 있어요':'☆ 단어장에 저장';sv.classList.toggle('primary',!on)};paint();
+/* 세트 단어 카드: 그림·단어·뜻·동의어가 한 덩어리, 문장·예문·외우는 법이 한 덩어리. 같은 뜻과 동의어를 두 번 보여 주지 않아요 */
+function rlSvObj(sec,set,v){const [w,k]=v,R=window.RLVX||{},cand=[sec,String(sec)[0],'r','l'].flatMap(s=>[s+':'+w,s+':'+w.toLowerCase()]);return rlVW({key:cand.find(x=>R[x])||(String(sec)[0]+':'+w),w,k,src:set.title})}
+function rlSvHTML(o,k){const S=o.senses||[],e=VC.ety&&VC.ety[o.vref?o.vref.id:o.id],plain=t=>String(t||'').replace(/<[^>]+>/g,'').trim(),c=o.ctx&&o.ctx.c,say=(t,i,l)=>`<button type="button" class="svs" data-say="${t}" data-si="${i||0}" aria-label="${l}">🔊</button>`;
+  const syn=[...new Set(S.flatMap(vcSyn))],multi=S.length>1,kr=vcKr(o)||k,exs=S.map((s,i)=>({s,i})).filter(({s})=>multi||s.ex&&plain(s.ex)!==plain(c)),same=plain(kr)===plain(k);
+  return `<div class="svc"><div class="svc-h"><div class="svc-a" aria-hidden="true">${vcArtOf(o,96)}</div><div class="svc-w"><div class="svc-t"><b>${esc(o.word)}</b>${say('w',0,'단어 듣기')}</div><div class="svc-m">${o.pos?`<span class="mtag sm">${esc(vcPos(o))}</span>`:''}${o.ipa?`<span class="mono">${esc(o.ipa)}</span>`:''}</div><p class="svc-k">${esc(k||kr)}</p></div>
+      ${syn.length?`<div class="svc-y"><span>동의어</span>${syn.slice(0,8).map(x=>`<em>${esc(x)}</em>`).join('')}${say('y',0,'동의어 듣기')}</div>`:''}<button type="button" class="svc-s" data-save></button></div>
+    <div class="svc-b">${c?`<section><h4>지문 속 문장</h4><p class="svc-e">${vcTx(c)} ${say('c',0,'지문 문장 듣기')}</p>${o.ctx.ck?`<p class="svc-r">${esc(o.ctx.ck)}</p>`:''}${o.rk&&(window.RLVX||{})[o.rk]?'<button type="button" class="svc-p" data-psg>지문 전체 보기 ›</button>':''}</section>`:''}
+      ${exs.length||!same?`<section><h4>${o.vref?'단어장 뜻·예문':'뜻·예문'}</h4>${!multi&&!same?`<p class="svc-e"><b class="n">${esc(kr)}</b></p>`:''}${exs.map(({s,i})=>`<div class="svc-x">${multi?`<p class="svc-e"><b class="n">${esc(s.kr)}</b></p>`:''}${s.ex&&plain(s.ex)!==plain(c)?`<p class="svc-e">${vcTx(s.ex)} ${say('s',i,'예문 듣기')}</p>${s.exKr?`<p class="svc-r">${esc(s.exKr)}</p>`:''}`:''}</div>`).join('')}</section>`:''}
+      ${o.mnemonic?`<section><h4>외우는 법</h4><p class="svc-e">${esc(o.mnemonic)}</p></section>`:''}
+      ${e&&((e.p||[]).length||e.s)?`<section><h4>어원</h4>${(e.p||[]).length?`<p class="svc-e">${e.p.map(([a,b])=>`<b class="n">${esc(a)}</b> ${esc(b)}`).join(' + ')}</p>`:''}${e.s?`<p class="svc-r">${esc(e.s)}</p>`:''}</section>`:''}
+      ${o.derived||o.note?`<section><h4>더 알아두기</h4>${o.derived?`<p class="svc-e">파생어 ${esc(o.derived)}</p>`:''}${o.note?`<p class="svc-r">${esc(o.note)}</p>`:''}</section>`:''}
+      ${o.vref?`<p class="svc-f">해커스 보카 Day ${o.vref.day}에도 있어요</p>`:''}</div></div>`}
+function rlSvBind(host,sec,set,v,o,done){const [w,k]=v,vk=sec+':'+w,sv=$('[data-save]',host);
+  const paint=()=>{const on=!!RLH.voc[vk];sv.textContent=on?'★ 단어장에 있어요':'☆ 단어장에 저장';sv.setAttribute('aria-pressed',String(on))};paint();
   sv.onclick=()=>{if(RLH.voc[vk])delete RLH.voc[vk];else RLH.voc[vk]={sec,w,k,ex:String(o.ctx&&o.ctx.c||'').replace(/<[^>]+>/g,''),ts:Date.now(),src:set.title};rlSave();try{SFX.ok()}catch(_){}paint();toast(RLH.voc[vk]?'단어장 ★에 저장했어요':'단어장에서 뺐어요')};
-  $$('[data-say]',m).forEach(b=>b.onclick=e=>{e.stopPropagation();vcPlay(o,b.dataset.say,+(b.dataset.si||0))});
-  $('[data-psg]',m)?.addEventListener('click',e=>{e.stopPropagation();close();try{rlShowPassage(o)}catch(_){}});
-  const close=()=>{try{vcStop()}catch(_){}m.remove();document.removeEventListener('keydown',kd,true);removeEventListener('hashchange',close)},kd=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
-  addEventListener('hashchange',close);m.addEventListener('click',e=>{if(e.target===m)close()});$('[data-x]',m).onclick=close;document.addEventListener('keydown',kd,true);document.body.appendChild(m);
-  }
+  $$('[data-say]',host).forEach(b=>b.onclick=e=>{e.stopPropagation();vcPlay(o,b.dataset.say,+(b.dataset.si||0))});
+  $('[data-psg]',host)?.addEventListener('click',e=>{e.stopPropagation();done&&done();try{rlShowPassage(o)}catch(_){}})}
+const rlSvNav=(i,n)=>`<div class="svnav"><button type="button" data-go="-1" aria-label="이전 단어" ${i?'':'disabled'}>‹</button><span class="mono">${i+1} / ${n}</span><button type="button" data-go="1" aria-label="다음 단어" ${i<n-1?'':'disabled'}>›</button></div>`;
+/* 넓은 화면: 목록 오른쪽 칸에 바로 보여 줘요 */
+function rlSvPick(root,sec,set,voc,i){const d=$('.rlsvd',root),ul=$('.rlsvl',root);if(!d||!voc[i])return;try{vcStop()}catch(_){}const v=voc[i],o=rlSvObj(sec,set,v);
+  d.innerHTML=rlSvNav(i,voc.length)+rlSvHTML(o,v[1]);d.scrollTop=0;rlSvBind(d,sec,set,v,o);
+  [...ul.children].forEach((li,n)=>{const on=n===i;li.classList.toggle('sel',on);if(on){li.setAttribute('aria-current','true');const a=li.offsetTop-ul.offsetTop,b=a+li.offsetHeight;if(a<ul.scrollTop+4)ul.scrollTop=Math.max(0,a-8);else if(b>ul.scrollTop+ul.clientHeight-4)ul.scrollTop=b-ul.clientHeight+8}else li.removeAttribute('aria-current')});
+  $$('[data-go]',d).forEach(b=>b.onclick=()=>rlSvPick(root,sec,set,voc,i+ +b.dataset.go))}
+/* 좁은 화면이나 넘겨 보는 카드에서는 창으로 띄워요 (넓으면 창 안이 좌우 2단) */
+function rlSvCard(sec,set,voc,i){const m=el(`<div class="scrim psgscrim" role="dialog" aria-modal="true" aria-label="단어 카드"><div class="modal psgmodal rlsvcm"><div class="psgh"><div class="svnh"></div><button class="btn sm" data-x>닫기 ✕</button></div><div class="svbody"></div></div></div>`);
+  const close=()=>{try{vcStop()}catch(_){}m.remove();document.removeEventListener('keydown',kd,true);removeEventListener('hashchange',close)};
+  const show=n=>{if(!voc[n])return;i=n;try{vcStop()}catch(_){}const v=voc[i],o=rlSvObj(sec,set,v);$('.svnh',m).innerHTML=rlSvNav(i,voc.length);$('.svbody',m).innerHTML=rlSvHTML(o,v[1]);$('.modal',m).scrollTop=0;rlSvBind(m,sec,set,v,o,close);$$('[data-go]',m).forEach(b=>b.onclick=()=>show(i+ +b.dataset.go))};
+  const kd=e=>{if(e.key==='Escape'){e.stopPropagation();close()}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();show(i+(e.key==='ArrowRight'?1:-1))}};
+  show(i);addEventListener('hashchange',close);m.addEventListener('click',e=>{if(e.target===m)close()});$('[data-x]',m).onclick=close;document.addEventListener('keydown',kd,true);document.body.appendChild(m)}
 function rlSvWire(host){
   const vp=host.querySelector('.rlsvvp');if(!vp)return;
   const tr=vp.querySelector('.rlsvtr'),items=[...tr.children],dots=host.querySelector('.rlsvdots'),pg=host.querySelector('#rlsvpg'),pb=host.querySelector('#rlsvplay');
-  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches,c=host.querySelector('.rlsvc');
   let per=5,page=0,pages=1,hold=false,auto=!rm&&store.get('rlsvauto',true),timer=null,el=0;const IV=10000,pr=host.querySelector('.rlsvprog'),pi=pr.querySelector('i');const bar=()=>{pi.style.width=Math.min(100,el/IV*100)+'%'};
   const fit=()=>{const w=vp.clientWidth;per=w>=960?5:w>=740?4:w>=520?3:2;tr.style.setProperty('--per',per);pages=Math.max(1,Math.ceil(items.length/per));
     dots.innerHTML=pages<=16?Array.from({length:pages},(_,i)=>`<i data-p="${i}"></i>`).join(''):'';go(Math.min(page,pages-1),true)};
   const go=(p,instant)=>{page=(p+pages)%pages;el=0;bar();const ce=items[page*per];if(ce)vp.scrollTo({left:ce.offsetLeft-tr.offsetLeft,behavior:instant||rm?'auto':'smooth'});
     pg.textContent=`${Math.min(items.length,page*per+1)}–${Math.min(items.length,page*per+per)} / ${items.length}`;
     dots.querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i===page))};
-  const paint=()=>{pr.hidden=!auto||pages<=1;pb.textContent=auto?'⏸ 멈추기':'▶ 자동 넘김';pb.setAttribute('aria-pressed',auto)};
+  const paint=()=>{pr.hidden=!auto||pages<=1||c.hidden;pb.textContent=auto?'⏸ 멈추기':'▶ 자동 넘김';pb.setAttribute('aria-pressed',auto)};
   const tick=()=>{if(!vp.isConnected){clearInterval(timer);return}if(auto&&!hold&&!document.hidden&&pages>1){el+=100;bar();if(el>=IV)go(page+1)}};
   host.querySelectorAll('.rlsvnav').forEach(b=>b.onclick=()=>go(page+ +b.dataset.d));
   dots.onclick=e=>{const p=e.target.dataset?.p;if(p!=null)go(+p)};
   pb.onclick=()=>{auto=!auto;store.set('rlsvauto',auto);paint()};
-  const c=host.querySelector('.rlsvc');
   c.addEventListener('pointerenter',()=>hold=true);c.addEventListener('pointerleave',()=>hold=false);
   c.addEventListener('focusin',()=>hold=true);c.addEventListener('focusout',()=>hold=false);
   let tt;c.addEventListener('touchstart',()=>{hold=true;clearTimeout(tt)},{passive:true});c.addEventListener('touchend',()=>{tt=setTimeout(()=>hold=false,6000)},{passive:true});
   let st;vp.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const x=vp.scrollLeft+4;let i=items.findIndex(el=>el.offsetLeft-tr.offsetLeft+el.offsetWidth/2>x);if(i<0)i=items.length-1;const p=Math.round(i/per);if(p!==page){page=p;pg.textContent=`${Math.min(items.length,page*per+1)}–${Math.min(items.length,page*per+per)} / ${items.length}`;dots.querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===page))}},120)},{passive:true});
   vp.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(page+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(page-1)}});
-  const mb=host.querySelector('#rlsvmore'),ls=host.querySelector('.rlsvl');
-  mb.onclick=()=>{const open=ls.hidden;ls.hidden=!open;c.hidden=open;pr.hidden=open||!auto;host.querySelector('.rlsvbar').querySelectorAll('.rlsvdots,#rlsvpg,#rlsvplay').forEach(x=>x.hidden=open);mb.textContent=open?'카드로 넘겨 보기 ▴':`전체 ${items.length}개 목록 보기 ▾`};
+  const mb=host.querySelector('#rlsvmore'),ls=host.querySelector('.rlsvsp'),ul=ls.querySelector('.rlsvl'),dp=ls.querySelector('.rlsvd');
+  /* 2단으로 볼 만큼 넓은지: 폭 600 이상, 높이 560 이상 */
+  const lay=()=>{if(ls.hidden)return;const two=ls.clientWidth>=600&&innerHeight>=560;if(two!==ul.classList.contains('pane')||two&&!dp.innerHTML){ls.classList.toggle('two',two);ul.classList.toggle('pane',two);if(two)ls._pick&&ls._pick(Math.max(0,[...ul.children].findIndex(x=>x.classList.contains('sel'))));else dp.innerHTML=''}};
+  new ResizeObserver(lay).observe(ls);
+  mb.onclick=()=>{const open=ls.hidden;ls.hidden=!open;c.hidden=open;pr.hidden=open||!auto;host.querySelector('.rlsvbar').querySelectorAll('.rlsvdots,#rlsvpg,#rlsvplay').forEach(x=>x.hidden=open);mb.textContent=open?'↩ 카드로 넘겨 보기':`전체 ${items.length}개 목록 보기 ▾`;if(!open)paint();else{lay();const sec=host.querySelector('.rlsetvoc'),tb=document.querySelector('.topbar'),y=sec.getBoundingClientRect().top-(tb?tb.offsetHeight:0)-10;if(y>40||y<0)window.scrollBy({top:y,behavior:rm?'auto':'smooth'})}};
   if(rm)pb.hidden=true;
-  fit();paint();new ResizeObserver(()=>{fit();paint()}).observe(vp);timer=setInterval(tick,100)}
+  fit();paint();new ResizeObserver(()=>{if(c.hidden)return;fit();paint()}).observe(vp);timer=setInterval(tick,100)}
 /* 스피킹 녹음 중 타이머가 화면 밖으로 나가면(모바일에서 모범 답안 읽을 때) 아래에 떠 있는 시간 칩을 보여 줘요 */
 (function(){let chip=null;const mk=()=>{chip=document.createElement('div');chip.id='rtfloat';chip.hidden=true;chip.innerHTML='<span class="d"></span><b class="mono"></b><button type="button" class="btn sm">■ 중지</button>';document.body.appendChild(chip);
   chip.querySelector('button').onclick=()=>document.getElementById('recstop')?.click();chip.addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')document.getElementById('recbox')?.scrollIntoView({behavior:'smooth',block:'center'})})};
