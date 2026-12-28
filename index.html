@@ -144,7 +144,7 @@ body.rltest .topbar{background:var(--paper)!important;-webkit-backdrop-filter:no
 @media (max-width:600px){.tplq.stuck #recbox.inq #rt.on~.cue{display:none}}
 @media (max-width:700px){.panel.vnote.haspic .vncue{position:relative;grid-template-columns:40px minmax(0,1fr) auto;gap:6px;padding:4px 2px 4px 6px}.vnote .vcart.vnart{width:40px;height:40px;border-radius:10px!important}.vnote .vnart .vcemo{font-size:24px!important}
   .panel.vnote.haspic .vnno{position:absolute;left:4px;top:2px;z-index:1;font-size:10px}.vnote .vnipa{display:none}.vnote .vnsay{padding:4px 4px!important;min-width:0}
-  .vtabs.vcmodes:has(a:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))!important}.vtabs.vcmodes:has(a:nth-child(5):last-child) a{padding-inline:2px!important;font-size:14px!important}}
+  .vtabs.vcmodes:has(a:nth-child(6):last-child){grid-template-columns:repeat(6,minmax(0,1fr))!important}.vtabs.vcmodes:has(a:nth-child(6):last-child) a{padding-inline:0!important;font-size:13px!important;letter-spacing:-.04em}}
 .vnote .vnc1{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 @media (max-width:700px){.vnnav{flex-wrap:wrap}.vnnav .btn{flex:1}.vnnav>span{order:3;flex:1 0 100%;text-align:center}}
 /* ---- 세트 단어: 전체 목록(왼쪽) + 고른 단어 카드(오른쪽) ---- */
@@ -193,6 +193,21 @@ img.art-e{max-width:none;object-fit:contain;-webkit-user-drag:none;user-select:n
 .sc-city{--sb:linear-gradient(transparent 80%,#a9b4c4 80%),linear-gradient(90deg,transparent 6%,#c3d3e6 6% 20%,transparent 20% 27%,#b6c9df 27% 41%,transparent 41% 58%,#c3d3e6 58% 74%,transparent 74% 80%,#b6c9df 80% 95%,transparent 95%) 0 100%/100% 62% no-repeat,linear-gradient(#d4e9fb,#f4f8fd)}
 .sc-r0{--sb:linear-gradient(transparent 76%,#eab68c 76%),linear-gradient(#ffe9d2,#ffdcbd)}.sc-r1{--sb:linear-gradient(transparent 76%,#b9a6e2 76%),linear-gradient(#efe8ff,#e0d5fb)}.sc-r2{--sb:linear-gradient(transparent 76%,#93cfb4 76%),linear-gradient(#e4f8ee,#cfefdf)}.sc-r3{--sb:linear-gradient(transparent 76%,#e8c66a 76%),linear-gradient(#fff6d3,#ffecb0)}.sc-r4{--sb:linear-gradient(transparent 76%,#94b9e6 76%),linear-gradient(#e6f1ff,#d0e3fb)}
 :root[data-theme="dark"] .art-box.scx{filter:brightness(.88)}
+/* ---- 단어 노래 ---- */
+.sg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;max-width:980px;margin:0 auto}
+.sgst{padding:16px 18px 18px!important;text-align:center;display:flex;flex-direction:column;align-items:center}.sgtop{display:flex;justify-content:space-between;width:100%;min-height:22px}.sgpt{font-size:14px;color:var(--ink)}
+.sgart{margin:8px 0 10px;min-height:132px}.sgst:not([data-ty=idle]) .sgart{animation:sgpop .22s ease-out}.sgw{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.15;overflow-wrap:anywhere;color:var(--ink)}.sgi{font-size:14px;color:var(--mute);min-height:20px;margin-top:3px}
+.sgk{font-size:20px;font-weight:700;line-height:1.35;margin-top:4px;min-height:54px;display:grid;place-items:center;color:var(--ink)}.sgst.hide .sgk{visibility:hidden}.sgst[data-ty=k] .sgk{background:linear-gradient(transparent 58%,var(--marker,#ffe14d) 58% 92%,transparent 92%)}.sgst:is([data-ty=w],[data-ty=w2]) .sgw{background:linear-gradient(transparent 62%,var(--marker,#ffe14d) 62% 92%,transparent 92%)}
+.sgcue{min-height:26px;font-size:16px;font-weight:650;color:var(--mute);margin-top:4px}.sgb{display:flex;gap:12px;margin:8px 0 12px}.sgb i{width:14px;height:14px;border-radius:50%;background:var(--line);transition:transform .08s,background .08s}.sgb i.on{background:var(--ink);transform:scale(1.35)}
+.sgpr{width:100%;height:4px;border-radius:4px;background:var(--line);overflow:hidden}.sgpr i{display:block;height:100%;width:0;background:var(--ink)}
+.sgc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;width:100%;margin-top:14px}.sgc .btn{white-space:nowrap;padding-inline:12px;min-height:48px}.sgspin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-2px;animation:sgspin .8s linear infinite}
+.sgo{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}.sgl{list-style:none;margin:0;padding:6px!important;overflow:hidden}.sgl li{border-radius:10px}.sgl li.on{background:var(--marker,#ffe14d)}.sgl li.on button{color:#15171a}.sgl li.on button>span:last-child{color:#3a3a2c}
+.sgl button{display:grid;grid-template-columns:40px minmax(0,auto) minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:52px;padding:6px 8px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.sgl button b{font-size:17px;letter-spacing:-.02em;overflow-wrap:anywhere}.sgl button>span:last-child{font-size:14.5px;color:var(--mute);line-height:1.3}.sgl .rlsvt{width:40px;height:40px;display:grid;place-items:center}
+.sgnote{margin:8px 4px 0;min-height:18px}.svbtns{display:flex;gap:8px;flex-wrap:wrap}.modal.psgmodal.sgmodal{max-width:940px!important}
+@keyframes sgpop{0%{transform:scale(.9)}100%{transform:none}}@keyframes sgspin{to{transform:rotate(360deg)}}
+.sgl.qz li:not(.rv) button>span:last-child{visibility:hidden}.sgpp{display:inline-flex!important;align-items:center;justify-content:center;gap:8px}.sgspin{margin:0}.sgst{scroll-margin-top:110px}
+@media (max-width:700px){.sg{.sgc{order:-1;margin:0 0 12px}.sgart{min-height:120px!important}grid-template-columns:minmax(0,1fr);gap:12px}.sgw{font-size:29px}.sgk{font-size:18px;min-height:48px}.sgst{padding:12px 14px 14px!important}.sgart{margin:4px 0 6px}}
+@media (prefers-reduced-motion:reduce){.sgart{animation:none!important}}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
@@ -2434,7 +2449,7 @@ mark.rp2-ext{background:transparent;color:var(--mute);text-decoration:line-throu
 .vctools{align-items:center;flex-wrap:wrap}
 .vctools .vcbtns.top{margin:0 0 0 auto!important;flex-wrap:nowrap}
 .vcarm[aria-pressed="false"]{color:var(--mute)}
-@media (min-width:701px){.vctools .vcchip{flex:0 0 auto;width:auto;padding-inline:14px}.vtabs.vcmodes{grid-template-columns:repeat(5,minmax(0,1fr))!important;max-width:760px}.cathead>.row{margin-left:auto;align-self:center}}
+@media (min-width:701px){.vctools .vcchip{flex:0 0 auto;width:auto;padding-inline:14px}.vtabs.vcmodes{grid-template-columns:repeat(6,minmax(0,1fr))!important;max-width:760px}.cathead>.row{margin-left:auto;align-self:center}}
 @media (max-width:700px){.vctools .vcbtns.top{flex:1 0 100%;margin:0!important;justify-content:center}}
 @media (min-width:901px) and (max-height:900px){.vcstage .vcw{margin:2px 0}.vcstage .vcflip{margin:6px 0 0}.vcstage{min-height:0}.vcjudge{margin-top:12px}}
 /* 실전 모드 위쪽: 'Question 1 of 20'과 권장 시간이 겹쳤어요 */
@@ -7106,7 +7121,7 @@ function rlSetPage(sec,id){const set=rlSets(sec).find(s=>s.id===id);if(!set){vie
     ${H.length>5?`<a class="small" href="#${P}-hist">전체 기록 보기 ›</a>`:''}</section>`:'';
   /* 이 세트 단어 미리 보기: 풀기 전에 먼저 보도록 위에 크게 */
   const voc=[];(set.blocks||[]).forEach(b=>(b.vocab||[]).forEach(v=>{if(!voc.some(x=>x[0]===v[0]))voc.push(v)}));if(L)(L.voc||[]).forEach(v=>{if(!voc.some(x=>x[0].toLowerCase()===v[0].toLowerCase()))voc.push([v[0],v[1].replace(/^\((v|n|adj|adv)\)\s*/,'')])});
-  const vhtml=voc.length?`<section class="panel ph rlsetvoc"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h2 class="svh" style="margin:0">📖 이 세트 단어 미리 보기 <span class="small muted" style="font-weight:500">${voc.length}개 · 풀기 전에 먼저 훑어봐요 · 🔊 발음</span></h2><button type="button" class="btn primary sm" data-cxvoc>카드로 외우기 →</button></div>
+  const vhtml=voc.length?`<section class="panel ph rlsetvoc"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h2 class="svh" style="margin:0">📖 이 세트 단어 미리 보기 <span class="small muted" style="font-weight:500">${voc.length}개 · 풀기 전에 먼저 훑어봐요 · 🔊 발음</span></h2><div class="svbtns"><button type="button" class="btn sm" id="svsong">🎵 노래로 외우기</button><button type="button" class="btn primary sm" data-cxvoc>카드로 외우기 →</button></div></div>
     <div class="rlsvc"><button type="button" class="rlsvnav" data-d="-1" aria-label="이전 단어">‹</button><div class="rlsvvp" tabindex="0" aria-label="단어 카드 (자동으로 넘어가요)"><ul class="rlsvtr">${voc.map(([w,k])=>`<li><span class="rlsvimg" aria-hidden="true">${vcArtOf({word:w},88)}</span><b>${esc(w)}</b><span class="ko">${esc(k)}</span><button type="button" class="btn sm quiet cxsay" data-cxsay="${esc(w)}" aria-label="${esc(w)} 발음">🔊</button></li>`).join('')}</ul></div><button type="button" class="rlsvnav" data-d="1" aria-label="다음 단어">›</button></div>
     <div class="rlsvprog" aria-hidden="true"><i></i></div>
     <div class="rlsvbar"><span class="rlsvdots" aria-hidden="true"></span><span class="small muted mono" id="rlsvpg"></span><button type="button" class="btn sm quiet" id="rlsvplay"></button><button type="button" class="btn sm quiet" id="rlsvmore">전체 ${voc.length}개 목록 보기 ▾</button></div>
@@ -7135,6 +7150,7 @@ function rlSetPage(sec,id){const set=rlSets(sec).find(s=>s.id===id);if(!set){vie
   rlSvWire(view);
   $$('.rlsvtr > li,.rlsvl > li',view).forEach(li=>{const i=[...li.parentNode.children].indexOf(li),go=()=>{if(li.closest('.rlsvl.pane'))rlSvPick(view,sec,set,voc,i);else rlSvCard(sec,set,voc,i)};li.classList.add('rlsvopen');
     li.onclick=e=>{if(!e.target.closest('.cxsay,button'))go()};li.onkeydown=e=>{if(e.target!==li)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+  {const b=$('#svsong');if(b)b.onclick=()=>sgModal(set.title,voc.map(v=>rlSvObj(sec,set,v)),sec+':'+set.id)}
   {const sp=$('.rlsvsp',view);if(sp){sp._pick=i=>rlSvPick(view,sec,set,voc,i)}}
   $('#rlfresh')?.addEventListener('click',async()=>{if(!await rlAsk(`이 세트에 쓴 필기 <b>${inkKeys.length}곳</b>을 지우고 연습 모드를 처음부터 시작할까요?`,'지우고 시작','취소'))return;
     const bak={};inkKeys.forEach(k=>{const v=localStorage.getItem(k);bak[k]=v;let e=[];try{const p=JSON.parse(v);e=Array.isArray(p)?[]:typeof p==='string'?'':{}}catch(x){e=''}store.set(k,e)});store.set('inkbak:'+sec+':'+set.id,bak);rlRun(sec,set,'prac')});
@@ -8193,7 +8209,7 @@ const vcTx=s=>String(s||'').replace(/<(?!\/?b>)[^>]+>/g,'');
 const vcEng=()=>'orig';   /* book recording first, then the pack's recorded voice, then the device voice */
 const vcEngRL=()=>'dev';   /* R/L words: the pack's recorded voice, device voice only if a clip is missing */
 let VCA=null,VCAT=null,VCRES=null,VCGEN=0;try{VCA=rlUnlockEl(new Audio())}catch(e){}
-function vcStop(){window.RLSAYSEQ=(window.RLSAYSEQ||0)+1;window.VCPSEQ=(window.VCPSEQ||0)+1;try{if(VCRES){const r=VCRES;VCRES=null;r('stop')}if(VCA){VCA.pause()}clearTimeout(VCAT);speechSynthesis.cancel();if(window.RLAIA){RLAIA.pause()}}catch(e){}}
+function vcStop(){try{if(SGA&&!SGA.paused&&SGA.src.startsWith('blob:'))SGA.pause()}catch(e){}window.RLSAYSEQ=(window.RLSAYSEQ||0)+1;window.VCPSEQ=(window.VCPSEQ||0)+1;try{if(VCRES){const r=VCRES;VCRES=null;r('stop')}if(VCA){VCA.pause()}clearTimeout(VCAT);speechSynthesis.cancel();if(window.RLAIA){RLAIA.pause()}}catch(e){}}
 function vcKoSay(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1;const v=speechSynthesis.getVoices().find(x=>/^ko/i.test(x.lang));if(v)u.voice=v;return rlSpeakP(u)}catch(e){return Promise.resolve()}}
 const VCSRC={};
 function vcSrc(day){const k=String(day).padStart(2,'0');if(VCSRC[k])return VCSRC[k];const pb=window.PACKBLOB&&PACKBLOB['vcaud/g'+k+'.mp3'];if(pb)return VCSRC[k]=URL.createObjectURL(pb);const el=document.getElementById('vca-'+k);
@@ -8390,7 +8406,7 @@ function vcVoiceMount(sample,rl){const head=$('.cathead',view);if(!head||$('.vcv
   $('.vcvtest',wrap).onclick=()=>vcPlay(sample||VC.data[0],'w')}
 
 /* ---------- Day page: card / quiz / spell / list ---------- */
-const VCM={card:'카드',quiz:'퀴즈',spell:'철자 쓰기',note:'단어노트',list:'목록'};
+const VCM={card:'카드',quiz:'퀴즈',spell:'철자 쓰기',note:'단어노트',song:'노래',list:'목록'};
 /* 깜지는 단어노트로 합쳤어요. 예전에 깜지에 쓴 글씨는 그대로 두고, 단어노트의 링크로만 열어요 */
 const vcOldKj=ws=>ws.filter(w=>store.get('ink:kamji:'+(w.id||String(w.word).toLowerCase()),[]).length);
 /* ===== 단어 노트: 날짜별 단어를 공책에 필사해요. 왼쪽엔 단어(또는 뜻)와 동의어·듣기, 오른쪽 줄에 손으로 써요. 8단어씩 한 쪽 ===== */
@@ -8421,6 +8437,100 @@ function vcNote(host,ws,opt={}){const PG=8,N=Math.max(1,Math.ceil(ws.length/PG))
     $('[data-vnprev]',host).onclick=()=>{if(pg>0){pg--;draw()}};$('[data-vnnext]',host).onclick=()=>{if(pg<N-1){pg++;draw()}};
     if(store.get('rlinkt','k')==='e')inkTool(store.get('rlinkprev','k'))};
   draw()}
+/* ===== 단어 노래: 녹음된 단어·뜻 소리를 박자에 맞춰 얹고, 반주는 기기에서 바로 연주해 한 곡(8단어)으로 만들어요 ===== */
+const SGBPM={slow:84,mid:100,fast:116},SGN=8;let SGA=null,SGGEN=0;
+const sgKr=o=>o.rlk||vcKr(o),sgHz=m=>440*Math.pow(2,(m-69)/12);
+function sgSyl(o){const i=String(o.ipa||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[aeiouæɑɒɔəɚɛɜɪʊʌ]+ː?/gi);if(i)return Math.max(1,Math.min(6,i.length));const w=String(o.word||'').toLowerCase().replace(/[^a-z ]/g,'').replace(/e\b/g,'');return Math.max(1,Math.min(6,(w.match(/[aeiouy]+/g)||['a']).length))}
+/* 소리 조각 → 앞뒤 빈 소리를 뺀 버퍼 (박자에 정확히 맞추려고) */
+const SGC=new Map();
+async function sgClip(o,kind){const v=o.vref||o,key=kind+':'+(o.id||o.word);if(SGC.has(key))return SGC.get(key);let u=null;
+  const book=async()=>{if(!v.day)return null;const m=VC.am[kind]&&VC.am[kind][v.day],sg=m&&(kind==='w'?m[v.id]:(m[v.id+'_0']||m[v.id]));if(!sg)return null;await vcFrames(v.day);vcPad(v.day,sg);const c=vcCut(v.day,sg);return c&&c.u};
+  try{if(kind==='w')u=await book()||rlClipUrl(o.word,'af');else u=(o.rlk&&rlClipUrl(o.rlk,'af'))||await book()||rlClipUrl(sgKr(o),'af');
+    if(!u){SGC.set(key,null);return null}
+    const ab=await (await fetch(u)).arrayBuffer(),b=await new OfflineAudioContext(1,1,44100).decodeAudioData(ab),d=b.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>pk)pk=a}
+    let a=0,z=d.length-1;const th=pk*.05;while(a<z&&Math.abs(d[a])<th)a++;while(z>a&&Math.abs(d[z])<th*.6)z--;a=Math.max(0,a-Math.round(.012*b.sampleRate));z=Math.min(d.length,z+Math.round(.05*b.sampleRate));
+    let e=0;for(let i=a;i<z;i++)e+=d[i]*d[i];const rms=Math.sqrt(e/Math.max(1,z-a)),r={b,off:a/b.sampleRate,dur:(z-a)/b.sampleRate,g:Math.min(.95/pk,.16/Math.max(.01,rms))};SGC.set(key,r);if(SGC.size>120)SGC.delete(SGC.keys().next().value);return r}catch(e){return null}}
+/* 곡 짜기: 4단어 절 + 후렴, 두 번. 모든 소리는 2박 단위 칸에 들어가요 */
+function sgPlan(W,C,mode,bpm){const B=60/bpm,ev=[];let t=4;const slot=c=>c?Math.max(2,Math.ceil((c.dur-.12)/B/2)*2):2,put=(ty,i,part,n)=>{ev.push({t,ty,i,part,n});t+=n};
+  for(let s=0;s<W.length;s+=4){const G=W.slice(s,s+4).map((_,k)=>s+k);
+    for(const i of G){const [w,k]=C[i],a=slot(w),b=slot(k);if(mode==='quiz'){put('w',i,'verse',a);put('ask',i,'verse',Math.max(2,4-a%4||4));put('k',i,'verse',b);put('w2',i,'verse',a)}else{put('w',i,'verse',a);put('w2',i,'verse',a);put('k',i,'verse',b);put('you',i,'verse',a)}
+      const r=(t-4)%4;if(r){ev[ev.length-1].n+=4-r;t+=4-r}}
+    for(const i of G){const [w,k]=C[i];put('w2',i,'chorus',slot(w));put('k',i,'chorus',slot(k));const r=(t-4)%4;if(r){ev[ev.length-1].n+=4-r;t+=4-r}}}
+  return {ev,end:t+4,B}}
+/* 반주·목소리 섞기: 소리 조각을 한 번씩만 만들어 두고 배열에서 바로 더해요 (휴대폰에서도 금방 끝나게) */
+const SGSR=44100,SGW={};
+function sgTab(ty){if(SGW[ty])return SGW[ty];const N=2048,t=new Float32Array(N+1),H=ty==='saw'?26:ty==='tri'?15:1;for(let h=1;h<=H;h++){if(ty==='tri'&&!(h%2))continue;const a=ty==='saw'?.6/h:ty==='tri'?.81/h/h*(h%4===1?1:-1):1;for(let i=0;i<=N;i++)t[i]+=a*Math.sin(2*Math.PI*h*i/N)}return SGW[ty]=t}
+function sgOsc(out,ty,f,v,a,b,det){const t=sgTab(ty),inc=f*Math.pow(2,(det||0)/1200)*2048/SGSR;let p=(f*7.3)%2048;b=Math.min(b,out.length);for(let i=a;i<b;i++){const k=p|0;out[i]+=(t[k]+(t[k+1]-t[k])*(p-k))*v;p+=inc;if(p>=2048)p-=2048}return out}
+function sgBq(x,ty,f,q){const w=2*Math.PI*f/SGSR,c=Math.cos(w),al=Math.sin(w)/2/q,y=new Float32Array(x.length);let b0,b1,b2;if(ty==='lp'){b1=1-c;b0=b2=b1/2}else if(ty==='hp'){b1=-1-c;b0=b2=-b1/2}else{b0=al;b1=0;b2=-al}const a0=1+al,a1=-2*c/a0,a2=(1-al)/a0;b0/=a0;b1/=a0;b2/=a0;let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<x.length;i++){const v=x[i],o=b0*v+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=v;y2=y1;y1=o;y[i]=o}return y}
+const sgDec=(b,a,d)=>{const n=a*SGSR;for(let i=0;i<b.length;i++)b[i]*=(i<n?i/n:Math.exp(-(i-n)/SGSR/d))*Math.min(1,(b.length-i)/200);return b};
+function sgKit(){if(SGW.kit)return SGW.kit;const L=s=>new Float32Array(Math.round(s*SGSR)),nz=s=>{const b=L(s);let r=9;for(let i=0;i<b.length;i++){r=r*16807%2147483647;b[i]=r/1073741823.5-1}return b};
+  const kick=L(.3);let ph=0;for(let i=0;i<kick.length;i++){const t=i/SGSR;ph+=(46+110*Math.exp(-t/.032))/SGSR;kick[i]=Math.sin(2*Math.PI*ph)}sgDec(kick,.002,.075);
+  const c0=sgBq(nz(.2),'bp',1700,.9),clap=L(.24);[[0,.6],[.011,.7],[.024,1]].forEach(([d,v],k)=>{const o=Math.round(d*SGSR);for(let i=0;i+o<clap.length&&i<c0.length;i++)clap[i+o]+=c0[i]*v*Math.exp(-i/SGSR/(k<2?.008:.045))*2});
+  return SGW.kit={kick,clap,hat:sgDec(sgBq(nz(.07),'hp',7800,.8),.001,.016)}}
+const sgNote=(k,f)=>SGW[k]||(SGW[k]=f());
+const sgPluck=m=>sgNote('p'+m,()=>{const b=new Float32Array(.42*SGSR|0);sgOsc(b,'tri',sgHz(m),.8,0,b.length);const c=sgDec(sgOsc(new Float32Array(b.length),'sin',sgHz(m+12),.35,0,b.length),.002,.04);sgDec(b,.004,.11);for(let i=0;i<b.length;i++)b[i]+=c[i];return b});
+const sgBass=m=>sgNote('b'+m,()=>sgDec(sgOsc(new Float32Array(.36*SGSR|0),'tri',sgHz(m),1,0,1e9),.007,.13));
+const SGCH={Am:[57,60,64],F:[53,57,60],C:[55,60,64],G:[55,59,62],Em:[55,59,64]},SGRT={Am:45,F:41,C:48,G:43,Em:40},SGV=['Am','F','C','G'],SGH=['F','G','Em','Am'];
+/* 멜로디: 목소리의 모양(14개 대역 크기)을 재서 화음 음높이에 씌워 '노래하는' 소리를 만들어요 */
+function sgSing(c,mel,oct){const x0=c.b.getChannelData(0),a=Math.round(c.off*SGSR),n=Math.round(c.dur*SGSR),x=x0.subarray(a,a+n),tail=Math.round(.05*SGSR),car=new Float32Array(n+tail),out=new Float32Array(n+tail);
+  mel.forEach((m,j)=>{const s=Math.round(n*j/mel.length),e=j===mel.length-1?n+tail:Math.round(n*(j+1)/mel.length);[[0,.5,4],[-12,.4,-3],[0,.25,-9],...(oct?[[7,.18,0]]:[])].forEach(([d,v,q])=>sgOsc(car,'saw',sgHz(m+d),v,s,e,q))});
+  for(let k=0;k<14;k++){const f=170*Math.pow(40,k/13),v=sgBq(x,'bp',f,4.5),r=sgBq(car,'bp',f,4.5);let env=0;const up=1-Math.exp(-1/(SGSR*.003)),dn=1-Math.exp(-1/(SGSR*.018)),em=1+k*.12;for(let i=0;i<out.length;i++){const z=i<n?Math.abs(v[i]):0;env+=(z-env)*(z>env?up:dn);out[i]+=r[i]*env*em}}
+  let e=0;for(const v of out)e+=v*v;const g=.15/Math.max(.001,Math.sqrt(e/out.length));for(let i=0;i<out.length;i++)out[i]*=g*Math.min(1,(out.length-i)/900);return out}
+async function sgRender(W,mode,bpm){const C=[];for(const o of W)C.push([await sgClip(o,'w'),await sgClip(o,'k')]);
+  const P=sgPlan(W,C,mode,bpm),B=P.B,N=Math.ceil((P.end*B+.6)*SGSR),ML=new Float32Array(N),MR=new Float32Array(N),DR=new Float32Array(N),VX=new Float32Array(N),SD=new Float32Array(N),DK=new Float32Array(N),K=sgKit(),at=b=>Math.round(b*B*SGSR),rest=()=>new Promise(r=>setTimeout(r,0));
+  const add=(to,b,t,v)=>{const e=Math.min(b.length,N-t);for(let i=0;i<e;i++)to[t+i]+=b[i]*v},plk=(m,b,v,pan)=>{const s=sgPluck(m),t=at(b);add(ML,s,t,v*(1-(pan||0)));add(MR,s,t,v*(1+(pan||0)));add(SD,s,t,v)};
+  const bars=Math.round((P.end-4)/4)+1,partAt=b=>{const e=P.ev.find(e=>b>=e.t&&b<e.t+e.n);return e?e.part:b<4?'intro':'out'},chordAt=b=>{const n=Math.floor(b/4),p=partAt(b);if(p==='intro'||p==='out')return 'C';let s=n;while(s>0&&partAt((s-1)*4)===p)s--;return (p==='chorus'?SGH:SGV)[(n-s)%4]};
+  const PD={},pad=(c,cho)=>PD[c+cho]||(PD[c+cho]=(()=>{const n=at(4),mk=s=>{const b=new Float32Array(n);SGCH[c].forEach((m,k)=>{sgOsc(b,'saw',sgHz(m),.07,0,n,s*(6-k*3));sgOsc(b,'tri',sgHz(m+12),.05,0,n,-s*(5-k*2))});const f=sgBq(b,'lp',cho?2400:1300,.7);for(let i=0;i<n;i++)f[i]*=Math.min(1,i/2200,(n-i)/3500);return f};return [mk(1),mk(-1)]})());
+  for(let n=0;n<bars;n++){const b=n*4,p=partAt(b),c=chordAt(b),cho=p==='chorus',[l,r]=pad(c,cho),v=p==='out'?.8:cho?1.1:.9;add(ML,l,at(b),v);add(MR,r,at(b),v);
+    if(p==='out'){add(DR,K.kick,at(b),.6);add(ML,sgBass(36),at(b),.4);add(MR,sgBass(36),at(b),.4);[72,76,79,84].forEach((m,k)=>plk(m,b+k*.5,.15));continue}
+    (cho?[0,.75,1.5,2,2.75,3.5]:[0,1.5,2,3.5]).forEach(x=>{const s=sgBass(SGRT[c]);add(ML,s,at(b+x),.3);add(MR,s,at(b+x),.3)});
+    if(p==='intro'){[72,76,79,84].forEach((m,k)=>{add(DR,K.hat,at(b+k),.3);plk(m,b+k,.14)});add(DR,K.clap,at(b+3),.3);add(DR,K.clap,at(b+3.5),.3);continue}
+    (cho?[0,1,2,3]:[0,2,2.5]).forEach(x=>add(DR,K.kick,at(b+x),x===2.5?.4:.6));[1,3].forEach(x=>add(DR,K.clap,at(b+x),.34));for(let x=0;x<4;x+=.5)add(DR,K.hat,at(b+x),x%1?.22:.12);if(n%6===5)await rest()}
+  const MO={1:[0],2:[0,1],3:[0,2,1],4:[0,1,2,1],5:[0,1,2,1,0],6:[0,1,2,3,2,1]},SC={};
+  for(const e of P.ev){const t=at(e.t),[w,k]=C[e.i],c=e.ty==='k'?k:(e.ty==='w'||e.ty==='w2')?w:null,ch=SGCH[chordAt(e.t)],cho=e.part==='chorus';
+    if(c){const n=Math.round(c.dur*SGSR),a=Math.round(c.off*SGSR),x=c.b.getChannelData(0),sing=e.ty==='w2',v=c.g*(sing?.85:1);for(let i=0;i<n&&t+i<N;i++)VX[t+i]+=x[a+i]*v;for(let i=Math.max(0,t-600);i<t+n&&i<N;i++)DK[i]=1;
+      if(sing){const sc=[ch[0]+12,ch[1]+12,ch[2]+12,ch[0]+24].sort((a,b)=>a-b),mel=MO[sgSyl(W[e.i])].map(z=>sc[Math.min(3,z+(cho&&e.i%2?1:0))]),q=e.i+':'+mel+cho;if(!SC[q]){SC[q]=sgSing(c,mel,cho);await rest()}add(VX,SC[q],t,.75);add(SD,SC[q],t,.35);
+        mel.forEach((m,j)=>plk(m,e.t+Math.round(c.dur*j/mel.length/B*2)/2,.1,.25))}}
+    else if(e.ty==='ask'||e.ty==='you')for(let x=0;x<Math.min(4,e.n);x++)plk(ch[x%3]+12,e.t+x,.09,-.3)}
+  /* 메아리 + 목소리가 나올 때 반주 낮추기 + 부드럽게 눌러 깨짐 막기 */
+  const D=Math.round(B*.75*SGSR);for(let i=D;i<N;i++)SD[i]+=SD[i-D]*.3;let g=1;const dn=1-Math.exp(-1/(SGSR*.012)),up=1-Math.exp(-1/(SGSR*.12)),o=new Int16Array(N*2),sat=x=>{const a=Math.abs(x);return a<.6?x:Math.sign(x)*(.6+.36*Math.tanh((a-.6)/.36))},fo=at(P.end-1);let pk=0;
+  for(let i=0;i<N;i++){const tg=DK[i]?.42:1;g+=(tg-g)*(tg<g?dn:up);const w=i>=D?SD[i-D]*.16:0,m=DR[i]*(.45+.4*g)+VX[i]*1.35+w,f=i>fo?Math.max(0,1-(i-fo)/(N-fo)):1,l=sat((ML[i]*g*.85+m)*f*1.05),r=sat((MR[i]*g*.85+m)*f*1.05);o[i*2]=l*32767;o[i*2+1]=r*32767}
+  return {url:URL.createObjectURL(sgWav(o)),P,C:C.map(c=>[!!c[0],!!c[1]])}}
+function sgWav(a){const h=new DataView(new ArrayBuffer(44)),s=(p,t)=>{for(let i=0;i<t.length;i++)h.setUint8(p+i,t.charCodeAt(i))},n=a.byteLength;
+  s(0,'RIFF');h.setUint32(4,36+n,true);s(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,2,true);h.setUint32(24,SGSR,true);h.setUint32(28,SGSR*4,true);h.setUint16(32,4,true);h.setUint16(34,16,true);s(36,'data');h.setUint32(40,n,true);return new Blob([h,a],{type:'audio/wav'})}
+function sgStop(){SGGEN++;try{if(SGA&&!SGA.paused)SGA.pause()}catch(e){}}
+function vcSong(host,ws,opt={}){sgStop();if(!SGA)SGA=rlUnlockEl(new Audio());const A=SGA,N=Math.max(1,Math.ceil(ws.length/SGN)),K='gh:song:'+(opt.key||'x');let n=Math.min(store.get(K,0),N-1),cur=null,cache={},busy=false,last='',raf=0;const me=++SGGEN;
+  const mode=()=>store.get('songmode','echo'),bk=()=>store.get('songbpm','mid'),cont=()=>store.get('songcont',true),W=()=>ws.slice(n*SGN,n*SGN+SGN),alive=()=>me===SGGEN&&document.body.contains(host);
+  const ck=x=>x+'|'+mode()+'|'+bk(),make=x=>{const k=ck(x);if(!cache[k]){for(const q in cache)if(+q.split('|')[0]!==n&&+q.split('|')[0]!==x)drop(q);cache[k]=sgRender(ws.slice(x*SGN,x*SGN+SGN),mode(),SGBPM[bk()]);cache[k].catch(()=>{delete cache[k]})}return cache[k]};
+  const drop=q=>{const c=cache[q];delete cache[q];c&&c.then(r=>URL.revokeObjectURL(r.url)).catch(()=>{})};
+  const seg=(k,v,L)=>`<span class="rlrate" role="group">${L.map(([a,t])=>`<button type="button" data-sg${k}="${a}" aria-pressed="${v===a}">${t}</button>`).join('')}</span>`;
+  const stage=(i,ty)=>{const o=W()[i],q=mode()==='quiz',hide=q&&(ty==='w'||ty==='ask'),st=$('.sgst',host);if(!o||!st)return;const id=n+':'+i;if(st.dataset.id!==id){st.dataset.id=id;$('.sgart',st).innerHTML=vcArtOf(o,innerWidth<=700?120:176);$('.sgw',st).textContent=o.word;$('.sgi',st).textContent=o.ipa||'';$('.sgk',st).textContent=sgKr(o)}
+    st.classList.toggle('hide',hide);st.dataset.ty=ty;$('.sgcue',st).textContent=ty==='you'?'🎤 따라 말해요':ty==='ask'?'🤔 뜻이 뭘까요?':ty==='in'?'🎵':ty==='idle'?'노래 시작 버튼을 눌러 주세요':'';
+    $$('.sgl li',host).forEach((li,x)=>{li.classList.toggle('on',x===i&&ty!=='idle'&&ty!=='in');if(x===i&&(ty==='k'||ty==='w2'))li.classList.add('rv')})};
+  const lab=()=>{const p=$('.sgpp',host);if(!p)return;const on=!A.paused&&cur;p.innerHTML=busy?'<span class="sgspin"></span>만드는 중':on?'<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z" fill="currentColor"/></svg> 멈춤':'<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z" fill="currentColor"/></svg> 노래 시작';p.disabled=busy};
+  const tick=()=>{cancelAnimationFrame(raf);if(!alive())return;raf=requestAnimationFrame(tick);if(!cur)return;const t=A.currentTime,b=t/cur.P.B,e=cur.P.ev.find(e=>b>=e.t-.04&&b<e.t+e.n-.04);$('.sgpr i',host).style.width=Math.min(100,b/cur.P.end*100)+'%';
+    const bt=A.paused?-1:Math.floor(b+.04)%4;$$('.sgb i',host).forEach((x,k)=>x.classList.toggle('on',k===bt));if(!e&&!A.paused&&last!=='in'){last='in';stage(b<4?0:cur.C.length-1,'in')}if(e){const id=n+':'+e.t;if(id!==last){last=id;stage(e.i,e.ty);$('.sgpt',host).textContent=e.part==='chorus'?'후렴':'1절 2절'.split(' ')[Math.floor(e.i/4)]||''}}};
+  const load=async(play,at)=>{const g=n,k=ck(n);busy=true;lab();let r=null;try{r=await make(g)}catch(e){r=null}if(!alive()||g!==n||k!==ck(n))return;busy=false;if(!r){lab();toast('이 기기에서 노래를 만들지 못했어요',2600);return}
+    const me1=r.C.filter(c=>!c[0]).length,mk=r.C.filter(c=>!c[1]).length;$('.sgnote',host).textContent=me1||mk?`녹음이 없는 소리(${[me1?'단어 '+me1+'개':'',mk?'뜻 '+mk+'개':''].filter(Boolean).join(', ')})는 반주만 나와요. 화면을 보고 직접 말해 보세요.`:'';
+    cur=r;last='';A.onended=()=>{if(!alive())return;if(cont()&&n<N-1){n++;store.set(K,n);draw();load(true)}else{stage(0,'idle');lab()}};A.onplay=A.onpause=lab;A.loop=false;A.playbackRate=1;A.src=r.url;A.volume=Math.min(1,S.vol??1);
+    try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:(opt.title||'단어 노래')+' · '+(n+1)+'곡',artist:'TOEFL'})}}catch(e){}
+    if(play){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}if(at){const s=()=>{A.currentTime=at*r.P.B};A.readyState>0?s():A.addEventListener('loadedmetadata',s,{once:true})}A.play().catch(()=>toast('노래 시작 버튼을 한 번 더 눌러 주세요',2000))}lab();if(n<N-1&&cont())setTimeout(()=>{if(alive()&&!A.paused)make(n+1).catch(()=>{})},6000)};
+  const go=x=>{const on=!A.paused||busy;A.pause();cur=null;n=Math.max(0,Math.min(N-1,x));store.set(K,n);draw();if(on)load(true)};
+  const draw=()=>{const L=W();host.innerHTML=`<div class="sg"><div class="panel sgst" data-ty="idle"><div class="sgtop"><span class="small muted">${n+1} / ${N}곡 · 단어 ${n*SGN+1}–${n*SGN+L.length}</span><b class="sgpt"></b></div><div class="sgart" aria-hidden="true"></div><div class="sgw"></div><div class="sgi mono"></div><div class="sgk"></div><div class="sgcue"></div><div class="sgb" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="sgpr" aria-hidden="true"><i></i></div><div class="sgc"><button type="button" class="btn" data-sgn="-1" ${n?'':'disabled'} aria-label="이전 곡">‹ 이전 곡</button><button type="button" class="btn primary sgpp"></button><button type="button" class="btn" data-sgn="1" ${n<N-1?'':'disabled'} aria-label="다음 곡">다음 곡 ›</button></div></div>
+     <div class="sgr"><div class="sgo">${seg('m',mode(),[['echo','듣고 따라 하기'],['quiz','뜻 맞히기']])}${seg('b',bk(),[['slow','느리게'],['mid','보통'],['fast','빠르게']])}<label class="small inkm"><input type="checkbox" data-sgc ${cont()?'checked':''}> 다음 곡 이어서</label></div>
+      <ol class="panel sgl${mode()==='quiz'?' qz':''}">${L.map((o,i)=>`<li><button type="button" data-sgi="${i}"><span class="rlsvt" aria-hidden="true">${vcArtOf(o,40)}</span><b>${esc(o.word)}</b><span>${esc(sgKr(o))}</span></button></li>`).join('')}</ol><p class="small muted sgnote"></p></div></div>`;
+    stage(0,'idle');busy=false;lab();
+    $('.sgpp',host).onclick=()=>{if(cur&&!A.paused){A.pause();return}vcStop();if(innerWidth<=700&&!host.closest('.modal'))$('.sgst',host).scrollIntoView({block:'start',behavior:'smooth'});if(cur){A.play().catch(()=>{});return}try{const su=RLSILF();A.onended=null;A.src=su;A.play().catch(()=>{})}catch(e){}load(true)};
+    $$('[data-sgn]',host).forEach(b=>b.onclick=()=>go(n+ +b.dataset.sgn));
+    const re=(k,v)=>{const on=!A.paused||busy,w=cur&&cur.P.ev.filter(e=>e.t*cur.P.B<=A.currentTime).pop();A.pause();store.set(k,v);cur=null;draw();if(on)load(true)};
+    $$('[data-sgm]',host).forEach(b=>b.onclick=()=>re('songmode',b.dataset.sgm));$$('[data-sgb]',host).forEach(b=>b.onclick=()=>re('songbpm',b.dataset.sgb));$('[data-sgc]',host).onchange=e=>store.set('songcont',e.target.checked);
+    $$('[data-sgi]',host).forEach(b=>b.onclick=()=>{const i=+b.dataset.sgi;if(cur){const e=cur.P.ev.find(e=>e.i===i);A.currentTime=Math.max(0,e.t*cur.P.B-.05);last='';A.play().catch(()=>{});return}
+      vcStop();try{A.onended=null;A.src=RLSILF();A.play().catch(()=>{})}catch(e){}make(n).then(r=>load(true,r.P.ev.find(e=>e.i===i).t-.05)).catch(()=>load(true));busy=true;lab()})};
+  draw();tick();const bye=()=>{if(document.body.contains(host)&&me===SGGEN)return;removeEventListener('hashchange',byeS);clearInterval(iv);cancelAnimationFrame(raf);if(me===SGGEN||A.src.startsWith('blob:')&&me===SGGEN)A.pause();Object.keys(cache).forEach(drop)},byeS=()=>setTimeout(()=>{if(!document.body.contains(host)){if(me===SGGEN)A.pause();bye()}},60),iv=setInterval(()=>{if(!document.body.contains(host)){if(me===SGGEN)A.pause();bye()}},700);addEventListener('hashchange',byeS)}
+/* 세트 단어 노래 창 */
+function sgModal(title,ws,key){const m=el(`<div class="scrim psgscrim" role="dialog" aria-modal="true" aria-label="단어 노래"><div class="modal psgmodal sgmodal"><div class="psgh"><div><span class="badge">🎵 ${esc(title)}</span></div><button class="btn sm" data-x>닫기 ✕</button></div><div class="sghost"></div></div></div>`);
+  const close=()=>{sgStop();m.remove();document.removeEventListener('keydown',kd,true);removeEventListener('hashchange',close)},kd=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};document.body.appendChild(m);$('[data-x]',m).onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});document.addEventListener('keydown',kd,true);addEventListener('hashchange',close);vcSong($('.sghost',m),ws,{key,title})}
 /* ===== 깜지: 단어를 손으로 여러 번 쓰면서 외워요. 첫 줄엔 연한 본보기, 그 아래는 빈 줄. 쓴 글씨는 단어마다 남아요 ===== */
 function vcKamji(host,ws,opt={}){const K=opt.pos?'vcpos:'+opt.pos:null;let i=K?Math.min(store.get(K,0),ws.length-1):0;const touch=rlCoarse();
   const ghost=w=>`<div class="kjghost" aria-hidden="true"><span class="kjw">${esc(w.word)}</span><span class="kjk">${esc(vcKr(w))}</span></div>`;
@@ -8456,7 +8566,7 @@ function vcDayPage(d,mode){const ws=vcDay(d),okj=vcOldKj(ws),oldV=mode==='kamji'
   const run=()=>{const f=store.get('vcfilt','all'),sub=vcFiltered(ws,f);fb.innerHTML=vcFiltHTML(f);
     $$('[data-filt]',fb).forEach(b=>b.onclick=()=>{store.set('vcfilt',b.dataset.filt);run()});
     if(!sub.length){const lab={wrong:'모름·애매',notknown:'아직 못 외운',new:'새',miss:'모름',meh:'애매'}[f]||'';host.innerHTML=`<div class="empty">이 Day에는 ${lab} 단어가 없어요.<br><button class="btn primary" id="vcfall" style="margin-top:12px">전체 ${ws.length}단어 보기</button></div>`;$('#vcfall').onclick=()=>{store.set('vcfilt','all');run()};return}
-    if(mode==='quiz')vcQuiz(host,sub,{pos:'d'+d+':quiz:'+f,pool:ws,exit:'#vc'});else if(mode==='spell')vcSpell(host,sub,{pos:'d'+d+':spell:'+f,exit:'#vc'});else if(mode==='note')vcNote(host,sub,{day:d,f,old:okj.length});else vcList(host,sub)};
+    if(mode==='quiz')vcQuiz(host,sub,{pos:'d'+d+':quiz:'+f,pool:ws,exit:'#vc'});else if(mode==='spell')vcSpell(host,sub,{pos:'d'+d+':spell:'+f,exit:'#vc'});else if(mode==='song')vcSong(host,sub,{key:'d'+d+':'+f,title:'Day '+d});else if(mode==='note')vcNote(host,sub,{day:d,f,old:okj.length});else vcList(host,sub)};
   run()}
 function vcStudy(kind){const ws=kind==='rev'?vcDue():VC.data.filter(w=>vcSt(w)==='learning'||vcSt(w)==='unsure');setCrumb(['Vocab',kind==='rev'?'오늘의 복습':'모르는 단어']);
   view.innerHTML=`<div class="cathead"><div><a class="small" href="#vc">← 보카 메인</a><h1 style="margin-top:6px">${kind==='rev'?'↻ 오늘의 복습':'✕ 모름 · 애매 단어'}</h1><p>${ws.length}단어 · ${kind==='rev'?'간격 반복으로 오늘 다시 볼 단어':'‘모름’·‘애매’로 표시한 단어'}</p></div></div><div id="vcbody"></div>`;
