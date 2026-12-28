@@ -178,6 +178,21 @@ body.rltest .topbar{background:var(--paper)!important;-webkit-backdrop-filter:no
 @media (max-width:600px){.svh .small{display:block;margin-top:2px}.svc-a{width:96px;height:96px}.svc-t b{font-size:25px}}
 :root:root:root:root:root:root:root:root:root:root .modal .svc :is(.svc-k,.svc-e){color:var(--ink)!important}:root:root:root:root:root:root:root:root:root:root .modal .svc :is(.svc-r,.svc-f){color:var(--mute)!important}:root:root:root:root:root:root:root:root:root:root .modal .svc .svc-k{font-size:18px;font-weight:700}
 @media (max-width:600px){:root:root:root:root:root:root:root:root:root:root .rlsetvoc .svh{display:block!important}:root:root:root:root:root:root:root:root:root:root .rlsetvoc .svh .small{display:block!important;margin:3px 0 0!important}}
+/* ---- 단어 그림: 배경이 있는 입체 장면 ---- */
+.art-box.scx{border-radius:15%;overflow:hidden;transform:none!important;background:var(--sb,#eef1f6)}
+img.art-e{max-width:none;object-fit:contain;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.scx:not(.tiny) img.art-e{filter:drop-shadow(0 3px 3px rgba(25,30,60,.26))}
+:root:root:root:root:root:root:root:root:root:root .vcart:has(>.scx){background:none!important;box-shadow:none!important;border:0!important}
+:is(.svc-a,.rlsvt,.vnart,.kjart):has(>.scx){background:none!important}
+.sc-green{--sb:radial-gradient(62% 34% at 22% 96%,#8fcf7a 0 98%,transparent),radial-gradient(80% 40% at 82% 100%,#79bf68 0 98%,transparent),linear-gradient(#cdeeff,#eefbe6 70%)}
+.sc-sea{--sb:radial-gradient(70% 22% at 25% 78%,#5fb6e2 0 98%,transparent),radial-gradient(80% 24% at 85% 80%,#4aa6d8 0 98%,transparent),linear-gradient(#d9f2ff 0 66%,#3f98cd 80%,#2f7fb6)}
+.sc-sky{--sb:radial-gradient(26% 12% at 20% 84%,#fff 0 96%,transparent),radial-gradient(34% 14% at 76% 90%,#fff 0 96%,transparent),linear-gradient(#8fcdf6,#dff3ff)}
+.sc-night{--sb:radial-gradient(1.2% 1.2% at 16% 20%,#fff 0 90%,transparent),radial-gradient(1% 1% at 82% 14%,#fff 0 90%,transparent),radial-gradient(1.3% 1.3% at 90% 62%,#ffeeb0 0 90%,transparent),radial-gradient(1% 1% at 10% 74%,#fff 0 90%,transparent),radial-gradient(1% 1% at 52% 8%,#fff 0 90%,transparent),linear-gradient(#1f2a63,#4a4a96 75%,#6c5ba8)}
+.sc-snow{--sb:radial-gradient(70% 28% at 22% 96%,#fff 0 98%,transparent),radial-gradient(80% 32% at 84% 100%,#f3f9ff 0 98%,transparent),linear-gradient(#b8d9f3,#e2f0fb)}
+.sc-desert{--sb:radial-gradient(74% 26% at 20% 94%,#eebf7c 0 98%,transparent),radial-gradient(84% 32% at 86% 100%,#e2aa62 0 98%,transparent),linear-gradient(#ffd9a8,#fff0d2 70%)}
+.sc-city{--sb:linear-gradient(transparent 80%,#a9b4c4 80%),linear-gradient(90deg,transparent 6%,#c3d3e6 6% 20%,transparent 20% 27%,#b6c9df 27% 41%,transparent 41% 58%,#c3d3e6 58% 74%,transparent 74% 80%,#b6c9df 80% 95%,transparent 95%) 0 100%/100% 62% no-repeat,linear-gradient(#d4e9fb,#f4f8fd)}
+.sc-r0{--sb:linear-gradient(transparent 76%,#eab68c 76%),linear-gradient(#ffe9d2,#ffdcbd)}.sc-r1{--sb:linear-gradient(transparent 76%,#b9a6e2 76%),linear-gradient(#efe8ff,#e0d5fb)}.sc-r2{--sb:linear-gradient(transparent 76%,#93cfb4 76%),linear-gradient(#e4f8ee,#cfefdf)}.sc-r3{--sb:linear-gradient(transparent 76%,#e8c66a 76%),linear-gradient(#fff6d3,#ffecb0)}.sc-r4{--sb:linear-gradient(transparent 76%,#94b9e6 76%),linear-gradient(#e6f1ff,#d0e3fb)}
+:root[data-theme="dark"] .art-box.scx{filter:brightness(.88)}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
@@ -3196,18 +3211,35 @@ function artInner(spec){
 // WebKit paints colour-emoji inside SVG through a slow path, which showed up on
 // phones as the previous card's picture lingering for seconds after a swipe.
 // Helper marks (arrows, ✕, rings…) are still tiny inline SVGs.
+/* 입체 그림(Fluent Emoji 3D, MIT)이 있으면 그림 파일로, 없거나 못 받으면 기기 이모지로 보여 줘요 */
+const FXNO=new Set(['bd','2b21','bc','23fb']);
+window.fxErr=function(im){const t=document.createElement('span');t.className='art-e';t.style.cssText=im.style.cssText+`;width:auto;height:auto;font-size:${im.dataset.z}px`;t.textContent=im.alt;im.replaceWith(t)};
+function fx(e,w,st){const k=[...e].map(c=>c.codePointAt(0)).filter(c=>c!==0xfe0f).map(c=>c.toString(16)).join('-');
+  if(FXNO.has(k))return `<span class="art-e" style="${st}font-size:${(w*.86).toFixed(1)}px">${e}</span>`;
+  return `<img class="art-e" src="fx/${k}.webp" alt="${e}" data-z="${(w*.86).toFixed(0)}" decoding="async" onerror="fxErr(this)" style="${st}width:${w.toFixed(1)}px;height:${w.toFixed(1)}px">`}
+/* 뜻에 맞는 배경: 들어 있는 그림(크기만큼 점수)으로 골라요 */
+const SCN=[['night','🌙🌌🌃⭐🌠🚀🪐🌑🌕🌟☄🔭🌖🌗🌘🛰👽🛸'],['sea','🌊🐟🐠⛵🚢🐋🐳🦈🐙🦀🐚🏝🤿🐬🛟🦑🚤🛶🦐🏖🪸🦪🦞🏄🪼'],['snow','❄🧊⛄🐧🏔🗻🐻‍❄️⛷🛷🥶'],['desert','🏜🌵🐪🐫🦂🔥🌋🥵🗿🏺'],['green','🌳🌲🌱🌿🌾🌻🌼🌷🌸🍃🍂🍁🦌🐝🐄🐑🐎🦋🐛🐌🐸🦁🐯🐘🦒🐇🐰🦊🐻⛰🏞🏕⛺🏡🧑‍🌾👨‍🌾👩‍🌾🐢🌴🪴🌰🍄🐒🦍🐍🪵🐖🐓🚜🌄🌅'],['sky','☁🌧⛈🌤⛅🎈✈🦅🕊☀🌈🐦🪂🦆🌩🌪💨🌬🛫🛬🚁🪁🌦☔☂'],['city','🏭🏢🏙🚗🚕🛣🚦🏛🏠🏗🚧🏘🚌🚇🌉🏦🏫🏥🏪🏬🏰🏯🚚🚲🚴🗽🗼🚓🚑🚒🏟⛲🧱🏚👷🛤🚂🚆🚉']];
+const SCNM=(()=>{const m={};SCN.forEach(([k,l])=>{for(const x of new Intl.Segmenter('en',{granularity:'grapheme'}).segment(l))m[x.segment.replace(/\ufe0f/g,'')]=k});return m});
+let SCNX=null;function scnOf(E){try{if(!SCNX)SCNX=window.Intl&&Intl.Segmenter?SCNM():{}}catch(_){SCNX={}}const p={};let all=0,h=0;E.forEach(([e,,,z=90])=>{all+=z*z;const k=SCNX[e.replace(/\ufe0f/g,'')];if(k)p[k]=(p[k]||0)+z*z;h=(h*31+e.codePointAt(0))%997});
+  const b=Object.entries(p).sort((a,b)=>b[1]-a[1])[0];return b&&b[1]/all>.24?b[0]:'r'+h%5}
 function artHTML(spec, size){
-  let out = '', pend = '';
-  const flush = ()=>{ if (pend){ out += `<svg class="art-s" viewBox="0 0 200 200" aria-hidden="true">${pend}</svg>`; pend = ''; } };
-  for (const it of spec){
-    if (typeof it[0] === 'string' && /^[a-z]+$/.test(it[0])){ pend += artInner([it]); continue; }
-    flush();
-    const [e, x=100, y=100, sz=90, r=0, o=1] = it;
-    out += `<span class="art-e" style="left:${x/2}%;top:${y/2}%;font-size:${(sz*size/200).toFixed(1)}px;${r?`transform:translate(-50%,-50%) rotate(${r}deg);`:''}${o!==1?`opacity:${o};`:''}">${e}</span>`;
-  }
+  const mk=it=>typeof it[0]==='string'&&/^[a-z]+$/.test(it[0]),tiny=size<64;let L=spec,E=spec.filter(x=>!mk(x));
+  if(!E.length)return `<span class="art-box" style="width:${size}px;height:${size}px" aria-hidden="true"><svg class="art-s" viewBox="0 0 200 200">${artInner(spec)}</svg></span>`;
+  const cls=scnOf(E);
+  /* 작은 그림: 중요한 것 두 개만, 알아볼 수 있는 크기로 다시 놓아요 */
+  if(tiny){const seen=new Set(),D=E.slice().sort((a,b)=>(b[3]||90)-(a[3]||90)).filter(x=>!seen.has(x[0])&&(x[5]==null||x[5]>.5)&&seen.add(x[0])),a=D[0]||E[0],b=D[1],near=b&&(b[3]||90)>=(a[3]||90)*.7;
+    L=!b?[[a[0],100,100,150,a[4]||0]]:near?(b[1]<a[1]?[[b[0],62,112,104],[a[0],142,92,104]]:[[a[0],62,112,104],[b[0],142,92,104]]):[[a[0],86,112,132,a[4]||0],[b[0],152,54,78]];
+    const c=spec.find(x=>x[0]==='cross'||x[0]==='ban');if(c)L.push(['cross',150,152,60])}
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const add=(x,y,r)=>{x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-r);y1=Math.max(y1,y+r)};
+  L.forEach(it=>{const [k,x=100,y=100,z=90]=it;if(!mk(it))return add(x,y,z*.53);if(k==='arrow'||k==='dash'){add(x,y,8);add(z,it[4],8)}else if(k==='curve'){add(x,y,8);add(it[5],it[6],8)}else if(k==='glow')return;else if(k==='ring'||k==='ban')add(x,y,(it[3]||35)+4);else add(x,y,(it[3]||40)*.55)});
+  const K=Math.min(tiny?2.4:1.5,(tiny?184:178)/Math.max(x1-x0,y1-y0,1)),cx=(x0+x1)/2,cy=(y0+y1)/2,X=x=>(x-cx)*K+100,Y=y=>(y-cy)*K+(tiny?100:102);
+  let out='',pend='';const flush=()=>{if(pend){const w=pend.replace(/<circle[^>]*opacity="\.22"[^>]*>(<\/circle>)?/g,'').replace(/stroke="#[0-9A-Fa-f]+"/g,'stroke="#fff"').replace(/stroke-width="([\d.]+)"/g,(m,v)=>`stroke-width="${+v+6}"`).replace(/ stroke-dasharray="[^"]*"/g,'').replace(/<text /g,'<text stroke="#fff" stroke-width="7" stroke-linejoin="round" ');
+      out+=`<svg class="art-s" viewBox="0 0 200 200" aria-hidden="true"><g transform="translate(${(100-cx*K).toFixed(1)} ${((tiny?100:102)-cy*K).toFixed(1)}) scale(${K.toFixed(3)})">${w}${pend.replace(/ stroke-dasharray="3 8"/g,'')}</g></svg>`;pend=''}};
+  for(const it of L){if(mk(it)){pend+=artInner([it]);continue}flush();
+    const [e,x=100,y=100,z=90,r=0,o=1]=it,w=z*1.06*K*size/200;out+=fx(e,w,`left:${(X(x)/2).toFixed(1)}%;top:${(Y(y)/2).toFixed(1)}%;${r?`transform:translate(-50%,-50%) rotate(${r}deg);`:''}${o!==1?`opacity:${o};`:''}`)}
   flush();
-  return `<span class="art-box" style="width:${size}px;height:${size}px" aria-hidden="true">${out}</span>`;
-}
+  return `<span class="art-box scx sc-${cls}${tiny?' tiny':''}" style="width:${size}px;height:${size}px" aria-hidden="true">${out}</span>`}
+window.fxOne=(e,size)=>artHTML([[e||'📘',100,100,120]],size);
 function iconSVG(id, size){
   if (ART[id]) return artHTML(ART[id], size);
   const def = ICONS[id];
@@ -8444,8 +8476,8 @@ function vcStems(w){const o=[];const p=x=>{if(x&&x.length>2&&!o.includes(x))o.pu
 /* Reading 단어 그림 교체 (뜻에 더 맞는 장면) */
 const RLARTFIX={nuanced:[["🖼️",86,118,110],["🔍",142,86,80],["✨",50,52,30]]};
 function vcArtOf(w,size){try{const a=w.vref||w;if(window.vcArt&&typeof a.id==='number'){const h=vcArt(a.id,size);if(h)return h}
-  const key=String(w.word||'').toLowerCase().trim();const tryK=k=>{const sp=RLARTFIX[k]||window.RLART&&RLART[k];if(sp&&window.vcArtSpec)return vcArtSpec(sp,size);const id=vcIdx().get(k);if(id!=null&&window.vcArt){const h=vcArt(id,size);if(h)return h}return null};
-  const direct=tryK(key);if(direct)return direct;for(const st of vcStems(key)){const h=tryK(st);if(h)return h}}catch(e){}return `<span class="vcemo">${esc(w.emoji||'📘')}</span>`}
+  const key=String(w.word||'').toLowerCase().trim();const tryK=k=>{const sp=RLARTFIX[k]||window.RLART&&RLART[k]||window.CX&&CX.art&&CX.art[k];if(sp&&window.vcArtSpec)return vcArtSpec(sp,size);const id=vcIdx().get(k);if(id!=null&&window.vcArt){const h=vcArt(id,size);if(h)return h}return null};
+  const direct=tryK(key);if(direct)return direct;for(const st of vcStems(key)){const h=tryK(st);if(h)return h}}catch(e){}return window.fxOne?fxOne(w.emoji||'📘',size):`<span class="vcemo">${esc(w.emoji||'📘')}</span>`}
 function vcCardHTML(w){const e=VC.ety[w.id];
   return `<div class="vccard" tabindex="0" aria-label="단어 카드 (눌러서 뒤집기)">
    <div class="vcf"><div class="vcart pos-${esc(String(w.pos||'').split(/[,/ ]+/)[0])}" aria-hidden="true">${vcArtOf(w,vcArtSize())}</div><div class="vcw">${esc(w.word)}</div><div class="vcmeta"><span class="mtag sm">${esc(vcPos(w))}</span> <span class="mono small">${esc(w.ipa||'')}</span></div>
