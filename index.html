@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="261229-113258">
+<meta name="build" content="261229-121150">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -251,6 +251,7 @@ body.inking .scx .mv,body.inking .scx::before{animation-play-state:paused!import
 @media (prefers-reduced-motion:reduce){.scx .mv,.scx::before{animation:none!important}}
 :root:root:root:root:root:root:root:root:root:root button.rlopt:not(.ok):not(.bad):not(.ans):not(.wrong):not(.sel):hover{border-color:var(--rule)!important}
 @media (hover:hover) and (pointer:fine){:root:root:root:root:root:root:root:root:root:root .moved button.rlopt:not(.ok):not(.bad):hover{background:color-mix(in srgb,var(--ink) 5%,var(--sheet))!important}}
+.dimg.scnp{padding:0;overflow:hidden}.dimg.scnp svg.scn{display:block;width:100%;height:auto;max-height:46vh;background:#fff}@media (max-width:720px){.dimg.scnp svg.scn{max-height:38vh}}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
@@ -4642,7 +4643,7 @@ function route(){
 window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('tr.hrow[data-ts]');if(r&&!r.hasAttribute('onclick')&&!r.dataset.d&&!/^#(w|rd|rb|ls)(-|$)/.test(location.hash))location.hash='r-'+r.dataset.ts});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr.hrow[data-ts]')&&!e.target.hasAttribute('onclick')&&!/^#(w|rd|rb|ls)(-|$)/.test(location.hash))location.hash='r-'+e.target.dataset.ts});
-function lightbox(src){const l=el(`<div class="lightbox" role="dialog" aria-label="교재 페이지 크게 보기"><img src="${src}" alt="교재 페이지"></div>`);
+function lightbox(src,name){name=name||'교재 페이지';const l=el(`<div class="lightbox" role="dialog" aria-label="${name} 크게 보기"><img src="${src}" alt="${name}"${name==='장면 그림'?' style="background:#fff;border-radius:8px"':''}></div>`);
   const close=()=>{l.remove();document.removeEventListener('keydown',k,true)};const k=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
   l.onclick=close;document.addEventListener('keydown',k,true);document.body.appendChild(l)}
 
@@ -4717,16 +4718,17 @@ function renderCat(c){
     $$('.li',list).forEach(x=>x.setAttribute('aria-selected',x.dataset.id===cur.id));
     const s=cur,n=s.task===1?s.items.length:s.questions.length;
     const win=s.task===1?`${Math.min(...s.items.map(i=>i.window))}–${Math.max(...s.items.map(i=>i.window))}초`:'각 45초';
-    const pimg=s.pageImg?imgSrc(s.pageImg):null;
-    $('#detail').innerHTML=`${pimg?`<div class="dimg" id="dimg" role="button" tabindex="0" aria-label="교재 페이지 크게 보기"><img src="${pimg}" alt="교재 ${esc(s.page)}"><span class="zoom">🔍 크게 보기</span></div>`:'<div class="dimg none">교재 사진에 이 페이지가 없어요</div>'}
+    const pimg=s.pageImg?imgSrc(s.pageImg):null,pic=s.task===1?scnSvg(s,'all'):'';
+    /* 새 그림이 아직 이 기기에 없으면 받아서 바로 바꿔요 */if(s.task===1&&!pic&&!window.SCNASK&&window.cxRefresh){window.SCNASK=1;window.cxRefresh().then(()=>{if(cur===s&&window.CX&&CX.scn&&$('#detail'))paint()}).catch(()=>{window.SCNASK=0})}
+    $('#detail').innerHTML=`${pic?`<div class="dimg scnp" id="dimg" role="button" tabindex="0" aria-label="그림 크게 보기">${pic}<span class="zoom">🔍 크게 보기</span></div>`:pimg?`<div class="dimg" id="dimg" role="button" tabindex="0" aria-label="교재 페이지 크게 보기"><img src="${pimg}" alt="교재 ${esc(s.page)}"><span class="zoom">🔍 크게 보기</span></div>`:'<div class="dimg none">교재 사진에 이 페이지가 없어요</div>'}
       <div class="dbody"><span class="badge">교재 ${esc(s.page||'')}</span>
         <h2>${esc(setName(s))}</h2>
         <div class="meta"><span><b>${n}</b>문항</span><span>응답 <b>${win}</b></span><span>최고 <b>${S.best[s.id]?S.best[s.id].raw+'/'+S.best[s.id].max:'–'}</b></span><span>응시 <b>${att[s.id]||0}</b>회</span></div>
         ${setTopic(s)?`<p class="scen">${esc(setTopic(s))}</p>`:''}
-        <div class="dacts">${c.task===2?`<button class="btn lg" id="pracS">✎ 연습 모드 <small style="font-weight:500;opacity:.75">템플릿 보며 한 문항씩</small></button>`:''}<button class="btn primary lg" id="startS">▶ ${c.task===2?'실전 모드':'시험 시작'}</button></div></div>`;
+        <div class="dacts">${c.task===2?`<button class="btn lg" id="pracS">✎ 연습 모드 <small style="font-weight:500;opacity:.75">템플릿 보며 한 문항씩</small></button>`:''}<button class="btn primary lg" id="startS">▶ ${c.task===2?'실전 모드':'시험 시작'}</button>${pic&&pimg?'<button class="btn sm quiet" id="bookS">교재 페이지 보기</button>':''}</div></div>`;$('#bookS')?.addEventListener('click',()=>lightbox(pimg));
     $('#startS').onclick=()=>{$('.sheetscrim')?.remove();startTest([s],`Task ${c.task} · ${c.label} · ${setName(s)}`)};
     $('#pracS')?.addEventListener('click',()=>{$('.sheetscrim')?.remove();tplSetGo(s,0)});
-    const di=$('#dimg');if(di){di.onclick=()=>lightbox(pimg);di.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();lightbox(pimg)}}}
+    const di=$('#dimg');const big=()=>lightbox(pic?'data:image/svg+xml,'+encodeURIComponent(pic.replace('<svg ','<svg width="1600" height="1200" ')):pimg,pic?'장면 그림':'');if(di){di.onclick=big;di.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();big()}}}
   }
   paint();
 }
@@ -5408,8 +5410,8 @@ const mmss=s=>'00:00:'+pad2(Math.max(0,Math.ceil(s-1e-6)));
 const SCNHL='#0f9f8c';
 function scnGray(s){return s.replace(/#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/g,(m,r,g,b)=>{const v=.299*parseInt(r,16)+.587*parseInt(g,16)+.114*parseInt(b,16),h=Math.round(255-(255-v)*.88).toString(16).padStart(2,'0');return '#'+h+h+h})}
 function scnHalo(s){s=s.replace(/<text.*?<\/text>/g,'').replace(/<ellipse[^>]*fill="#c3c5c8"[^>]*\/>/g,'').replace(/ fill-opacity="[^"]*"/g,'').replace(/(fill|stroke)="#[0-9a-f]{6}"/g,(m,k)=>k+'="'+SCNHL+'"').replace(/stroke-width="([\d.]+)"/g,(m,w)=>'stroke-width="'+(+w+13)+'"');return `<g stroke="${SCNHL}" stroke-width="13">${s}</g>`}
-function scnSvg(set,i){const x=window.CX&&CX.scn&&set&&CX.scn[set.id];if(!x)return '';const on=i==null?null:x.m[i];
-  return `<svg class="scn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" font-family="Helvetica,Arial,sans-serif" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="${i==null?'장면 그림':'장면 그림, 지금 문장에 해당하는 곳이 강조됨'}">${x.l.map(([k,g])=>k!=null&&k===on?scnHalo(g)+g:scnGray(g)).join('')}</svg>`}
+function scnSvg(set,i){const x=window.CX&&CX.scn&&set&&CX.scn[set.id];if(!x)return '';const all=i==='all',on=i==null||all?null:x.m[i];
+  return `<svg class="scn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" font-family="Helvetica,Arial,sans-serif" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="${i==null||all?'장면 그림':'장면 그림, 지금 문장에 해당하는 곳이 강조됨'}">${x.l.map(([k,g])=>all?g:k!=null&&k===on?scnHalo(g)+g:scnGray(g)).join('')}</svg>`}
 function qScreen({task,qn,prompt,img,svg,text,rt}){
   setQ(qn);
   tb().innerHTML=`<div class="ttask">${task===1?'Listen and Repeat':'Take an Interview'}</div>
