@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="261229-124206">
+<meta name="build" content="261229-125650">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -254,6 +254,7 @@ body.inking .scx .mv,body.inking .scx::before{animation-play-state:paused!import
 :root .dacts #bookS{flex:1 1 100%!important;grid-column:1/-1;width:auto;justify-self:center}.dimg.scnp{padding:0;overflow:hidden}.dimg.scnp svg.scn{display:block;width:100%;height:auto;max-height:46vh;background:#fff}@media (max-width:720px){.dimg.scnp svg.scn{max-height:38vh}}
 .scn.iv .mo,.scn.iv .ey{transform-box:fill-box}.scn.iv .mo{transform-origin:50% 0}.scn.iv .ey{transform-origin:50% 55%;animation:ivblink 4.8s infinite}.scn.iv.open .mo{display:inline}.scn.iv.open .mc{display:none}.scn.iv .hd{animation:ivnod 5.5s ease-in-out infinite}
 @keyframes ivblink{0%,95.5%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}@keyframes ivnod{0%,100%{transform:translateY(0)}50%{transform:translateY(2.5px)}}@media (prefers-reduced-motion:reduce){.scn.iv .ey,.scn.iv .hd{animation:none}}
+.scchk{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0!important}.scc{font-size:14px;font-weight:650;line-height:1.3;padding:5px 11px;border-radius:99px;background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok)}.scc.mid{background:color-mix(in srgb,#d98a00 15%,transparent);color:#9a6100}.scc.no{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}:root[data-theme=dark] .scc.mid{color:#f0b64d}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
@@ -4002,6 +4003,9 @@ function scoreRepeat(refText,r){
   else if(acc>=.35)s=2;else if(acc>=.12)s=1;else s=0;
   const notes=[],M=meaningOf(refText,r.text);
   /* teacher's rule: wording changed but meaning kept in a complete sentence → 3-4 */
+  {const neg=t=>/\b(not|no|never|without)\b/.test(norm(t).join(' '));M.neg=neg(refText)!==neg(r.text)}
+  if(!M.neg&&M.complete&&M.recall>=0.85&&M.ratio>=0.7&&s<4){s=4;notes.push('표현은 조금 달라도 뜻이 그대로 전달되는 완전한 문장이라 4점이에요.')}
+  if(M.neg&&s>3){s=3;notes.push('부정(not·no)이 바뀌어서 뜻이 달라졌어요 → 최대 3점')}
   if(M.complete&&M.recall>=0.6&&s<3){s=3;notes.push('문장 모양은 바뀌었지만 내용을 유지한 완전한 문장이라 3점이에요.')}
   if(r.conf!=null&&r.conf<.7&&s>=5){s=4;notes.push('인식 신뢰도가 낮아 5점 대신 4점으로 조정했어요(발음·명료도).')}
   else if(r.conf!=null&&r.conf<.7)notes.push('인식 신뢰도가 낮아요(발음·명료도 보강 필요).');
@@ -4011,6 +4015,11 @@ function scoreRepeat(refText,r){
   if(r.latency!=null&&r.latency>3)notes.push('삐 소리 후 말을 시작하기까지 '+r.latency.toFixed(1)+'초 걸렸어요.');
   return {score:s,acc,ops,notes,mean:M};
 }
+/* Task 1 점수 = ETS 기준: 5 똑같이 말함 · 4 뜻이 그대로 전달됨(단어·문법이 조금 달라도) · 3 거의 다 말했지만 뜻이 정확하지 않음 · 2 중요한 부분이 빠짐.
+   단어 비교(rule)만으로 깎지 않고, AI가 들은 '완전한 문장인지'와 '뜻이 통하는지'를 함께 봐요 */
+function t1Score(loc,j,fb){let v=loc.score==null?fb:loc.score;const c=j.clear==null?2:+j.clear,m=j.meaning==null?null:+j.meaning,done=j.complete!==false,acc=loc.acc||0;
+  if(m!=null&&v<5&&loc.score!=null){if(m===2)v=done?(acc>=.45?4:Math.max(3,Math.min(v,4))):Math.max(3,Math.min(v,4));else if(m===1)v=Math.max(Math.min(v,3),done?(acc>=.5||(loc.mean&&loc.mean.recall>=.55)?3:2):acc>=.5?2:1);else v=Math.min(v,2)}
+  if(c===1&&v>4)v=4;if(c===0)v=Math.min(v,2);return v}
 /* an AI score never drops below the meaning floor (complete sentence, meaning kept → at least 3) */
 function meanFloor(loc,v){const M=loc&&loc.mean;if(!M||!M.complete)return v;const f=M.recall>=0.6?3:0;return Math.max(v,f)}
 function diffHtml(ops){
@@ -4024,7 +4033,7 @@ function diffHtml(ops){
 
 /* ---------- Task 2 scoring (Claude API or copy-paste prompt or self score) ---------- */
 const LANGNAME={ko:'Korean (한국어)',en:'English',ja:'Japanese (日本語)'};
-const RUB1={5:'원문 그대로 정확하고 알아듣기 쉽게',4:'의미는 유지, 기능어 누락·어순 등 사소한 차이',3:'대부분 말했지만 여러 단어를 빠뜨리거나 바꿈',2:'중요한 부분을 놓침, 단편적',1:'아주 일부만 말함',0:'무응답·알아듣기 어려움'};
+const RUB1={5:'원문 그대로 정확하고 알아듣기 쉽게',4:'똑같지는 않아도 뜻이 그대로 전달됨 (단어·문법이 조금 달라도 괜찮음)',3:'문장은 거의 다 말했지만 뜻이 정확하지 않음',2:'중요한 부분을 놓침, 단편적',1:'아주 일부만 말함',0:'무응답·알아듣기 어려움'};
 const RUB2={5:'질문에 완전히 답함. 명확·유창, 충분한 부연, 문법·어휘 정확',4:'대체로 명확하고 주제에 맞음. 연결어 다소 부족, 이해에 지장 거의 없음',3:'주제엔 맞지만 부연 부족. 잦은 멈춤, 발음·문법이 명료성을 제한',2:'뒷받침 최소. 알아듣기 제한적, 질문 표현에 의존',1:'질문과 거의 무관하거나 대부분 알아듣기 어려움',0:'무응답·영어 아님·무관'};
 function interviewPrompt(q,r,fast){
   const words=norm(r.text).length,wpm=r.dur>1?Math.round(words/(Math.min(r.dur,r.speakSecs||r.dur)/60)):0;
@@ -4043,8 +4052,9 @@ Time allowed: ${q.window||45}s. Candidate spoke about ${Math.round(r.dur)}s, ${w
 TRANSCRIPT (automatic speech recognition output; punctuation and fillers may be missing; judge Delivery only from fluency cues visible in the text and length/speed, and say so — do not invent pronunciation faults):
 """${r.text||'(no speech detected)'}"""
 
-${fast?`The spoken response is attached as AUDIO; ignore the empty transcript above and judge delivery from the audio itself.\n${AISTRICT}\nReply with ONLY this JSON object, keys in this exact order, short values:\n{"transcript":"<verbatim, keep mistakes>","off_topic":<true if it does not answer THIS question>,"on_topic_note":"<1 short sentence: how directly it answers the question>","score":<0-5>,"delivery":<0-5>,"language_use":<0-5>,"topic_development":<0-5>,"summary":"<1-2 short sentences: why this score and not one higher>","strengths":["<1 item>"],"improvements":["<most useful>","<second>"],"grammar_fixes":[{"original":"..","corrected":"..","note":"..","category":"<one of: ${GKEYS.join(', ')}>"}],"upgraded_answer":"<~85 words, the candidate's own ideas>"}\nAt most 4 grammar_fixes.`:`Reply with ONLY a JSON object, no markdown fences:
-{"score": <integer 0-5>,
+${fast?`The spoken response is attached as AUDIO; ignore the empty transcript above and judge delivery from the audio itself.\n${AIFAIR}\n${AISTRICT}\nReply with ONLY this JSON object, keys in this exact order, short values:\n{"transcript":"<verbatim, keep mistakes>","off_topic":<true if it does not answer THIS question>,"on_topic_note":"<1 short sentence: how directly it answers the question>",${AIFJ}"score":<0-5>,"delivery":<0-5>,"language_use":<0-5>,"topic_development":<0-5>,"summary":"<1-2 short sentences: why this score and not one higher>","strengths":["<1 item>"],"improvements":["<most useful>","<second>"],"grammar_fixes":[{"original":"..","corrected":"..","note":"..","category":"<one of: ${GKEYS.join(', ')}>"}],"upgraded_answer":"<~85 words, the candidate's own ideas>"}\nAt most 4 grammar_fixes.`:`${AIFAIR}
+Reply with ONLY a JSON object, no markdown fences:
+{${AIFJ}"score": <integer 0-5>,
  "delivery": <0-5>, "language_use": <0-5>, "topic_development": <0-5>,
  "summary": "<2-3 sentence overall assessment>",
  "strengths": ["..",".."],
@@ -4162,11 +4172,16 @@ AI.stream=async function(parts,onp){
   finally{clearTimeout(to);window.AIBUSY--}};
 const aiAudio=b=>({inline_data:{mime_type:'audio/wav',data:b}});
 /* 공식 채점표의 상한선: 후한 점수를 막아 실제 시험에 가깝게 맞춰요 */
+const scChip=(v,ok,no,mid)=>`<span class="scc ${v>=2?'ok':v===1?'mid':'no'}">${v>=2?'✓':v===1?'△':'✕'} ${esc(v>=2?ok:v===1?(mid||ok):no)}</span>`;
+function t2Chk(j){if(!j||j.content_ok==null&&j.sentences_ok==null)return '';return `<p class="scchk">${j.off_topic==null?'':scChip(j.off_topic?0:2,'질문에 답했어요','질문에서 벗어났어요')}${j.content_ok==null?'':scChip(+j.content_ok,'내용이 타당해요','내용이 답을 뒷받침하지 못해요','내용이 일부만 맞아요')}${j.sentences_ok==null?'':scChip(+j.sentences_ok,'문장이 완성돼요','문장이 끊겨요','문장이 일부 끊겨요')}</p>`}
 function capSpeak(j,words){let v=Math.max(0,Math.min(5,Math.round(+j.score||0))),why='';const c=(n,w)=>{if(v>n){v=n;why=w}};if(j.off_topic===true)c(1,'질문에 답하지 않은 답변은 1점을 넘을 수 없어요.');if(words!=null){if(words<20)c(1,'말한 내용이 너무 짧아요.');else if(words<40)c(2,`${words}단어라 뒷받침이 거의 없는 답변으로 봐요.`);else if(words<58)c(3,`${words}단어라 내용이 충분히 펼쳐지지 않았어요.`);else if(words<72)c(4,`${words}단어예요. 5점은 내용이 넉넉히 펼쳐져야 해요.`)}j.score0=j.score;j.score=v;if(why)j.cap=why;return j}
 function capWrite(task,j,words){let v=Math.max(0,Math.min(5,Math.round(+j.score||0))),why='';const c=(n,w)=>{if(v>n){v=n;why=w}};if(j.off_topic===true)c(1,'주어진 과제에 답하지 않으면 1점을 넘을 수 없어요.');
   if(task===2){const n=(j.requirements_met||[]).filter(x=>x===false).length;if(n>=2)c(2,'요구 사항 두 가지 이상이 빠졌어요.');else if(n===1)c(3,'요구 사항 하나가 빠졌어요.');if(words<45)c(2,`${words}단어라 내용이 너무 적어요.`);else if(words<75)c(3,`${words}단어라 각 항목이 충분히 설명되지 않았어요.`);else if(words<95)c(4,`${words}단어예요. 5점은 항목마다 설명이 넉넉해야 해요.`)}
   else{if(words<45)c(2,`${words}단어라 내용이 너무 적어요.`);else if(words<75)c(3,`${words}단어라 이유와 예가 충분하지 않아요.`);else if(words<100)c(4,`${words}단어예요. 100단어를 넘겨야 5점을 기대할 수 있어요.`)}
   j.score0=j.score;j.score=v;if(why)j.cap=why;return j}
+/* Task 2: 템플릿과 비슷한지가 아니라 질문에 맞는 타당한 내용인지, 문장이 되는지로 채점 */
+const AIFAIR='SCORE ONLY what ETS scores: does the answer respond to THIS question, are the opinion, reasons and examples sensible and developed, are the sentences complete and understandable English, and is the delivery clear. ANY reasonable opinion, reason, personal example, order or wording is acceptable. NEVER lower the score because the answer differs from a template or model answer, skips a template step or uses other expressions, and NEVER raise it just because template phrases appear.';
+const AIFJ='"content_ok":<0-2: 2 = ideas are sensible and support the answer, 1 = partly, 0 = not>,"sentences_ok":<0-2: 2 = nearly all are complete, understandable English sentences, 1 = some are broken, 0 = mostly fragments>,';
 const AISTRICT='Calibrate to real ETS results: most intermediate test takers receive 3, and 4 needs clearly better control. When you hesitate between two scores, give the LOWER one. A memorized-sounding answer that does not connect to the exact question must not score above 2.';
 /* ---- 미리 채점: 답을 녹음하자마자 뒤에서 채점을 시작해서, 시험이 끝나면 대부분 점수가 나와 있어요 ---- */
 const PREG=new WeakMap();let PREW=Promise.resolve();
@@ -4182,10 +4197,12 @@ function repeatBatchPrompt(refs){
   return `You are an expert TOEFL iBT (2026 format) Speaking rater. Attached are ${refs.length} audio clips, each a candidate's response to a separate "Listen and Repeat" item. Clip i is preceded by the text marker [clip i].
 The sentence to repeat for each clip:
 ${refs.map((r,i)=>`${i+1}. "${r}"`).join('\n')}
-For EACH clip, listen to the AUDIO and do two things.
+For EACH clip, listen to the AUDIO and do four things.
 1) "transcript": exactly the words you hear, verbatim. Do NOT copy the reference sentence: if a word is missing, changed, or has a wrong ending (-s, -ed, a/the), write what was really said ("" if silent).
 2) "clear": 2 = every content word is easy to understand; 1 = one or two content words are ambiguous or run together; 0 = often hard to understand.
-Reply with ONLY a JSON array, one object per clip, in order: [{"i":1,"transcript":"...","clear":<0|1|2>,"note":"<one short tip in ${LANGNAME[S.cfg.fbLang]||LANGNAME.ko} about pronunciation or the missed word; empty string if perfect>"}, ...]`;
+3) "complete": true if what was said is a complete English sentence that a listener would accept (a small slip such as a missing article or a wrong -s is still complete); false if it breaks off, has no main verb, or is only fragments.
+4) "meaning": compare with the sentence to repeat. 2 = the same message; different words, synonyms or word order are fine if a listener gets the same information. 1 = most ideas are there but one important detail is missing, wrong or reversed (who, what, where, when, how many, not). 0 = the main message is lost. Judge meaning by sense, NOT by how many words match.
+Reply with ONLY a JSON array, one object per clip, in order: [{"i":1,"transcript":"...","clear":<0|1|2>,"complete":<true|false>,"meaning":<0|1|2>,"note":"<one short tip in ${LANGNAME[S.cfg.fbLang]||LANGNAME.ko} about pronunciation, the missed word or the changed meaning; empty string if perfect>"}, ...]`;
 }
 async function wavB64(blob){   // recording → 16 kHz mono 16-bit WAV (base64) for Gemini
   let ab;try{ab=blob.buf||await blob.arrayBuffer()}catch(e){throw new Error('녹음 파일을 읽을 수 없어요 (기기에서 지워졌거나 손상됐어요)')}
@@ -4232,7 +4249,7 @@ async function localGrade(x){
   const o=estimateInterview(x.q,x.r),W=o.words||0,cap=W<20?1:W<40?2:W<58?3:W<72?4:5;o.score=Math.min(o.score,cap);const im=[];
   if(W<72)im.push(`지금 ${W}단어예요. 이유 뒤에 내 이야기를 한두 문장 더 붙여 85단어 가까이 늘려 보세요.`);
   if((o.conn||0)<2)im.push("연결어를 두 개 이상 넣어 보세요: because, for example, so, however.");
-  if(o.why&&/거의 없어요/.test(o.why.join(' ')))im.push('첫 문장에서 질문에 나온 단어를 그대로 써서 바로 대답하세요.');
+  if(o.why&&/거의 쓰지 않았어요/.test(o.why.join(' ')))im.push('첫 문장에서 질문에 바로 대답했는지 확인해 보세요.');
   o.improvements=im;o.summary='기기에서 채점한 추정 점수예요. 문법 교정과 다듬은 답변은 AI 채점에서 나와요.';x.sc=o;return o}
 function estimateInterview(q,r){
   const w=norm(r.text),W=w.length;
@@ -4243,10 +4260,10 @@ function estimateInterview(q,r){
   const content=w.filter(x=>!FUNC.has(x)),ttr=new Set(content).size/Math.max(1,content.length);
   let s=W<10?1:W<30?2:W<55?3:W<85?4:5;
   if(s>=4&&conn.length<2)s--;
-  if(s>=3&&conn.length<1)s--;
-  if(rel===0&&s>2)s=2;
+  if(s>=3&&conn.length<1&&W<72)s--;
+  if(rel===0&&s>3)s=3;   /* 다른 말로 바꿔 답했을 수 있어서 크게 깎지 않아요 */
   if(ttr<0.45&&s>3)s--;
-  const why=[`${W}단어 (45초 기준 85단어 이상이면 충분한 길이)`,`연결어 ${conn.length}개${conn.length?': '+conn.slice(0,5).join(', '):''}`,rel?`질문 핵심어 ${rel}개를 활용`:'질문과 관련된 단어가 거의 없어요',`어휘 다양성 ${(ttr*100).toFixed(0)}%`];
+  const why=[`${W}단어 (45초 기준 85단어 이상이면 충분한 길이)`,`연결어 ${conn.length}개${conn.length?': '+conn.slice(0,5).join(', '):''}`,rel?`질문 핵심어 ${rel}개를 활용`:'질문에 나온 단어를 거의 쓰지 않았어요 (다른 말로 답했다면 괜찮아요)',`어휘 다양성 ${(ttr*100).toFixed(0)}%`];
   return {score:s,est:true,why,words:W,conn:conn.length};
 }
 
@@ -5058,14 +5075,14 @@ function renderTplPractice(a){
       ${u?`<audio controls src="${u}"></audio>`:''}
       ${sc!=null?`<div class="tscore"><div class="tsbig"><b class="mono">${sc}</b><span>/ 5</span></div><div><div class="small muted">${ai!=null?esc(AI.name())+' AI 채점':'자동 추정 점수 (AI 키를 넣으면 더 정확해요)'}${ai!=null&&L.score!=null?` · 자동 추정 ${L.score}점`:''}${rec.aims?` · AI 응답 ${(rec.aims/1000).toFixed(1)}초${AI.last&&AI.last.m?' ('+esc(AI.last.m)+(rec.kb?', 녹음 '+rec.kb+'KB':'')+')':''}`:''}</div>
         <div style="font-weight:600;margin-top:2px">${esc(RUB2[sc])}</div>${sc<5?`<div class="small" style="margin-top:4px;color:var(--accent)">${sc+1}점이 되려면: ${esc(tplNext(sc,L.cut))}</div>`:''}</div></div>`:''}
-      ${j&&j.summary?`<p style="margin:0">${esc(j.summary)}</p>`:''}
+      ${j&&j.summary?`<p style="margin:0">${esc(j.summary)}</p>`:''}${j?t2Chk(j):''}
       ${j&&j.off_topic?`<p class="small" style="margin:0;color:var(--bad)"><b>⚠ 주제 이탈 위험</b> ${esc(j.on_topic_note||'질문에 대한 직접적인 답이 약해요.')}</p>`:j&&j.on_topic_note?`<p class="small" style="margin:0"><b>주제 연결</b> ${esc(j.on_topic_note)}</p>`:''}
       <h3>채점 근거</h3><ul class="small" style="margin:0;padding-left:18px">${L.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-      <h3>템플릿 체크 <span class="mono">${ck.filter(Boolean).length} / ${ck.length}</span></h3>
+      <h3>템플릿 체크 <span class="mono">${ck.filter(Boolean).length} / ${ck.length}</span> <span class="small muted" style="font-weight:500">연습 참고용 · 점수에 영향 없어요</span></h3>
       <ul class="cklist">${stepNames(tplBAOn(a)?'ba':tplIsOp(cur.q)?'op':a).map((nm,i)=>`<li class="${ck[i]?'ok':'no'}"><span>${ck[i]?'✓':'✕'}</span>Step ${i+1}. ${esc(nm)}</li>`).join('')}</ul>
       ${rec.text?`<h3>내 답변 · ${L.words}단어</h3><p>${esc(rec.text)}</p>`:'<p class="small muted">받아쓰기가 안 됐어요. 녹음을 듣고 체크해 보세요. (iPhone은 설정에서 Gemini 키가 필요해요)</p>'}
       ${j?`<div class="fb">
-        ${(j.missing_steps||[]).length?`<h4>빠진 단계</h4><ul>${j.missing_steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+        ${(j.missing_steps||[]).length?`<h4>템플릿에서 빠진 단계 <span class="small muted">(점수에 영향 없어요)</span></h4><ul>${j.missing_steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
         ${(j.improvements||[]).length?`<h4>고칠 점</h4><ul>${j.improvements.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
         ${(j.grammar_fixes||[]).length?`<h4>문법·표현 교정</h4>${j.grammar_fixes.map(g=>`<p class="rp-gf"><s>${esc(g.original)}</s><br><ins>${esc(g.corrected)}</ins>${g.note?`<br><span class="small muted">${esc(g.note)}</span>`:''}</p>`).join('')}`:''}
         ${j.improved_answer?`<h4>내 답변을 템플릿으로 다듬으면</h4><pre>${esc(j.improved_answer)}</pre>`:''}${rec.more?`<p class="small muted" style="margin-top:10px"><span class="aispin" aria-hidden="true"></span> 문법 교정·다듬은 답변을 받는 중이에요…</p>`:''}</div>`:rec.err?`<p class="small" style="color:var(--bad)">AI 피드백 실패: ${esc(rec.err)}</p><p><button type="button" class="btn sm" onclick="window.__tplRe&&__tplRe()">↻ 같은 녹음으로 다시 채점</button></p>`:!AI.ready()?'<p class="small muted">설정에서 AI 키(Claude 또는 Gemini)를 넣으면 주제 이탈 여부, 문법 교정, 다듬은 답변까지 받아요.</p>':''}
@@ -5085,14 +5102,13 @@ function tplLocal(a,q,rec){
   const text=rec.text||'',ck=checkSteps(tplBAOn(a)?'ba':tplIsOp(q)?'op':a,text),W=norm(text).length,dur=rec.r?rec.r.dur||45:45;
   const cut=!rec.early&&dur>=44.5&&!ck[ck.length-1]&&W>40;
   if(!W)return {score:(rec.r&&rec.r.peak>=0.06)?null:0,ck,words:0,cut:false,why:[(rec.r&&rec.r.peak>=0.06)?'말소리는 녹음됐지만 받아쓰기가 안 돼서 점수를 매기지 못했어요.':'말이 녹음되지 않았어요.']};
-  const e=estimateInterview(q,{text});let sc=e.score;const why=[...e.why],cov=ck.filter(Boolean).length/ck.length;
-  why.push(`템플릿 단계 ${ck.filter(Boolean).length}/${ck.length}개 사용`);
-  if(cov<0.6&&sc>3){sc=3;why.push('템플릿 단계가 절반 정도 빠져서 전개가 약해요 → 최대 3점')}
-  if(cut){why.push('45초 안에 클로징까지 못 갔어요 (끝에서 잘림)');if(sc>4)sc=4}
+  const e=estimateInterview(q,{text});const sc=e.score,why=[...e.why];
+  why.push(`템플릿 단계 ${ck.filter(Boolean).length}/${ck.length}개 사용 (참고용 · 점수에 넣지 않아요)`);
+  if(cut)why.push('45초 안에 마무리 문장까지 못 갔어요 (참고용)');
   if(rec.early&&W<60)why.push('중간에 멈춰서 답변이 짧아요');
   return {score:sc,ck,words:W,cut,why};
 }
-const tplNext=(sc,cut)=>sc<=1?'질문에 대한 내 답을 첫 문장에 분명히 말하고 이유를 하나 붙이세요.':sc===2?'이유 → 페르소나 → 클로징까지 이어서 30초 이상 말해 보세요.':sc===3?'빠진 템플릿 단계를 채우고, 연결어(The main reason is…, So…, All things considered…)로 이어 주세요.':cut?'Step 1·2를 짧게 줄여서 45초 안에 클로징까지 가세요.':'페르소나 뒤에 질문 주제로 돌아오는 한 문장을 넣고, 문법 실수를 줄이세요.';
+const tplNext=(sc,cut)=>sc<=1?'질문에 대한 내 답을 첫 문장에 분명히 말하고 이유를 하나 붙이세요.':sc===2?'이유 → 페르소나 → 클로징까지 이어서 30초 이상 말해 보세요.':sc===3?'이유를 뒷받침하는 구체적인 예나 내 경험을 한두 문장 더 넣고, 연결어(because, for example, so)로 이어 주세요. 템플릿과 달라도 괜찮아요.':cut?'Step 1·2를 짧게 줄여서 45초 안에 클로징까지 가세요.':'예시 뒤에 질문으로 돌아오는 한 문장을 넣고, 문법 실수를 줄이세요.';
 /* recurring weak points across template practice */
 function tplWeakPanel(){
   const box=el('<section class="panel ph weakp"></section>');
@@ -5140,16 +5156,18 @@ function questionPicker(a,cur,onPick){
 }
 function tplPrompt(a,q,text){
   const A=ADDON[a],model=q.tpl?tplSteps(q).join(' '):'';
-  return `You are a strict but kind TOEFL iBT (2026) Speaking rater and coach. Task: "Take an Interview" — one 45-second answer. The student uses a memorized template.
+  return `You are a strict but kind TOEFL iBT (2026) Speaking rater and coach. Task: "Take an Interview" — one 45-second answer. The student practices with a template, but may answer in their own way.
 OFFICIAL-STYLE RUBRIC (0-5): 5 = fully answers the question, clear and fluent, well developed, accurate grammar and vocabulary; 4 = mostly clear and on topic, some lapses in connection or language that rarely hurt meaning; 3 = on topic but limited development, frequent pauses, pronunciation or grammar limits clarity; 2 = minimal support, limited intelligibility, relies on the question's words; 1 = barely related to the question or mostly unintelligible; 0 = no answer, not English, or off topic.
-MOST IMPORTANT: an answer that does not directly answer THIS question is off topic. Person rule: Steps 1-2 keep the question's subject (asked about "you" → I; about students/people/companies → that group); Step 3 ("people like me") switches to the speaker; the persona (2 memorized sentences, the same for every question — this is intended, do not call it generic if the next sentence ties it back) ends with one "So for me, … (and I think it's the same for most …)" sentence linking back to the question topic and the Add-on keyword; the closing restates the answer. Using "me/my" in Step 1 for a question about other people is a weakness to point out. The student may use the teacher's wording or natural interview-style connectors (I'd have to go with, The way I see it, Here's why, That really resonates with me, I can speak to this from experience, Looking back, These days, That's why I firmly believe, Ultimately, All in all); both are fine for this interview task, do not mark them as too informal. The template must be bent to the question: the first sentence answers the question, and the persona part must link back to the question's subject (e.g., "So …") before the closing restates the answer.
-${q.tpl&&tplIsOp(q)?`TEMPLATE "Opinion" (for questions about people/society): (1) Topic = answer + Add-on keyword reason (2) Reason = explains the SAME keyword in more detail (3) People like me = "This is a big deal for someone like me. I work in IT, and I'm also studying…" (4) My example = 1-2 concrete situations from the speaker's own study/work that show the SAME reason, ending with a "So …" sentence that links back (5) Closing. Judge whether steps 2-4 all support the Step 1 reason and answer THIS question.`:`TEMPLATE "${A.n}: ${A.en}" steps: ${stepNames(a).map((n,i)=>`(${i+1}) ${n}`).join(' ')}. Example: ${exOf(a).join(' ')}`}
+${AIFAIR}
+An answer that does not directly answer THIS question is off topic. But a relevant answer in the student's own words, without any template phrase, is fully on topic.
+COACHING NOTES (use ONLY for on_topic_note, missing_steps and improvements; they must NOT change the score). Person rule: Steps 1-2 keep the question's subject (asked about "you" → I; about students/people/companies → that group); Step 3 ("people like me") switches to the speaker; the persona (2 memorized sentences, the same for every question — this is intended, do not call it generic if the next sentence ties it back) ends with one "So for me, … (and I think it's the same for most …)" sentence linking back to the question topic and the Add-on keyword; the closing restates the answer. Using "me/my" in Step 1 for a question about other people can be mentioned as a tip. The student may use the teacher's wording or natural interview-style connectors (I'd have to go with, The way I see it, Here's why, That really resonates with me, I can speak to this from experience, Looking back, These days, That's why I firmly believe, Ultimately, All in all); both are fine for this interview task, do not mark them as too informal. If the template is used, it should be bent to the question: the first sentence answers it, and the persona part links back to the question's subject.
+${q.tpl&&tplIsOp(q)?`TEMPLATE "Opinion" (for questions about people/society): (1) Topic = answer + Add-on keyword reason (2) Reason = explains the SAME keyword in more detail (3) People like me = "This is a big deal for someone like me. I work in IT, and I'm also studying…" (4) My example = 1-2 concrete situations from the speaker's own study/work that show the SAME reason, ending with a "So …" sentence that links back (5) Closing. Coaching only: say whether steps 2-4 support the Step 1 reason.`:`TEMPLATE "${A.n}: ${A.en}" steps: ${stepNames(a).map((n,i)=>`(${i+1}) ${n}`).join(' ')}. Example: ${exOf(a).join(' ')}`}
 QUESTION: "${q.text}"
-${model?`MODEL ANSWER for reference (about 85 words, fits 45 seconds): ${model}`:''}
+${model?`ONE possible answer, for length reference only (do not compare wording or opinion): ${model}`:''}
 ${text?`STUDENT ANSWER (speech recognition, may contain recognition errors; do not punish obvious ASR mistakes): """${text}"""`:''}
-45 seconds is about 85-95 spoken words. If the answer is cut off before the closing, say so.
+45 seconds is about 85-95 spoken words. If time ran out before the closing, mention it as a tip but do not lower the score for it.
 ${AISTRICT}
-Reply ONLY JSON, keys in this exact order, short values: {${text?'':'"transcript":"<verbatim, keep mistakes>",'}"off_topic":<true if it does not answer THIS exact question>,"on_topic_note":"<1 sentence: does it answer this exact question, and does the persona link back to it?>","score":<0-5 integer>,"summary":"<1-2 short sentences: why this score and not one higher>","missing_steps":["..."],"improvements":["..",".."],"grammar_fixes":[{"original":"..","corrected":"..","note":"..","category":"<one of: ${GKEYS.join(', ')}>"}],"improved_answer":"<the student's own ideas rewritten with this template, 80-90 words>"}
+Reply ONLY JSON, keys in this exact order, short values: {${text?'':'"transcript":"<verbatim, keep mistakes>",'}"off_topic":<true if it does not answer THIS exact question>,"on_topic_note":"<1 sentence: does it answer this exact question?>",${AIFJ}"score":<0-5 integer>,"summary":"<1-2 short sentences: why this score and not one higher>","missing_steps":["..."],"improvements":["..",".."],"grammar_fixes":[{"original":"..","corrected":"..","note":"..","category":"<one of: ${GKEYS.join(', ')}>"}],"improved_answer":"<the student's own ideas and opinion, corrected and slightly developed, 80-90 words; keep their structure if it differs from the template>"}
 Write on_topic_note, summary, missing_steps, improvements and notes in ${LANGNAME[S.cfg.fbLang]||LANGNAME.ko}; keep English for answers and corrections. At most 4 grammar_fixes.`;
 }
 
@@ -5744,7 +5762,7 @@ function renderResults(ctx){
         const L1=use.filter(x=>x.task===1),L2=use.filter(x=>x.task===2),total=L1.length+L2.length;let done=0,dr=0;const seen=new Set();
         const mark=(x,fin)=>{if(!seen.has(x)){seen.add(x);done++;setProg(`${done} / ${total}`)}if(fin||Date.now()-dr>400){dr=Date.now();refresh('run',`${done} / ${total}`)}if(fin)persist()};setProg(`0 / ${total}`);
         const bad=(x,e)=>{x.sc=Object.assign(x.task===1?scoreRepeat(x.ref,x.r):{score:null},{aiNote:e.message,summary:e.message,ai:null});if(!AIJOB.err&&/한도|quota|429|key|인터넷/i.test(e.message))AIJOB.err=e};
-        const put1=(x,j)=>{if(j.transcript!=null){x.r.text=j.transcript;x.r.engine='gemini'}const loc=scoreRepeat(x.ref,x.r),c=j.clear==null?2:+j.clear;let v=loc.score==null?clamp(j.score??3):loc.score;if(c===1&&v>4)v=4;if(c===0)v=Math.min(v,2);x.sc=Object.assign(loc,{rule:loc.score,score:v,ai:AI.name(),aiNote:j.note||'',fail:false,self:false})};
+        const put1=(x,j)=>{if(j.transcript!=null){x.r.text=j.transcript;x.r.engine='gemini'}const loc=scoreRepeat(x.ref,x.r),v=t1Score(loc,j,clamp(j.score??3));x.sc=Object.assign(loc,{rule:loc.score,score:v,ai:AI.name(),aiNote:j.note||'',mean2:j.meaning==null?null:+j.meaning,comp:j.complete==null?null:!!j.complete,fail:false,self:false})};
         const put2=(x,j,fin)=>{if(j.transcript){x.r.text=j.transcript;x.r.engine='gemini'}const g=capSpeak(Object.assign({},j),j.transcript?norm(j.transcript).length:null);g.ai=AI.name();g.part=!fin;x.sc=g;if(fin)saveGrammar(x)};
         const jobs=[];
         if(L1.length&&(force||!(AI.allCooling()||navigator.onLine===false)))jobs.push((async()=>{const on=arr=>{L1.forEach((x,i)=>{const j=arr.find(a=>+a.i===i+1);if(j&&j.clear!=null&&!seen.has(x)){put1(x,j);mark(x)}})};
@@ -5818,6 +5836,7 @@ function renderResults(ctx){
       const summary=resTab==='t1'?esc(x.ref):esc(x.q.text);
       const it=el(`<details class="aitem"><summary><span class="sbadge sm ${s==null?'pending':''}" data-s="${s??''}">${s??'?'}</span><span class="aq"><span class="small muted">Q${pad2(qn)} ${srcTag(x.sc)}</span><span class="atx">${summary}</span></span></summary><div class="abody">
         ${resTab==='t1'?`<div class="lab">원문과 내 발화 비교</div>${x.r.text||x.sc.ops?.some(o=>o[0]!=='miss')?redpen2(x.sc.ops||[]):'<p class="muted">(인식된 말 없음)</p>'}
+          ${j.mean2!=null?`<p class="scchk">${scChip(j.comp!==false?2:0,'완전한 문장','문장이 덜 끝났어요')}${scChip(j.mean2,'뜻이 통해요','뜻이 많이 달라졌어요','뜻이 조금 달라졌어요')}</p>`:''}
           ${x.r.text?`<details class="rp2raw"><summary class="small muted">인식된 문장 그대로 보기</summary><p class="small">${esc(x.r.text)}</p></details>`:''}
           ${s!=null&&s<5||x.sc.aiNote?`<p class="rp-tip">${esc(itemTip(x))}</p>`:''}
           ${(x.sc.notes||[]).length&&s!=null&&s<5?`<ul class="notes">${x.sc.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
@@ -5825,7 +5844,7 @@ function renderResults(ctx){
           <div class="acts"><button class="btn sm" data-a="ref">▶ 원문 듣기</button>${audioOf(x)}</div>`
         :`<div class="lab">내 답변 · ${norm(x.r.text).length}단어</div><p>${esc(x.r.text||'(인식된 말 없음)')}</p>
           <div class="acts"><button class="btn sm" data-a="q">▶ 질문 듣기</button>${audioOf(x)}</div>
-          ${j.summary?`<div class="fb"><p style="margin:0 0 6px">${esc(j.summary)}</p>${j.cap?`<p class="small capn">${esc(j.cap)}</p>`:''}${j.delivery!=null?`<div class="small muted">전달력 ${j.delivery} · 언어 사용 ${j.language_use} · 내용 전개 ${j.topic_development} (각 0–5)</div>`:''}
+          ${j.summary?`<div class="fb"><p style="margin:0 0 6px">${esc(j.summary)}</p>${t2Chk(j)}${j.cap?`<p class="small capn">${esc(j.cap)}</p>`:''}${j.delivery!=null?`<div class="small muted">전달력 ${j.delivery} · 언어 사용 ${j.language_use} · 내용 전개 ${j.topic_development} (각 0–5)</div>`:''}
             ${(j.strengths||[]).length?`<h4>잘한 점</h4><ul>${j.strengths.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
             ${(j.improvements||[]).length?`<h4>고칠 점</h4><ul>${j.improvements.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
             ${(j.grammar_fixes||[]).length?`<h4>문법·표현 교정</h4>${j.grammar_fixes.map(g=>`<p class="rp-gf"><s>${esc(g.original)}</s><br><ins>${esc(g.corrected)}</ins>${g.note?`<span class="small muted"> — ${esc(g.note)}</span>`:''}</p>`).join('')}`:''}
@@ -6579,7 +6598,7 @@ function renderWResults(r,fresh){
     [t2,t3].forEach(x=>{if(!x)return;const j=x.sc||{},s=j.score;
       const d=el(`<details class="aitem" open><summary><span class="sbadge sm" data-s="${s??''}">${s??'?'}</span><span class="aq"><span class="small muted">Task ${x.task} · ${WTASK[x.task]} ${j.ai?`<span class="src ai">${esc(j.ai)} AI</span>`:j.est?'<span class="src">자동 추정</span>':''}</span><span class="atx">${esc(x.task===2?x.it.subject||x.it.situation:x.it.ptext)}</span></span></summary><div class="abody">
         <div class="lab">내 답안 · ${wwc(x.text)}단어</div><pre class="wans">${esc(x.text||'(작성한 내용 없음)')}</pre>
-        ${j.summary?`<div class="fb"><p style="margin:0 0 6px">${esc(j.summary)}</p>${j.cap?`<p class="small capn">${esc(j.cap)}</p>`:''}
+        ${j.summary?`<div class="fb"><p style="margin:0 0 6px">${esc(j.summary)}</p>${t2Chk(j)}${j.cap?`<p class="small capn">${esc(j.cap)}</p>`:''}
           ${(j.task_check||[]).length?`<h4>요구 사항 체크</h4><ul>${j.task_check.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:''}
           ${(j.strengths||[]).length?`<h4>잘한 점</h4><ul>${j.strengths.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:''}
           ${(j.improvements||[]).length?`<h4>고칠 점</h4><ul>${j.improvements.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:''}
