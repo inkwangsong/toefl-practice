@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="261228-174741">
+<meta name="build" content="261229-111352">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -249,6 +249,8 @@ body.inking .scx .mv,body.inking .scx::before{animation-play-state:paused!import
 .scx.sc-sea:not(.tiny)::before{inset:74% -30% 0 -30%;background:radial-gradient(ellipse 50% 60% at 50% 0,transparent 96%,rgba(255,255,255,.55) 97% 100%,transparent) 0 0/34px 14px}.scx.sc-sea.go:not(.tiny)::before{animation:mvsea 2.6s linear infinite}
 @keyframes mvsnow{to{transform:translateY(50%)}}@keyframes mvstar{50%{opacity:.25}}@keyframes mvcloud{to{transform:translateX(-50%)}}@keyframes mvsea{to{transform:translateX(34px)}}
 @media (prefers-reduced-motion:reduce){.scx .mv,.scx::before{animation:none!important}}
+:root:root:root:root:root:root:root:root:root:root button.rlopt:not(.ok):not(.bad):not(.ans):not(.wrong):not(.sel):hover{border-color:var(--rule)!important}
+@media (hover:hover) and (pointer:fine){:root:root:root:root:root:root:root:root:root:root .moved button.rlopt:not(.ok):not(.bad):hover{background:color-mix(in srgb,var(--ink) 5%,var(--sheet))!important}}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
@@ -8347,7 +8349,7 @@ function vcCut(day,seg){const k=String(day).padStart(2,'0'),F=VCFR[k];if(!F||F==
 var VCARM=false;
 function isQuiet(){try{return localStorage.getItem('gh:quiet')==='1'}catch(e){return false}}   /* gh: 로 시작하는 값은 기기끼리 동기화하지 않아요 → 기기마다 따로 */
 function vcAutoOK(){return VCARM&&!isQuiet()}
-function vcArmHTML(sh){const on=vcAutoOK();return `<button type="button" class="vcchip vcarm" data-arm="${sh?1:''}" aria-pressed="${on}" title="다음 카드로 넘어갈 때 저절로 읽기">${sh?(on?'🔊 자동 소리':'🔇 자동 소리'):on?'🔊 넘길 때 소리 켜짐':'🔇 넘길 때 소리 꺼짐'}</button>`}
+function vcArmHTML(sh){const on=vcAutoOK();return `<button type="button" class="vcchip vcarm" data-arm="${sh?1:''}" aria-pressed="${on}" title="다음 카드로 넘어갈 때 저절로 읽기">${sh?(on?'🔊 문제 읽기 켜짐':'🔇 문제 읽기 꺼짐'):on?'🔊 넘길 때 소리 켜짐':'🔇 넘길 때 소리 꺼짐'}</button>`}
 function vcArmToggle(){const on=!vcAutoOK();if(on&&isQuiet())setQuiet(false);VCARM=on;if(on&&store.get('vcbasic','wk')==='off')store.set('vcbasic','wk');if(!on)vcStop();
   $$('[data-arm]').forEach(b=>{b.outerHTML=vcArmHTML(b.dataset.arm)});toast(on?'카드를 넘길 때마다 읽어 줘요. 앱을 새로 열면 다시 꺼져요':'이제 🔊를 누를 때만 소리가 나요',2200);return on}
 /* 조용히 모드: 효과음과 저절로 나오는 음성을 모두 꺼요. 🔊·▶ 를 직접 누르면 그때만 나와요 */
@@ -8889,9 +8891,9 @@ function vcQItem(w,ws,dir){const sh=a=>a.slice().sort(()=>Math.random()-.5),othe
   return {q:'≈ '+cue.join(' / '),cue,opts:sh([{t:w.word,ok:true,m:vcKr(w),w},...bad.map(o=>({t:o.word,ok:false,m:vcKr(o),w:o}))])}}
 function vcQuiz(host,ws,opt={}){let dir=store.get('vcqdir','en');if(!VCQD[dir])dir='en';
   const mk=(src=ws)=>src.slice().sort(()=>Math.random()-.5).filter(w=>dir==='en'||dir==='kr'||vcSynAll(w).length);
-  let order=mk(),i=0,ok=0,wrong=[],K=opt.pos?opt.pos+':'+dir:null,resumed=false,tk=0;const EXIT=opt.exit||'#start';
+  let order=mk(),i=0,ok=0,wrong=[],K=opt.pos?opt.pos+':'+dir:null,resumed=false,tk=0;const EXIT=opt.exit||'#start';host.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&(e.movementX||e.movementY))host.classList.add('moved')},{passive:true});
   const resume=()=>{const r=vcPosLoad(K,ws);if(r){order=r.order;i=r.i;ok=r.ok;wrong=r.wrong;resumed=r.i>0}};resume();
-  const draw=()=>{vcStop();delete host.dataset.lock;tk++;
+  const draw=()=>{vcStop();delete host.dataset.lock;tk++;host.classList.remove('moved');
     const dirs=`<span class="rlrate vcqdirs" role="group" aria-label="퀴즈 유형">${Object.entries(VCQD).map(([k,t])=>`<button type="button" data-dir="${k}" aria-pressed="${dir===k}">${t}</button>`).join('')}</span>`;
     if(i>=order.length){vcPosClear(K);const W=wrong.slice();host.innerHTML=`<div class="vcprog">${dirs}</div><div class="panel ph vcdone"><h2>${ok===order.length?'🎯 만점!':'✅ 끝!'}</h2><p>${order.length}문제 중 <b>${ok}</b>개 정답${W.length?` · 틀린 단어 <b class="badc">${W.length}</b>개 (‘모름’으로 표시했어요)`:''}</p>${vcWrongHTML(W)}
         <div class="row" style="margin-top:12px">${W.length?`<button class="btn primary" id="vcqw">✕ 틀린 것만 다시 (${W.length})</button>`:''}<button class="btn ${W.length?'':'primary'}" id="vcqa">처음부터 다시</button><a class="btn quiet" href="${EXIT}">종료</a></div></div>`;
@@ -8899,11 +8901,11 @@ function vcQuiz(host,ws,opt={}){let dir=store.get('vcqdir','en');if(!VCQD[dir])d
     const w=order[i],it=vcQItem(w,(opt.pool&&opt.pool.length>=4)?opt.pool:(ws.length>=4?ws:VC.data.filter(x=>!x.rk).slice(0,400)),dir);if(!it){i++;return draw()}
     const syn=dir==='syn'||dir==='synr',img=store.get('vcqimg',false);
     vcPosSave(K,order,i,ok,wrong);
-    host.innerHTML=`${resumed?vcResumeHTML(i,order.length):''}<div class="vcprog"><div class="bar"><i style="width:${i/order.length*100}%"></i></div><span class="small mono">${i+1} / ${order.length} · 정답 ${ok}</span>${dirs}${vcArmHTML(1)}<label class="small vcauto vcqimgt"><input type="checkbox" id="vcqimg" ${img?'checked':''}> 🖼 그림 힌트</label></div>
+    host.innerHTML=`${resumed?vcResumeHTML(i,order.length):''}<div class="vcprog"><div class="bar"><i style="width:${i/order.length*100}%"></i></div><span class="small mono">${i+1} / ${order.length} · 정답 ${ok}</span>${dirs}${dir==='en'||dir==='syn'?vcArmHTML(1):''}<label class="small vcauto vcqimgt"><input type="checkbox" id="vcqsay" ${store.get('vcqsay',true)?'checked':''}> 🔊 정답 읽기</label><label class="small vcauto vcqimgt"><input type="checkbox" id="vcqimg" ${img?'checked':''}> 🖼 그림 힌트</label></div>
       <div class="panel ph vcq ${img?'withimg':''}">${img?`<div class="vcart vcqart" aria-hidden="true">${vcArtOf(w,150)}</div>`:''}${syn?`<p class="small muted vcqhint">${dir==='syn'?'뜻이 가장 가까운 단어(동의어)를 고르세요 — 토플 리딩 Vocabulary 문제처럼':'이 동의어들과 뜻이 같은 단어를 고르세요'}</p>`:''}
       <p class="vcqw ${dir==='synr'?'syn':''}">${esc(it.q)} ${dir!=='kr'?`<button class="btn sm quiet" data-say="w" aria-label="발음 듣기">🔊</button>`:''}</p>
       <div class="rlopts">${it.opts.map((o,k)=>`<button class="rlopt" data-ok="${o.ok?1:0}"><span class="rlL">${'ABCD'[k]}</span><span class="vcot"><span>${esc(o.t)}${dir!=='en'?` <span class="vcosay" role="button" tabindex="0" data-oi="${k}" aria-label="${esc(o.t)} 발음">🔊</span>`:''}</span>${o.m?`<span class="vcom" hidden>${esc(o.m)}</span>`:''}</span></button>`).join('')}</div><div id="vcqf"></div></div>`;
-    wireD();$('.vcprog',host).addEventListener('click',e=>{if(e.target.closest('[data-arm]')&&vcArmToggle()&&dir!=='kr'&&dir!=='synr')vcPlay(w,'w')});$('#vcqimg',host).onchange=e=>{store.set('vcqimg',e.target.checked);const a=$('.vcqart',host);if(e.target.checked&&!a){$('.vcq',host).insertAdjacentHTML('afterbegin',`<div class="vcart vcqart" aria-hidden="true">${vcArtOf(w,150)}</div>`);$('.vcq',host).classList.add('withimg')}else if(!e.target.checked&&a){a.remove();$('.vcq',host).classList.remove('withimg')}};
+    wireD();$('.vcprog',host).addEventListener('click',e=>{if(e.target.closest('[data-arm]')&&vcArmToggle()&&dir!=='kr'&&dir!=='synr')vcPlay(w,'w')});$('#vcqsay',host).onchange=e=>{store.set('vcqsay',e.target.checked);if(!e.target.checked)vcStop();else if(isQuiet())setQuiet(false)};$('#vcqimg',host).onchange=e=>{store.set('vcqimg',e.target.checked);const a=$('.vcqart',host);if(e.target.checked&&!a){$('.vcq',host).insertAdjacentHTML('afterbegin',`<div class="vcart vcqart" aria-hidden="true">${vcArtOf(w,150)}</div>`);$('.vcq',host).classList.add('withimg')}else if(!e.target.checked&&a){a.remove();$('.vcq',host).classList.remove('withimg')}};
     $('[data-say]',host)?.addEventListener('click',()=>{if(dir==='synr')rlSayE((it.cue||[]).join(', '),'dev');else vcPlay(w,'w')});
     /* 선지 영어 발음: 단어장 단어면 교재 녹음, 아니면 기기 목소리. 눌러도 답이 선택되지 않아요 */
     $$('.vcosay',host).forEach(sp=>{const f=e=>{e.preventDefault();e.stopPropagation();const o=it.opts[+sp.dataset.oi];if(!o)return;if(o.w)vcPlay(o.w,'w');else{vcStop();rlSayE(o.t,'dev')}};sp.addEventListener('click',f);sp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')f(e)})});if((dir==='en'||dir==='syn')&&vcAutoOK())vcPlay(w,'w');
@@ -8917,7 +8919,9 @@ function vcQuiz(host,ws,opt={}){let dir=store.get('vcqdir','en');if(!VCQD[dir])d
       const me=tk,go=()=>{if(me!==tk||!document.body.contains(host))return;i++;resumed=false;draw()};
       $('#vcqn').onclick=e=>{e.stopPropagation();go()};try{$('#vcqn').focus({preventScroll:true})}catch(e){}try{$('#vcqf',host).scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
       setTimeout(()=>{if(me!==tk)return;const pn=$('.vcq',host);if(pn)pn.addEventListener('click',e=>{if(e.target.closest('[data-say],a,input,label,.vcosay'))return;go()})},0);
-      if(good)setTimeout(go,2500)});
+      /* 고르면 정답을 영어로 한 번 읽고, 다 읽은 뒤에 다음 문제로 (효과음과 겹치지 않게 잠깐 뒤에) */
+      let said=Promise.resolve();if(store.get('vcqsay',true)&&!isQuiet()){vcStop();const a=it.opts.find(o=>o.ok),x=dir==='en'?w:a&&a.w;said=new Promise(r=>setTimeout(()=>{if(me!==tk||!document.body.contains(host))return r();Promise.resolve(x?vcPlay(x,'w'):rlSayE(a.t,'dev')).then(r,r)},420))}
+      if(good)Promise.all([new Promise(r=>setTimeout(r,2500)),Promise.race([said.then(()=>new Promise(r=>setTimeout(r,600))),new Promise(r=>setTimeout(r,7000))])]).then(go)});
     $('#vcrestart',host)?.addEventListener('click',()=>{vcPosClear(K);order=mk();i=ok=0;wrong=[];resumed=false;draw()})};
   const wireD=()=>$$('[data-dir]',host).forEach(b=>b.onclick=()=>{dir=b.dataset.dir;store.set('vcqdir',dir);K=opt.pos?opt.pos+':'+dir:null;order=mk();i=ok=0;wrong=[];resumed=false;resume();draw()});
   draw()}
