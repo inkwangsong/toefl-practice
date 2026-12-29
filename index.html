@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="261229-121150">
+<meta name="build" content="261229-122515">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -251,7 +251,9 @@ body.inking .scx .mv,body.inking .scx::before{animation-play-state:paused!import
 @media (prefers-reduced-motion:reduce){.scx .mv,.scx::before{animation:none!important}}
 :root:root:root:root:root:root:root:root:root:root button.rlopt:not(.ok):not(.bad):not(.ans):not(.wrong):not(.sel):hover{border-color:var(--rule)!important}
 @media (hover:hover) and (pointer:fine){:root:root:root:root:root:root:root:root:root:root .moved button.rlopt:not(.ok):not(.bad):hover{background:color-mix(in srgb,var(--ink) 5%,var(--sheet))!important}}
-.dimg.scnp{padding:0;overflow:hidden}.dimg.scnp svg.scn{display:block;width:100%;height:auto;max-height:46vh;background:#fff}@media (max-width:720px){.dimg.scnp svg.scn{max-height:38vh}}
+:root .dacts #bookS{flex:1 1 100%!important;grid-column:1/-1;width:auto;justify-self:center}.dimg.scnp{padding:0;overflow:hidden}.dimg.scnp svg.scn{display:block;width:100%;height:auto;max-height:46vh;background:#fff}@media (max-width:720px){.dimg.scnp svg.scn{max-height:38vh}}
+.scn.iv .mo,.scn.iv .ey{transform-box:fill-box}.scn.iv .mo{transform-origin:50% 0}.scn.iv .ey{transform-origin:50% 55%;animation:ivblink 4.8s infinite}.scn.iv.open .mo{display:inline}.scn.iv.open .mc{display:none}.scn.iv .hd{animation:ivnod 5.5s ease-in-out infinite}
+@keyframes ivblink{0%,95.5%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}@keyframes ivnod{0%,100%{transform:translateY(0)}50%{transform:translateY(2.5px)}}@media (prefers-reduced-motion:reduce){.scn.iv .ey,.scn.iv .hd{animation:none}}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
@@ -4718,8 +4720,8 @@ function renderCat(c){
     $$('.li',list).forEach(x=>x.setAttribute('aria-selected',x.dataset.id===cur.id));
     const s=cur,n=s.task===1?s.items.length:s.questions.length;
     const win=s.task===1?`${Math.min(...s.items.map(i=>i.window))}–${Math.max(...s.items.map(i=>i.window))}초`:'각 45초';
-    const pimg=s.pageImg?imgSrc(s.pageImg):null,pic=s.task===1?scnSvg(s,'all'):'';
-    /* 새 그림이 아직 이 기기에 없으면 받아서 바로 바꿔요 */if(s.task===1&&!pic&&!window.SCNASK&&window.cxRefresh){window.SCNASK=1;window.cxRefresh().then(()=>{if(cur===s&&window.CX&&CX.scn&&$('#detail'))paint()}).catch(()=>{window.SCNASK=0})}
+    const pimg=s.pageImg?imgSrc(s.pageImg):null,pic=s.task===1?scnSvg(s,'all'):ivOf(s);
+    /* 새 그림이 아직 이 기기에 없으면 받아서 바로 바꿔요 */if(s.task===1&&!pic&&!window.SCNASK&&window.cxRefresh){window.SCNASK=1;window.cxRefresh().then(()=>{if(cur===s&&window.CX&&CX.scn&&$('#detail'))paint()}).catch(e=>{window.SCNASK=0;toast('새 그림을 받지 못했어요: '+(e&&e.message||'인터넷 연결을 확인해 주세요'),5000)})}
     $('#detail').innerHTML=`${pic?`<div class="dimg scnp" id="dimg" role="button" tabindex="0" aria-label="그림 크게 보기">${pic}<span class="zoom">🔍 크게 보기</span></div>`:pimg?`<div class="dimg" id="dimg" role="button" tabindex="0" aria-label="교재 페이지 크게 보기"><img src="${pimg}" alt="교재 ${esc(s.page)}"><span class="zoom">🔍 크게 보기</span></div>`:'<div class="dimg none">교재 사진에 이 페이지가 없어요</div>'}
       <div class="dbody"><span class="badge">교재 ${esc(s.page||'')}</span>
         <h2>${esc(setName(s))}</h2>
@@ -5412,6 +5414,45 @@ function scnGray(s){return s.replace(/#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/g
 function scnHalo(s){s=s.replace(/<text.*?<\/text>/g,'').replace(/<ellipse[^>]*fill="#c3c5c8"[^>]*\/>/g,'').replace(/ fill-opacity="[^"]*"/g,'').replace(/(fill|stroke)="#[0-9a-f]{6}"/g,(m,k)=>k+'="'+SCNHL+'"').replace(/stroke-width="([\d.]+)"/g,(m,w)=>'stroke-width="'+(+w+13)+'"');return `<g stroke="${SCNHL}" stroke-width="13">${s}</g>`}
 function scnSvg(set,i){const x=window.CX&&CX.scn&&set&&CX.scn[set.id];if(!x)return '';const all=i==='all',on=i==null||all?null:x.m[i];
   return `<svg class="scn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" font-family="Helvetica,Arial,sans-serif" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="${i==null||all?'장면 그림':'장면 그림, 지금 문장에 해당하는 곳이 강조됨'}">${x.l.map(([k,g])=>all?g:k!=null&&k===on?scnHalo(g)+g:scnGray(g)).join('')}</svg>`}
+/* Task 2 interviewer: original drawings (3 women, 3 men); parts .lid .ey .mc .mo .hd are animated by the app */
+const IVL={w:[{sk:'#f6cfae',sh:'#e5b08c',hr:'#3a2a26',hl:'#5a4038',st:'long',ja:'#2f4a6d',jd:'#243a57',in:'#f4f6fa',lip:'#c95f5f',bg:'#e9eff5'},{sk:'#c98d63',sh:'#ad7249',hr:'#2a1d1a',hl:'#4a3029',st:'curl',ja:'#8a4a5c',jd:'#6f3a49',in:'#fff4e6',lip:'#a8494a',bg:'#f1ece6'},{sk:'#f3c6a5',sh:'#dfa680',hr:'#8a5a34',hl:'#a97346',st:'bob',ja:'#3f6b5c',jd:'#305447',in:'#f7f1e8',lip:'#c25a5a',bg:'#e8f0ec'}],
+ m:[{sk:'#efc09b',sh:'#d79f78',hr:'#33261f',hl:'#50392d',st:'short',ja:'#34495e',jd:'#28394a',in:'#ffffff',lip:'#b56a58',bg:'#e9eff5'},{sk:'#9a6541',sh:'#7f5030',hr:'#1e1715',hl:'#33261f',st:'fade',ja:'#6b5a3f',jd:'#544630',in:'#e8eef6',lip:'#7d4436',bg:'#f1ece6'},{sk:'#f4cdaf',sh:'#dda983',hr:'#6b4a2e',hl:'#8a6340',st:'side',ja:'#4b5563',jd:'#3a424e',in:'#dbe7f5',lip:'#bb6f5e',bg:'#e8f0ec'}]};
+function ivSvg(g,n){const c=IVL[g][n%3],W=g==='w',L='#2c3038',o=`stroke="${L}" stroke-width="3.2"`,sx=W?0:1;
+  const shX=W?262:236,shR=800-shX,neck=W?30:38;
+  /* hair behind the head */
+  const back=c.st==='long'?`<path d="M400 74C318 72 292 130 294 204C296 262 282 308 292 352C322 372 356 366 366 340L434 340C444 366 478 372 508 352C518 308 504 262 506 204C508 130 482 72 400 74Z" fill="${c.hr}" ${o}/>`:
+   c.st==='curl'?`<g fill="${c.hr}" ${o}><path d="M400 62C366 50 328 66 316 96C286 104 272 140 284 168C264 192 268 232 290 246C286 278 306 302 332 300C350 316 450 316 468 300C494 302 514 278 510 246C532 232 536 192 516 168C528 140 514 104 484 96C472 66 434 50 400 62Z"/></g>`:
+   c.st==='bob'?`<path d="M400 76C322 74 298 130 298 200C298 244 292 272 300 300C326 314 352 306 360 284L440 284C448 306 474 314 500 300C508 272 502 244 502 200C502 130 478 74 400 76Z" fill="${c.hr}" ${o}/>`:'';
+  const body=`<path d="M${400-neck} 268V318C${400-neck-20} 338 ${shX+34} 346 ${shX} 378C${shX-34} 412 ${shX-44} 520 ${shX-52} 640H${shR+52}C${shR+44} 520 ${shR+34} 412 ${shR} 378C${shR-34} 346 ${400+neck+20} 338 ${400+neck} 318V268Z" fill="${c.ja}" ${o}/>`;
+  const shirt=W?`<path d="M${400-neck-12} 326L400 470L${400+neck+12} 326C${400+20} 350 ${400-20} 350 ${400-neck-12} 326Z" fill="${c.in}"/><path d="M${400-neck-12} 326L400 470L${400+neck+12} 326" fill="none" ${o}/>`:`<path d="M${400-neck-14} 326L400 500L${400+neck+14} 326Z" fill="${c.in}" ${o}/>`;
+  const nk=`<path d="M${400-neck} 250V322C${400-neck+8} ${W?356:344} ${400+neck-8} ${W?356:344} ${400+neck} 322V250Z" fill="${c.sk}" ${o}/><path d="M${400-neck+2} 282C${400-14} 306 ${400+14} 306 ${400+neck-2} 282V262H${400-neck+2}Z" fill="${c.sh}" opacity=".75"/>`;
+  const lap=W?`<path d="M${400-neck-12} 326L${400-neck-46} 352L${400-neck-30} 396L${400-neck-52} 410L400 520L400 470Z" fill="${c.jd}" ${o}/><path d="M${400+neck+12} 326L${400+neck+46} 352L${400+neck+30} 396L${400+neck+52} 410L400 520L400 470Z" fill="${c.jd}" ${o}/>${n%3===0?`<path d="M372 340C384 372 416 372 428 340" fill="none" stroke="#d9a441" stroke-width="3"/><circle cx="400" cy="366" r="5" fill="#d9a441"/>`:''}`:
+   `<path d="M${400-neck-4} 318L400 366L${400-neck-2} 392L${400-neck-22} 334Z" fill="#fff" ${o}/><path d="M${400+neck+4} 318L400 366L${400+neck+2} 392L${400+neck+22} 334Z" fill="#fff" ${o}/>${n%3!==2?`<path d="M389 372H411L406 396L416 480L400 502L384 480L394 396Z" fill="${n%3?'#7a2f3a':'#b23a48'}" ${o}/>`:`<circle cx="400" cy="410" r="3.4" fill="${L}"/><circle cx="400" cy="446" r="3.4" fill="${L}"/>`}<path d="M${400-neck-18} 330L${400-neck-58} 362L${400-neck-36} 408L${400-neck-60} 424L400 560L400 502Z" fill="${c.jd}" ${o}/><path d="M${400+neck+18} 330L${400+neck+58} 362L${400+neck+36} 408L${400+neck+60} 424L400 560L400 502Z" fill="${c.jd}" ${o}/>`;
+  const arm=`<path d="M${shX+18} 452C${shX+4} 500 ${shX} 530 ${shX+2} 560" fill="none" ${o}/><path d="M${shR-18} 452C${shR-4} 500 ${shR} 530 ${shR-2} 560" fill="none" ${o}/><path d="M${shX-50} 612C${shX+20} 556 ${shX+80} 548 352 556L356 612Z" fill="${c.ja}" ${o}/><path d="M${shR+50} 612C${shR-20} 556 ${shR-80} 548 448 556L444 612Z" fill="${c.ja}" ${o}/>
+   <path d="M350 612V560C366 548 384 542 402 546C424 540 440 548 452 560V612Z" fill="${c.sk}" ${o}/><path d="M362 566C384 556 404 560 424 578M372 584C392 576 406 580 418 592M440 562C424 562 408 572 398 588" fill="none" stroke="${c.sh}" stroke-width="4" stroke-linecap="round"/>`;
+  const fw=W?66:70,top=W?120:116,chin=W?288:292;
+  const ears=`<path d="M${400-fw+4} 196C${400-fw-18} 184 ${400-fw-20} 226 ${400-fw+6} 232Z" fill="${c.sk}" ${o}/><path d="M${400+fw-4} 196C${400+fw+18} 184 ${400+fw+20} 226 ${400+fw-6} 232Z" fill="${c.sk}" ${o}/>`;
+  const face=W?`<path d="M334 178C332 236 356 274 400 288C444 274 468 236 466 178C464 126 436 104 400 104C364 104 336 126 334 178Z" fill="${c.sk}" ${o}/>`:`<path d="M330 176C330 226 336 252 356 272C372 288 386 293 400 293C414 293 428 288 444 272C464 252 470 226 470 176C468 124 438 100 400 100C362 100 332 124 330 176Z" fill="${c.sk}" ${o}/>`;
+  const hair=c.st==='long'?`<path d="M400 76C330 76 312 132 322 204C330 176 344 150 382 130C410 150 456 152 474 206C488 132 470 76 400 76Z" fill="${c.hr}" ${o}/><path d="M352 112C368 98 392 92 416 94" fill="none" stroke="${c.hl}" stroke-width="7" stroke-linecap="round"/>`:
+   c.st==='curl'?`<path d="M400 74C362 66 332 84 328 116C312 134 318 166 332 180C336 158 348 146 360 140C376 152 396 134 408 142C424 150 440 136 446 146C458 154 464 164 468 182C484 164 488 134 472 116C468 84 438 66 400 74Z" fill="${c.hr}" ${o}/><path d="M350 104a12 12 0 0 1 20-6M392 92a13 13 0 0 1 22 0M434 104a11 11 0 0 1 16 10" fill="none" stroke="${c.hl}" stroke-width="5" stroke-linecap="round"/>`:
+   c.st==='bob'?`<path d="M400 78C332 76 314 130 322 214C334 206 338 176 340 158C376 162 424 150 446 128C456 148 464 190 478 214C486 130 468 80 400 78Z" fill="${c.hr}" ${o}/><path d="M350 116C370 100 396 96 420 98" fill="none" stroke="${c.hl}" stroke-width="7" stroke-linecap="round"/>`:
+   c.st==='short'?`<path d="M328 190C316 128 338 78 398 74C462 70 486 122 472 190C468 172 464 158 456 146C430 150 380 148 352 134C340 150 334 168 328 190Z" fill="${c.hr}" ${o}/><path d="M356 104C374 92 398 88 422 92" fill="none" stroke="${c.hl}" stroke-width="7" stroke-linecap="round"/>`:
+   c.st==='fade'?`<path d="M329 184C318 128 342 86 400 84C458 86 482 128 471 184C468 160 460 142 448 132C420 124 380 124 352 132C340 142 332 160 329 184Z" fill="${c.hr}" ${o}/>`:
+   `<path d="M328 192C314 132 330 82 384 72C452 58 492 112 472 192C468 172 462 156 452 144C416 146 376 136 358 114C356 140 334 160 328 192Z" fill="${c.hr}" ${o}/><path d="M384 94C404 84 432 88 448 104" fill="none" stroke="${c.hl}" stroke-width="7" stroke-linecap="round"/>`;
+  const beard=c.st==='fade'?`<path d="M332 214C334 254 352 293 400 294C448 293 466 254 468 214C460 236 446 242 432 236C416 228 384 228 368 236C354 242 340 236 332 214Z" fill="${c.hr}" opacity=".88"/>`:'';
+  const ey=x=>`<g class="ey"><ellipse cx="${x}" cy="192" rx="${W?12.5:11}" ry="${W?9.5:8}" fill="#fff"/><circle cx="${x}" cy="193" r="${W?7:6.4}" fill="${n%3===2?'#4a6b7c':'#3b2a22'}"/><circle cx="${x+2.4}" cy="190" r="2.2" fill="#fff"/><path d="M${x-13} 190C${x-7} ${W?180:182} ${x+7} ${W?180:182} ${x+13} 190" fill="none" stroke="${L}" stroke-width="${W?4.4:3.6}" stroke-linecap="round"/></g>`;
+  const br=`<path d="M${358} ${W?170:168}C366 ${W?162:160} 378 ${W?162:160} 386 ${W?168:167}M414 ${W?168:167}C422 ${W?162:160} 434 ${W?162:160} 442 ${W?170:168}" fill="none" stroke="${c.hr}" stroke-width="${W?4.6:7}" stroke-linecap="round"/>`;
+  const gl=g==='w'&&n%3===2||g==='m'&&n%3===2?`<g fill="#fff" fill-opacity=".16" stroke="${L}" stroke-width="3.4"><rect x="350" y="174" width="42" height="36" rx="13"/><rect x="408" y="174" width="42" height="36" rx="13"/><path d="M392 190Q400 185 408 190M350 188L334 184M450 188L466 184" fill="none"/></g>`:'';
+  const ns=`<path d="M402 196C400 210 392 222 394 226C398 230 404 230 408 227" fill="none" stroke="${c.sh}" stroke-width="4" stroke-linecap="round"/>`,ck=`<ellipse cx="354" cy="226" rx="13" ry="8" fill="#e8837a" opacity="${W?.26:.14}"/><ellipse cx="446" cy="226" rx="13" ry="8" fill="#e8837a" opacity="${W?.26:.14}"/>`;
+  const mo=`<g class="mc"><path d="M380 249C390 ${W?259:257} 410 ${W?259:257} 420 249" fill="none" stroke="${W?c.lip:c.st==='fade'?'#d59a86':c.lip}" stroke-width="${W?6:4.6}" stroke-linecap="round"/></g><g class="mo" display="none"><path d="M381 247C390 244 410 244 419 247C418 264 410 271 400 271C390 271 382 264 381 247Z" fill="#5b2226" stroke="${W?c.lip:c.st==='fade'?'#d59a86':c.lip}" stroke-width="4"/><path d="M386 248C394 246 406 246 414 248L412 253H388Z" fill="#fff"/><path d="M389 266C395 261 405 261 411 266C405 270 395 270 389 266Z" fill="#d9777a"/></g>`;
+  return `<svg class="scn iv" xmlns="http://www.w3.org/2000/svg" viewBox="60 20 680 510" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="${W?'여자':'남자'} 면접관"><rect x="60" y="20" width="680" height="510" fill="${c.bg}"/><path d="M60 20H740V530H60Z" fill="#fff" opacity=".25"/><g opacity=".55"><rect x="92" y="58" width="112" height="150" rx="4" fill="#fff" stroke="#c4ccd6" stroke-width="3"/><path d="M148 58V208M92 133H204" stroke="#c4ccd6" stroke-width="3"/><path d="M596 150H712M596 246H712" stroke="#b9a58d" stroke-width="8"/><g stroke="#aab3bd" stroke-width="2"><rect x="604" y="98" width="14" height="48" fill="#9db7cf"/><rect x="620" y="90" width="16" height="56" fill="#d9b38c"/><rect x="638" y="102" width="12" height="44" fill="#a9c7ae"/><rect x="654" y="94" width="15" height="52" fill="#c9a5b4"/></g><path d="M668 242V222H694V242Z" fill="#d8b89a"/><path d="M681 222C664 212 662 192 668 184C680 192 682 208 681 222C680 204 690 190 702 188C704 204 694 218 681 222Z" fill="#8fb796"/></g><g class="bd">${body}${nk}${shirt}${nk}${lap}${arm}</g><g class="hd">${ears}${face}${beard}${ck}${br}${ey(372)}${ey(428)}${gl}${ns}${mo}${hair}</g></svg>`.replace('<g class="bd">',`${back?`<g class="hd">${back}</g>`:''}<g class="bd">`)}
+/* 질문하는 목소리가 남자인 세트 (목소리 높이를 재서 나눔: 105–160Hz 남자, 180–235Hz 여자) */
+const IVM=new Set(['T2_Ch1_HT1','T2_Ch1_HT3','T2_Ch1_HT5','T2_Ch2_HT2','T2_Ch2_HT4','T2_Ch2_HT6','T2_Ch3_HT1','T2_Ch3_HT3','T2_Ch3_HT5','T2_Ch4_HT2','T2_Ch4_HT4','T2_Ch4_HT6','T2_Ch5_HT1','T2_Ch5_HT3','T2_Ch5_HT5','T2_TT1','AT_2']);
+function ivOf(set){if(!set||set.task!==2)return '';const id=set.id||'',g=IVM.has(id)?'m':'w',L=SETS.filter(x=>x.task===2&&IVM.has(x.id)===(g==='m')),i=L.findIndex(x=>x.id===id);return ivSvg(g,Math.max(0,i))}
+const t2Intro=set=>set.introText||((window.CX&&CX.t2i)||{})[set.id]||'';
+/* 질문 소리의 크기에 맞춰 면접관의 입을 움직여요 (일시정지하면 같이 멈춰요) */
+function ivTalk(buf,a,b){const sv=$('.tfig svg.iv');if(!sv||!buf)return;const mo=$('.mo',sv),d=buf.getChannelData(0),R=buf.sampleRate,c=actx(),st=Math.max(0,a-.08),t0=c.currentTime,W=Math.round(R*.022);let pk=.02,lv=0;for(let i=Math.round(a*R);i<b*R;i+=97)pk=Math.max(pk,Math.abs(d[i]||0));
+  const f=()=>{if(!sv.isConnected)return;const t=st+c.currentTime-t0;if(t>b+.05||(!curSrc&&!RUN.paused&&t>a+.3)){sv.classList.remove('open');return}let e=0;const o=Math.round(t*R);for(let i=-W;i<W;i+=2){const v=d[o+i]||0;e+=v*v}e=Math.sqrt(e/W)/pk;lv+=(e-lv)*(e>lv?.6:.3);const on=lv>.055&&!RUN.paused;sv.classList.toggle('open',on);if(on)mo.style.transform=`scaleY(${Math.min(1.15,.35+lv*2.6).toFixed(2)})`;requestAnimationFrame(f)};requestAnimationFrame(f)}
 function qScreen({task,qn,prompt,img,svg,text,rt}){
   setQ(qn);
   tb().innerHTML=`<div class="ttask">${task===1?'Listen and Repeat':'Take an Interview'}</div>
@@ -5510,12 +5551,12 @@ async function runT1(set,buf){
   {const L=RES.filter(x=>x.task===1&&x.set===set&&preOK(x));if(L.length&&L.length===RES.filter(x=>x.task===1&&preOK(x)).length)gradeT1(L).catch(()=>{})}
 }
 async function runT2(set,buf){
-  qScreen({task:2,qn:0,img:set.introImg||null,text:set.introImg?'':(set.introText||'')});setQ(0);
+  const itx=t2Intro(set);qScreen({task:2,qn:0,img:set.introImg||null,svg:itx||!set.introImg?ivOf(set):'',text:itx});setQ(0);
   if(set.intro)await skippable(()=>playChk(buf,set.intro[0],set.intro[1]));else await wait(800);
   for(let i=0;i<set.questions.length;i++){
     const q=set.questions[i],qn=++CUR.qi;
-    qScreen({task:2,qn,prompt:"Please answer the interviewer's question.",img:(set.qImgs||[])[i]||set.introImg||null,rt:q.window});
-    await wait(400);cue('listen');await playChk(buf,q.start,q.end);cue('');await wait(500);await beep();chk();
+    qScreen({task:2,qn,prompt:"Please answer the interviewer's question.",img:(set.qImgs||[])[i]||set.introImg||null,svg:ivOf(set),rt:q.window});
+    await wait(400);cue('listen');ivTalk(buf,q.start,q.end);await playChk(buf,q.start,q.end);cue('');await wait(500);await beep();chk();
     const r=await respond(q.window);
     const x2={task:2,set,idx:i,q,r,sc:null};RES.push(x2);queueWhisper(x2);if(preOK(x2))gradeT2(x2).catch(()=>{});
     await wait(700);
@@ -5529,6 +5570,7 @@ async function startTest(sets,title){
   try{
     await preTest();
     RUN.active=true;
+    if(sets.some(s=>s.task===1&&!scnSvg(s,null)||s.task===2&&!t2Intro(s))&&window.cxRefresh)await Promise.race([window.cxRefresh().catch(()=>{}),new Promise(r=>setTimeout(r,6000))]);
     const bufs=await Promise.all(sets.map(s=>bufferOf(s.clip)).concat([bufferOf('dir1'),bufferOf('dir2')]));
     let lastTask=0;
     for(let i=0;i<sets.length;i++){
