@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="261229-122515">
+<meta name="build" content="261229-124206">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3735,7 +3735,7 @@ function aiQuotaErr(msgs,first){const raw=msgs.join('\n\n'),day=/per ?day|daily|
     const dd=Math.round((new Date(d).setHours(0,0,0,0)-t0)/864e5),hr=d.getHours();
     const clock=`${dd===0?'오늘':dd===1?'내일':dd+'일 뒤'} ${hr<12?'오전':'오후'} ${hr%12||12}:${String(d.getMinutes()).padStart(2,'0')}`;
     when=h?` ${h}시간${mm?` ${mm}분`:''} 뒤(${clock}쯤)부터 다시 채점할 수 있어요.`:` ${Math.max(1,mm)}분쯤 뒤에 다시 시도해 주세요.`}
-  const e=new Error(day?`오늘 Gemini 무료 사용량${lim?`(모델마다 하루 ${lim}회)`:''}을 다 썼어요.${when||' 내일 다시 시도해 주세요.'} 지금 바로 채점하려면 설정에서 다른 API 키나 모델을 넣어 주세요.`
+  const e=new Error(day?`오늘 Gemini 무료 사용량${lim?`(모델마다 하루 ${lim}회)`:''}을 다 썼어요.${when||' 내일 다시 시도해 주세요.'}`
     :`Gemini 요청이 잠깐 너무 많았어요.${when||' 1분쯤 뒤에 다시 시도해 주세요.'}`);
   e.raw=raw;e.quota=true;return e}
 function growthHTML(g){return `<div class="mgrow" title="XP = 학습일×10 + 완료 세트×6 + 외운 단어÷4 + 연속일×3"><b>Lv.${g.lv} ${g.name}</b><span class="bar"><i style="width:${g.pct}%"></i></span><small>${g.next?`다음 레벨까지 ${g.next-g.xp} XP`:'최고 레벨!'}</small></div>`}
@@ -4057,6 +4057,8 @@ For grammar_fixes, list the candidate's real grammar/usage mistakes that matter 
 /* ---------- AI scoring (Gemini or Claude, user's own API key) ---------- */
 /* a key baked into the private single-file build only (never in the repo) */
 if(!S.cfg.geminiKey&&window.DEFAULT_GKEY){S.cfg.geminiKey=window.DEFAULT_GKEY;if(!S.cfg.aiProvider&&!S.cfg.apiKey)S.cfg.aiProvider='gemini'}
+/* 무료 한도(모델마다 따로): Flash는 하루 20번쯤, Flash-Lite는 하루 수백 번. 앞 모델이 막히면 차례로 다음 모델이 채점해요 */
+const GMF=['gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash'],GML=['gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
 const AI={
   /* who grades: Claude (text, from the transcript) or Gemini (listens to the audio). Gemini can still be used only to transcribe. */
   provider(){const p=S.cfg.aiProvider||(S.cfg.apiKey?'claude':'none');if(p==='claude'&&!S.cfg.apiKey&&S.cfg.geminiKey)return 'gemini';return p},
@@ -4074,7 +4076,8 @@ const AI={
     /* 지난번에 성공한 모델부터 바로 써요(없는 모델을 차례로 두드리는 왕복을 줄여요) */
     const ok=store.get('gemok','');const fl=m=>/flash/.test(m||'')&&!/tts|image|live/.test(m);
     /* 단어 뜻처럼 짧은 일은 설정 모델이 Pro여도 빠른 Flash로 보내요 */
-    const list=[...new Set((opt&&opt.flash?[fl(pref)?pref:'',fl(ok)?ok:'','gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash']:[pref,ok,'gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash']).filter(Boolean))].sort((a,b)=>AI.cooling(a)-AI.cooling(b));let first=null;
+    const list=[...new Set((opt&&opt.flash?[GML[0],fl(pref)?pref:'',fl(ok)?ok:'',...GMF,GML[1]]:[pref,ok,...GMF,...GML]).filter(Boolean))].sort((a,b)=>AI.cooling(a)-AI.cooling(b));let first=null;
+    {const live=list.filter(m=>!AI.cooling(m));if(live.length)list.splice(0,list.length,...live);else if(AI.cm.length){aiUse('g',{q:1});throw aiQuotaErr(AI.cm.slice(-5),null)}}   /* 한도가 찬 모델은 다시 두드리지 않아요 */
     /* 응답이 없으면 끝없이 기다리지 않아요: 오디오 40초·글 60초 넘으면 끊고 다시 보내요.
        iPhone에서 앱을 잠깐 나갔다 오면 요청이 조용히 죽어 있어서, 돌아왔을 때 12초 넘게 기다리던 요청은 바로 다시 보내요 */
     const hasAudio=parts.some(p=>p.inline_data),TO=hasAudio?40000:60000;
@@ -4096,14 +4099,14 @@ const AI={
       if(fast&&lv==='minimal'&&bad()){store.set('gemthink:'+m+':'+think,'low');({r,j}=await call(m,{responseMimeType:'application/json',thinkingConfig:{thinkingLevel:'low'}}))}
       if(fast&&bad())({r,j}=await call(m,{responseMimeType:'application/json'}));
       if(bad())({r,j}=await call(m,{}));
-      if(r.ok){if(m!==ok)store.set('gemok',m);const u=j.usageMetadata||{};aiUse('g',{i:u.promptTokenCount||0,o:(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0)});const t=((j.candidates||[])[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');if(t.trim())return t;
+      if(r.ok){if(m!==ok&&!/lite/.test(m))store.set('gemok',m);const u=j.usageMetadata||{};aiUse('g',{i:u.promptTokenCount||0,o:(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0)});const t=((j.candidates||[])[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');if(t.trim())return t;
         const why=(j.promptFeedback&&j.promptFeedback.blockReason)||((j.candidates||[])[0]||{}).finishReason||'빈 응답';if(!first)first=new Error(`${m}: AI가 답을 주지 않았어요 (${why})`);continue}
       const e=new Error(`${m}: ${(j.error&&j.error.message)||('HTTP '+r.status)}`);if(!first)first=e;
       /* 끊기거나 시간 초과면 같은 모델로 한 번 더(최대 2번), 그다음 모델로 */
       if(r.status>=597&&r.status<=599){if(tries++<(r.status===598?1:2)){mi--;continue}throw e}
       if(![400,403,404,429,500,503].includes(r.status))throw e;
       if(r.status===403&&/api key|permission|denied/i.test(e.message))throw e;
-      if(r.status===429){AI.cool(m,e.message);(this._q=this._q||[]).push(e.message)}}
+      if(r.status===429){const msg=e.message+' '+((JSON.stringify(j.error&&j.error.details||'').match(/[A-Za-z]*Per(?:Day|Minute)[A-Za-z-]*/g)||[]).join(' '));AI.cool(m,msg);(this._q=this._q||[]).push(msg)}}
     const q=this._q||[];this._q=null;
     if(q.length){aiUse('g',{q:1});throw aiQuotaErr(q,first)}
     throw first},
@@ -4127,24 +4130,28 @@ const claudeScore=p=>AI.json(p);
 let AIJOB={running:false,res:null,id:null,prog:''};
 /* 채점 진행 표시: 단계 글자 + 막대(앞 30%는 녹음 준비·받아쓰기, 뒤 70%는 문항 채점) + 걸린 시간 */
 function aiProgHTML(title,prog,t0,bg=true){prog=String(prog||'');const m=/(\d+)\s*\/\s*(\d+)/.exec(prog);let pct=null,stage=prog||'준비';
-  if(m){const a=+m[1],b=Math.max(1,+m[2]);if(/녹음 준비|받아쓰기/.test(prog))pct=Math.round(30*a/b);else{pct=Math.round(30+70*a/b);stage=`문항 채점 ${a} / ${b}`}}
+  if(m){const a=+m[1],b=Math.max(1,+m[2]);if(/기기에서/.test(prog)){pct=Math.round(100*a/b);stage=prog}else if(/녹음 준비|받아쓰기/.test(prog))pct=Math.round(30*a/b);else{pct=Math.round(30+70*a/b);stage=`문항 채점 ${a} / ${b}`}}
   const el=t0?Math.max(0,Math.round((Date.now()-t0)/1000)):0,mm=el>=60?Math.floor(el/60)+'분 '+(el%60)+'초':el+'초';
   return `<div class="aiprog" role="status" aria-live="polite"><div class="aiph"><span class="small"><span class="aispin" aria-hidden="true"></span>${esc(title)}</span><span class="small muted">${esc(stage)}${pct!=null?' · '+pct+'%':''} · ${mm}</span></div><div class="aipb ${pct==null?'ind':''}"><i style="width:${pct==null?35:Math.max(4,pct)}%"></i></div>${bg?'<span class="small muted">점수부터 나오고, 고칠 점은 이어서 채워져요. 다른 화면으로 가도 계속돼요.</span>':''}</div>`}
 /* ---- 빠른 채점: 한 번만 요청하고, 답이 써지는 대로 읽어서 점수부터 보여 줘요 ---- */
 /* 아직 다 안 온 JSON에서 완성된 값까지만 읽기 */
 function pjson(t){t=String(t||'');const a=t.search(/[\[{]/);if(a<0)return null;const s=t.slice(a),st=[];let q=false,e=false,safe=-1,ss='';for(let i=0;i<s.length;i++){const c=s[i];if(q){if(e)e=false;else if(c==='\\')e=true;else if(c==='"')q=false;continue}if(c==='"'){q=true;continue}if(c==='{'||c==='['){st.push(c==='{'?'}':']');continue}if(c==='}'||c===']'){st.pop();safe=i+1;ss=st.slice().reverse().join('');if(!st.length)break;continue}if(c===','){safe=i;ss=st.slice().reverse().join('')}}if(safe<0)return null;try{return JSON.parse(s.slice(0,safe)+ss)}catch(x){return null}}
 /* 사용 한도(429)에 걸린 모델은 잠시 쉬게 하고 다음 모델부터 불러요. 하루 한도면 3시간, 분당 한도면 안내받은 시간(없으면 1분) */
-AI.cd=store.get('gh:gcool',{});
-AI.cool=function(m,msg){const w=/retry in ([\d.]+)\s*s/i.exec(msg||'');this.cd[m]=Date.now()+(/per ?day/i.test(msg||'')?108e5:w?Math.min(3e5,+w[1]*1000+1500):6e4);store.set('gh:gcool',this.cd)};
+AI.cd=store.get('gh:gcool',{});AI.cm=[];
+AI.cool=function(m,msg){this.cm.push(String(msg||'').slice(0,900));if(this.cm.length>12)this.cm.shift();const w=/retry in ([\d.]+)\s*s/i.exec(msg||'');this.cd[m]=Date.now()+(/per ?day/i.test(msg||'')?Math.min(108e5,ptMid()):w?Math.min(3e5,+w[1]*1000+1500):6e4);store.set('gh:gcool',this.cd)};
+/* 하루 한도는 태평양 시간 자정(한국 시간 오후 4~5시)에 풀려요 */
+function ptMid(){try{const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Los_Angeles',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).split(':').map(Number);return ((24-h%24)*60-m+2)*6e4}catch(e){return 108e5}}
+AI.allCooling=function(){return [...new Set([(S.cfg.geminiModel||'').trim(),...GMF,...GML].filter(m=>m&&!/^gemini-(1|2)\./.test(m)))].every(m=>this.cooling(m))};
 AI.cooling=function(m){return (this.cd[m]||0)>Date.now()?1:0};
 AI.stream=async function(parts,onp){
   const full=t=>{const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1))};
   if(this.provider()!=='gemini'){return full(await this.text(parts.filter(p=>p.text).map(p=>p.text).join('\n')))}
   const saved=(S.cfg.geminiModel||'').trim(),pref=/^gemini-(1|2)\./.test(saved)?'':saved,t0=Date.now();
-  const MS=[...new Set([pref||store.get('gemok','')||'gemini-3.8-flash',store.get('gemok',''),'gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash'].filter(Boolean))].sort((x,y)=>AI.cooling(x)-AI.cooling(y));let m=MS[0];
+  const MS=[...new Set([pref||store.get('gemok','')||'gemini-3.8-flash',store.get('gemok',''),...GMF,...GML].filter(Boolean))].sort((x,y)=>AI.cooling(x)-AI.cooling(y));let m=MS[0];
   window.AIBUSY=(window.AIBUSY||0)+1;const ac=new AbortController();let to=setTimeout(()=>ac.abort(),20000);
   try{let r=null;for(m of MS){if(AI.cooling(m)&&m!==MS[0])break;AI.st={m,t0:Date.now(),n:1};const lv=store.get('gemthink:'+m+':minimal','minimal');
       r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`,{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-goog-api-key':S.cfg.geminiKey},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',thinkingConfig:{thinkingLevel:lv}}})});
+      if([404,500,503].includes(r.status)&&m!==MS[MS.length-1]){AI.last={m,ms:0,st:r.status,at:Date.now()};continue}
       if(r.status!==429)break;const j=await r.json().catch(()=>null),g=Array.isArray(j)?j[0]:j;AI.cool(m,JSON.stringify(g&&g.error||''));AI.last={m,ms:0,st:429,at:Date.now()}}
     if(!r.ok||!r.body||!r.body.getReader)throw new Error('stream '+r.status);
     const rd=r.body.getReader(),dec=new TextDecoder();let buf='',txt='',um=null,seen='';
@@ -4218,6 +4225,15 @@ Reply with ONLY a JSON array, one object per item in order: [{"score": <0-5>, "n
 }
 /* Task 2 automatic estimate (no AI): length, connectors, topic overlap, variety — content-based only */
 const CONN=['because','so','for example','for instance','also','however','but','first','second','finally','in addition','that is why','such as','i think','i believe','in my opinion','on the other hand','moreover','besides','since','therefore','while','although','another','personally','overall'];
+/* 기기 안 채점: Whisper로 받아쓰고 Task 1은 원문과 비교, Task 2는 길이·연결어·질문 관련성으로 추정해요 */
+async function localGrade(x){
+  if(!x.r.text||x.r.engine!=='whisper'){const t=await Promise.race([WH.transcribe(x.r.blob),new Promise((_,j)=>setTimeout(()=>j(new Error('시간이 너무 오래 걸려요')),180000))]);x.r.text=t;x.r.engine='whisper';x.r.conf=null}
+  if(x.task===1){const o=scoreRepeat(x.ref,x.r);o.rule=o.score;x.sc=o;return x.sc}
+  const o=estimateInterview(x.q,x.r),W=o.words||0,cap=W<20?1:W<40?2:W<58?3:W<72?4:5;o.score=Math.min(o.score,cap);const im=[];
+  if(W<72)im.push(`지금 ${W}단어예요. 이유 뒤에 내 이야기를 한두 문장 더 붙여 85단어 가까이 늘려 보세요.`);
+  if((o.conn||0)<2)im.push("연결어를 두 개 이상 넣어 보세요: because, for example, so, however.");
+  if(o.why&&/거의 없어요/.test(o.why.join(' ')))im.push('첫 문장에서 질문에 나온 단어를 그대로 써서 바로 대답하세요.');
+  o.improvements=im;o.summary='기기에서 채점한 추정 점수예요. 문법 교정과 다듬은 답변은 AI 채점에서 나와요.';x.sc=o;return o}
 function estimateInterview(q,r){
   const w=norm(r.text),W=w.length;
   if(!W)return {score:0,est:true,why:['말이 인식되지 않았어요.']};
@@ -4999,9 +5015,9 @@ function renderTplPractice(a){
     rec={r,text:'',fb:null,busy:true,early:!!se.ctl.stopped,t0:Date.now(),stage:'녹음 정리'};showFeedback();seeFb();const stg=t=>{rec.stage=t;showFeedback()};
     /* AI가 녹음을 듣고 채점하다 실패하거나 받아쓰기를 안 돌려주면: 받아쓰기만 따로(AI) → 기기 받아쓰기(Whisper) → 받아쓴 글로 다시 채점 */
     const rescue=async R=>{if(R.text||(r.peak||0)<0.06)return;
-      const quota=R.err&&/한도|quota|429|RESOURCE_EXHAUSTED/i.test(R.err);
+      const quota=R.err&&/한도|사용량|quota|429|RESOURCE_EXHAUSTED/i.test(R.err);
       if(!R.text&&AI.canHearAudio()&&!quota){try{stg('받아쓰기 다시 (AI)');R.text=await AI.transcribe(r.blob)}catch(e){R.err=R.err||e.message}}
-      if(!R.text&&WH.usable()){try{stg('받아쓰기 (기기에서 · 수십 초 걸려요)');R.text=await WH.transcribe(r.blob)}catch(e){}}
+      if(!R.text&&window.HAS_WH){try{stg('받아쓰기 (기기에서 · 수십 초 걸려요)');R.text=await WH.transcribe(r.blob)}catch(e){}}
       if(!R.fb&&R.text&&AI.ready()&&!quota){try{stg('AI 채점 (받아쓴 글로)');R.fb=await AI.json(tplPrompt(a,cur.q,R.text));R.err=null}catch(e){R.err=R.err||e.message}}};
     try{
       /* AI가 녹음을 직접 듣고 받아쓰기까지 해 주면 기기 받아쓰기(Whisper, 수십 초)는 건너뛰어요 */
@@ -5700,7 +5716,7 @@ function renderResults(ctx){
     const b=$('#aibar');if(!b)return;
     if(!AI.ready()){b.innerHTML=`<span class="small">${t2.length?'Task 2는 <b>자동 추정</b> 점수예요. ':''}설정에서 <b>Gemini API 키</b>를 넣으면 AI가 녹음을 직접 듣고 ETS 기준으로 채점해요.</span> <button class="btn sm" id="gocfg">AI 채점 켜기</button>`;$('#gocfg').onclick=()=>go('settings');return}
     clearInterval(AIJOB.tick);if(state==='run'){const draw=()=>{const bb=$('#aibar');if(!bb||!AIJOB.running){clearInterval(AIJOB.tick);return}bb.innerHTML=aiProgHTML(AI.name()+' AI가 '+(AI.audioOK()?'녹음을 듣고 ':'')+'채점하는 중',AIJOB.prog,AIJOB.t0)};draw();AIJOB.tick=setInterval(draw,1000);return}
-    b.innerHTML=state==='run'?'':state==='err'?`<span class="small" style="color:var(--bad)">AI 채점 실패: ${esc(aiErr)}</span> <button class="btn sm" id="aire">다시 시도</button>${aiRaw?`<details class="airaw"><summary>자세한 오류</summary><pre>${esc(aiRaw)}</pre></details>`:''}`:state==='done'?`<span class="small">✓ ${AI.name()} AI 채점</span> <button class="btn sm quiet" id="aire">다시 채점</button>`:`<button class="btn primary sm" id="aire">${AI.name()} AI로 채점하기</button>`;
+    b.innerHTML=state==='run'?'':state==='err'?`<span class="small" style="color:var(--bad)">AI 채점 실패: ${esc(aiErr)}</span> <button class="btn sm" id="aire">다시 시도</button>${aiRaw?`<details class="airaw"><summary>자세한 오류</summary><pre>${esc(aiRaw)}</pre></details>`:''}`:state==='local'?`<span class="small"><b>✓ 기기에서 채점했어요</b><br><span class="muted">AI가 채점하지 못한 문항은 기기 안에서 받아쓰고 채점했어요. 이유: ${esc(aiErr)}</span></span> <button class="btn sm" id="aire">AI로 다시 채점</button>${aiRaw?`<details class="airaw"><summary>자세한 오류</summary><pre>${esc(aiRaw)}</pre></details>`:''}`:state==='done'?`<span class="small">✓ ${AI.name()} AI 채점</span> <button class="btn sm quiet" id="aire">다시 채점</button>`:`<button class="btn primary sm" id="aire">${AI.name()} AI로 채점하기</button>`;
     $('#aire')?.addEventListener('click',runAI);
   }
   /* 화면과 분리된 채점 작업: 다른 화면으로 가도 끝까지 돌고, 돌아오면 이어서 보여요 */
@@ -5708,7 +5724,7 @@ function renderResults(ctx){
   const refresh=(st,prog)=>{if(!live())return;try{body();summarize();if(st)aiBar(st,prog)}catch(e){}};
   const MINE=RES;   /* 이 결과의 문항 배열. 다른 기록을 여는 동안 전역 RES가 바뀌어도 이 결과만 저장해요 */
   let pq=Promise.resolve();const persist=()=>{const ts=ctx.ts||MINE._rid||(MINE._hi!=null&&S.hist[MINE._hi]?.ts);if(!ts||!MINE.length)return;pq=pq.then(async()=>{try{await RDB.put(ts,await packResult(ctx,MINE));RDB.prune(40)}catch(e){}})};
-  async function runAI(){
+  async function runAI(ev){const force=!!ev;if(force){AI.cd={};store.set('gh:gcool',AI.cd)}   /* 버튼을 직접 누르면 한도 기록을 지우고 정말로 다시 물어봐요 */
     if(AIJOB.running&&AIJOB.res===RES)return;
     AIJOB={running:true,res:RES,id:ctx.ts||RES._rid||null,prog:'준비',ctx,t0:Date.now()};aiBar('run');aiErr='';aiRaw='';
     const setProg=t=>{AIJOB.prog=t;if(!AIJOB.id)AIJOB.id=ctx.ts||RES._rid||null;if(live())aiBar('run',t)};
@@ -5724,18 +5740,24 @@ function renderResults(ctx){
         const all=[...t1,...t2].filter(x=>!x.r.noMic&&x.r.blob);
         const quiet=all.filter(x=>(x.r.peak||0)<0.06);quiet.forEach(silent);
         const loud=all.filter(x=>(x.r.peak||0)>=0.06);
-        const L1=loud.filter(x=>x.task===1),L2=loud.filter(x=>x.task===2),again=!!RES._graded,total=L1.length+L2.length;let done=0,dr=0;const seen=new Set();
+        const aiOk=x=>x.sc&&x.sc.score!=null&&(x.sc.self||x.sc.ai&&!x.sc.part),left=loud.filter(x=>!aiOk(x)),again=!left.length&&!!RES._graded,use=left.length?left:loud;   /* 이미 AI가 채점한 문항은 다시 보내지 않아요 */
+        const L1=use.filter(x=>x.task===1),L2=use.filter(x=>x.task===2),total=L1.length+L2.length;let done=0,dr=0;const seen=new Set();
         const mark=(x,fin)=>{if(!seen.has(x)){seen.add(x);done++;setProg(`${done} / ${total}`)}if(fin||Date.now()-dr>400){dr=Date.now();refresh('run',`${done} / ${total}`)}if(fin)persist()};setProg(`0 / ${total}`);
         const bad=(x,e)=>{x.sc=Object.assign(x.task===1?scoreRepeat(x.ref,x.r):{score:null},{aiNote:e.message,summary:e.message,ai:null});if(!AIJOB.err&&/한도|quota|429|key|인터넷/i.test(e.message))AIJOB.err=e};
         const put1=(x,j)=>{if(j.transcript!=null){x.r.text=j.transcript;x.r.engine='gemini'}const loc=scoreRepeat(x.ref,x.r),c=j.clear==null?2:+j.clear;let v=loc.score==null?clamp(j.score??3):loc.score;if(c===1&&v>4)v=4;if(c===0)v=Math.min(v,2);x.sc=Object.assign(loc,{rule:loc.score,score:v,ai:AI.name(),aiNote:j.note||'',fail:false,self:false})};
         const put2=(x,j,fin)=>{if(j.transcript){x.r.text=j.transcript;x.r.engine='gemini'}const g=capSpeak(Object.assign({},j),j.transcript?norm(j.transcript).length:null);g.ai=AI.name();g.part=!fin;x.sc=g;if(fin)saveGrammar(x)};
         const jobs=[];
-        if(L1.length)jobs.push((async()=>{const on=arr=>{L1.forEach((x,i)=>{const j=arr.find(a=>+a.i===i+1);if(j&&j.clear!=null&&!seen.has(x)){put1(x,j);mark(x)}})};
+        if(L1.length&&(force||!(AI.allCooling()||navigator.onLine===false)))jobs.push((async()=>{const on=arr=>{L1.forEach((x,i)=>{const j=arr.find(a=>+a.i===i+1);if(j&&j.clear!=null&&!seen.has(x)){put1(x,j);mark(x)}})};
           try{const arr=await gradeT1(L1,on,again);L1.forEach((x,i)=>{const j=(Array.isArray(arr)?arr:[]).find(a=>+a.i===i+1)||(Array.isArray(arr)?arr[i]:null);if(j)put1(x,j);mark(x)});refresh('run',`${done} / ${total}`);persist()}
-          catch(e){/* 묶음이 실패하면 하나씩 */for(const x of L1){if(seen.has(x))continue;try{put1(x,await AI.stream([{text:repeatBatchPrompt([x.ref])},{text:'[clip 1]'},aiAudio(await preWav(x))]).then(a=>Array.isArray(a)?a[0]:a))}catch(e2){bad(x,e2)}mark(x,1)}}})());
-        L2.forEach(x=>jobs.push((async()=>{try{const j=await gradeT2(x,p=>{if(p.score!=null&&p.summary){put2(x,p);mark(x)}},again);put2(x,j,1)}catch(e){bad(x,e)}mark(x,1)})()));
+          catch(e){/* 묶음이 실패하면 하나씩 (한도 때문이면 더 보내지 않아요) */for(const x of L1){if(seen.has(x))continue;if(e.quota||AI.allCooling()||navigator.onLine===false){bad(x,e);mark(x,1);continue}try{put1(x,await AI.stream([{text:repeatBatchPrompt([x.ref])},{text:'[clip 1]'},aiAudio(await preWav(x))]).then(a=>Array.isArray(a)?a[0]:a))}catch(e2){bad(x,e2)}mark(x,1)}}})());
+        const skipAI=!force&&(AI.allCooling()||navigator.onLine===false);if(skipAI){const e=new Error(navigator.onLine===false?'인터넷에 연결되어 있지 않아요':'AI 무료 사용량이 잠시 다 찼어요');AIJOB.err=e;jobs.length=0;use.forEach(x=>{if(!aiOk(x))bad(x,e)})}
+        else L2.forEach(x=>jobs.push((async()=>{try{const j=await gradeT2(x,p=>{if(p.score!=null&&p.summary){put2(x,p);mark(x)}},again);put2(x,j,1)}catch(e){bad(x,e)}mark(x,1)})()));
         RES._graded=true;
         await Promise.all(jobs);
+        /* AI가 못 채점한 문항은 기기 안에서 받아쓰고 채점해요. 점수가 비는 일이 없게 */
+        const rest=use.filter(x=>!aiOk(x));if(rest.length){const why=AIJOB.err&&AIJOB.err.message||rest[0].sc&&(rest[0].sc.aiNote||rest[0].sc.summary)||'';let k=0;
+          for(const x of rest){setProg(`기기에서 채점 ${k} / ${rest.length}`);try{await localGrade(x)}catch(e){console.warn('local grade',e)}k++;refresh('run',`기기에서 채점 ${k} / ${rest.length}`);persist()}
+          if(rest.every(x=>x.sc&&x.sc.score!=null)){aiErr=why;aiRaw=AIJOB.err&&AIJOB.err.raw||'';AIJOB.running=false;AIJOB.error=null;persist();refresh('local');return}}
         if(AIJOB.err)throw AIJOB.err;
       }else{
         const need=[...t1,...t2].filter(x=>!x.r.noMic&&x.r.blob&&!x.r.text&&(x.r.peak||0)>=0.06);
