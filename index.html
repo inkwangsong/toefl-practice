@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="261230-150533">
+<meta name="build" content="261230-162813">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -259,6 +259,12 @@ body.inking .scx .mv,body.inking .scx::before{animation-play-state:paused!import
 :root:root:root:root:root:root:root:root:root:root :is(.rlsvsp.two .rlsvl,.rlsvd,.psgmodal,.lnb){overflow-x:hidden!important;overscroll-behavior-x:none}
 :root:root:root:root:root:root:root:root:root:root .rlsvsp .rlsvl{touch-action:pan-y pinch-zoom}
 :root:root:root:root:root:root:root:root:root:root .rlsvsp.two .rlsvl{padding-right:8px}
+/* answers: one outline for all. A chosen answer shows by its filled letter and a pale tint, not by a different outline */
+:root:root:root:root:root:root:root:root:root:root:root .rlopt:not(.ok):not(.bad):not(.ans):not(.wrong):is(*,:hover,:active,:focus,:focus-within,.sel,:has(input:checked)){border-color:var(--rule)!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root .rlopt:not(.ok):not(.bad):not(.ans):not(.wrong):is(.sel,:has(input:checked)){background:color-mix(in srgb,var(--marker,#ffe14d) 24%,var(--sheet))!important}
+:root:root:root:root:root:root:root:root:root:root:root .rlopt{-webkit-tap-highlight-color:transparent}
+@media (hover:none){:root:root:root:root:root:root:root:root:root:root:root .rlopt:is(:focus,:focus-visible){outline:0!important}}
+.vtabs.rl5{grid-template-columns:repeat(5,minmax(0,1fr))!important}@media (max-width:560px){.vtabs.rl5 a{padding-inline:0!important;font-size:14.5px!important;letter-spacing:-.04em}}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
@@ -8242,9 +8248,9 @@ function rlVoc(sec,tab){if(tab)RLVT=tab;const S_=RLSEC[sec],P=S_.pre;setCrumb([S
   view.innerHTML=`${retOK?`<a class="rlvret" href="${esc(ret.h)}" id="rlvret">← ‘${esc(String(ret.t).replace(/ · Hackers /,' · '))}’ 세트로 돌아가기 <span class="small">다 외웠으면 눌러서 문제 풀러 가요</span></a>`:''}<div class="cathead"><div><span class="badge">${S_.name}</span><h1>단어장</h1><p class="vdesc">교재에 나온 어휘를 <b>간격 반복</b>으로 외워요. 아는 단어는 점점 늦게, 모르는 단어는 자주 다시 나와요.</p></div></div>
    <div class="c12 kpis vkpis"><div class="panel kpi"><div class="k">오늘 학습</div><div class="v">${todayN}</div><div class="s">복습 ${due.length} · 새 단어 ${Math.min(fresh.length,15)}</div></div><div class="panel kpi"><div class="k">익힌 단어</div><div class="v">${known.length}<span class="small muted"> / ${deck.length}</span></div><div class="s">4단계 이상</div></div><div class="panel kpi"><div class="k">학습 중</div><div class="v">${deck.length-fresh.length-known.length}</div><div class="s">한 번 이상 본 단어</div></div><div class="panel kpi"><div class="k">★ 저장</div><div class="v">${star.length}</div><div class="s">해설 화면에서 저장</div></div></div>
    ${ph?`<details class="vsd"><summary><span>공부할 범위</span><b>${esc(String(scopeLab).replace(/ · Hackers /,' · '))}</b><i class="small muted">${deck.length}단어</i></summary>${rlScopeHTML(sec,sc,deck.length)}</details>`:rlScopeHTML(sec,sc,deck.length)}
-   <div class="secsw vtabs" role="tablist">${[['today',narrow?'카드':'오늘의 카드'],['quiz','퀴즈'],['spell','철자 쓰기'],['list','목록']].map(([k,t])=>`<a href="javascript:void 0" role="tab" data-t="${k}" aria-selected="${RLVT===k}">${t}</a>`).join('')}</div>
+   <div class="secsw vtabs rl5" role="tablist">${[['today',narrow||ph?'카드':'오늘의 카드'],['quiz','퀴즈'],['spell','철자 쓰기'],['song','노래'],['list','목록']].map(([k,t])=>`<a href="javascript:void 0" role="tab" data-t="${k}" aria-selected="${RLVT===k}">${t}</a>`).join('')}</div>
    <div id="vbody"></div>`;
-  $$('.vtabs a').forEach(a=>a.onclick=()=>rlVoc(sec,a.dataset.t));rlScopeWire(sec,sc);
+  $$('.vtabs a').forEach(a=>a.onclick=()=>{sgStop();rlVoc(sec,a.dataset.t)});rlScopeWire(sec,sc);
   $('#rlvret')?.addEventListener('click',()=>store.set('rlvret',null));
   const host=$('#vbody');
   /* 문제 페이지에서 단어 외우러 왔으면: 카드·퀴즈·철자 쓰기가 끝난 화면에도 '문제로 돌아가기' 버튼 */
@@ -8257,6 +8263,11 @@ function rlVoc(sec,tab){if(tab)RLVT=tab;const S_=RLSEC[sec],P=S_.pre;setCrumb([S
   if(RLVT==='today'){const L=narrow?[...deck].sort((a,b)=>(st(a)?st(a).box:-1)-(st(b)?st(b).box:-1)).slice(0,80):[...due.sort((a,b)=>st(a).box-st(b).box),...fresh.slice(0,15)].slice(0,40);
     if(!L.length&&store.get('rlvfilt','all')==='all'){host.innerHTML=`<div class="panel ph vdone"><div style="font-size:48px">🌟</div><h2>오늘 복습할 단어를 다 끝냈어요!</h2><p class="muted">내일 다시 오면 복습할 단어가 준비돼 있어요. 지금은 퀴즈로 더 연습해 볼까요?</p><button class="btn primary" id="vq">퀴즈</button></div>`;$('#vq').onclick=()=>rlVoc(sec,'quiz');return}
     return vcCards(host,L.map(rlVW),{scope:'rl',pool:deck.map(rlVW)})}
+  /* 노래: 고른 범위를 교재 순서대로 8단어씩. 카드와 같은 '아직 못 외움' 같은 필터를 함께 써요 */
+  if(RLVT==='song'){const all=deck.map(rlVW);host.innerHTML='<div id="rlsf"></div><div id="rlsh"></div>';const run=()=>{const f=store.get('rlvfilt','all'),sub=vcFiltered(all,f),h=$('#rlsh'),fb=$('#rlsf');sgStop();fb.innerHTML=vcFiltHTML(f);
+      $$('[data-filt]',fb).forEach(b=>b.onclick=()=>{store.set('rlvfilt',b.dataset.filt);run()});
+      if(!sub.length){h.innerHTML='<div class="empty">이 범위에는 해당하는 단어가 없어요.<br><button class="btn primary" id="rlsall" style="margin-top:12px">전체 보기</button></div>';$('#rlsall').onclick=()=>{store.set('rlvfilt','all');run()};return}
+      vcSong(h,sub,{key:'rl:'+sec+':'+sc.cat+':'+sc.set+':'+f,title:narrow?String(scopeLab).replace(/ · Hackers /,' · '):S_.name+' 단어장'})};run();return}
   if(RLVT==='quiz')return vcQuiz(host,pick(narrow?60:20));
   if(RLVT==='spell')return vcSpell(host,pick(narrow?60:15));
   rlVList(sec,host,deck)}
