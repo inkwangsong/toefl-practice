@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="261230-162813">
+<meta name="build" content="261230-221513">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3831,12 +3831,18 @@ function playSeg(buf,start,end){
 const stopPlay=()=>{try{curSrc&&curSrc.stop()}catch(e){}curSrc=null};
 
 /* ---------- microphone / recognition ---------- */
-async function ensureMic(){
+async function ensureMic(){clearTimeout(MICT);
   if(S.stream&&S.stream.active)return S.stream;
+  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}   /* 노래를 들은 뒤(재생 전용)에도 녹음이 되게 먼저 바꿔요 */
   S.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   const c=actx();S.an=c.createAnalyser();S.an.fftSize=1024;c.createMediaStreamSource(S.stream).connect(S.an);
   return S.stream;
 }
+/* 녹음이 끝나면 마이크를 꺼요: iPhone 위쪽의 주황색 표시가 사라지고 소리도 원래대로 돌아와요 */
+let MICT=0;function micOff(){clearTimeout(MICT);if(!S.stream)return;try{S.stream.getTracks().forEach(t=>t.stop())}catch(e){}S.stream=null;S.an=null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
+function micIdle(ms){clearTimeout(MICT);MICT=setTimeout(()=>{if(!RUN.active&&!S.recN&&!document.querySelector('#rtest'))micOff()},ms)}
+addEventListener('hashchange',()=>{if(!RUN.active&&!S.recN&&!document.querySelector('#rtest'))micOff()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&!RUN.active&&!S.recN)micOff()});
 function micLevel(){if(!S.an)return 0;const a=new Float32Array(S.an.fftSize);S.an.getFloatTimeDomainData(a);let s=0;for(const v of a)s+=v*v;return Math.min(1,Math.sqrt(s/a.length)*6)}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* One recognizer kept alive for the whole test (fewer permission prompts, no gaps).
@@ -3863,8 +3869,8 @@ const ASR={rec:null,on:false,sink:null,err:null,blocked:false,heard:false,onText
 function recordWindow(secs,{onTick,ctl}={}){
   if(S.noMic)return new Promise(resolve=>{const t0=CLK.now();const iv=setInterval(()=>{const e=(CLK.now()-t0)/1000;onTick&&onTick(e,secs,0);
     if(e>=secs||RUN.aborted||(ctl&&ctl.stopped)){clearInterval(iv);resolve({blob:null,text:'',conf:null,dur:secs,latency:null,asr:false,noMic:true,peak:0})}},50)});
-  return new Promise(async resolve=>{
-    const stream=await ensureMic();
+  return new Promise(async resolve0=>{S.recN=(S.recN||0)+1;clearTimeout(MICT);const resolve=v=>{S.recN=Math.max(0,S.recN-1);if(!RUN.active)micIdle(15000);resolve0(v)};
+    let stream;try{stream=await ensureMic()}catch(e){resolve({blob:null,text:'',conf:null,dur:0,latency:null,asr:false,noMic:true,peak:0,micErr:e.message});return}
     const chunks=[];const mr=new MediaRecorder(stream);
     mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
     const t0=CLK.now(),sink={finals:[],interim:'',first:null,t0};
@@ -3997,7 +4003,7 @@ function scoreRepeat(refText,r){
      2 misses a significant part | 1 very little captured | 0 no response / unintelligible */
   const ref=norm(refText),hyp=norm(r.text),ops=align(ref,hyp);
   if(r.noMic)return {score:null,acc:0,ops,notes:['녹음 없이 진행해 채점하지 않았어요.']};
-  if(!hyp.length&&(r.peak||0)>=0.12)return {score:null,fail:true,acc:0,ops,notes:['말소리는 녹음됐지만 음성 인식이 글자로 바꾸지 못했어요. 내 녹음을 듣고 아래에서 직접 채점하세요.'+(r.asrErr?` (인식 오류: ${r.asrErr})`:'')]};
+  if(!hyp.length&&(r.peak||0)>=(r.engine?0.12:0.06))return {score:null,fail:true,wait:!r.engine,acc:0,ops,notes:['말소리는 녹음됐지만 음성 인식이 글자로 바꾸지 못했어요. 내 녹음을 듣고 아래에서 직접 채점하세요.'+(r.asrErr?` (인식 오류: ${r.asrErr})`:'')]};
   if(!hyp.length)return {score:0,acc:0,ops,notes:['녹음에서 말소리가 거의 감지되지 않았어요. 마이크 입력을 확인하세요. (ETS 0점: 무응답)']};
   const n=ref.length||1,ok=ops.filter(o=>o[0]==='ok').length;
   const miss=ops.filter(o=>o[0]==='miss'),sub=ops.filter(o=>o[0]==='sub'),ins=ops.filter(o=>o[0]==='ins');
@@ -4142,17 +4148,17 @@ const AI={
   },
   audioOK(){return this.provider()==='gemini'&&!!S.cfg.geminiKey},
   async jsonAudio(prompt,b64){
-    const t=await this.gem([{text:prompt},{inline_data:{mime_type:'audio/wav',data:b64}}],'minimal');const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1));
+    const t=await this.gem([{text:prompt},aiAudio(b64)],'minimal');const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1));
   },
   async json(prompt){const t=await this.text(prompt);const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1))}
 };
 const claudeScore=p=>AI.json(p);
 let AIJOB={running:false,res:null,id:null,prog:''};
 /* 채점 진행 표시: 단계 글자 + 막대(앞 30%는 녹음 준비·받아쓰기, 뒤 70%는 문항 채점) + 걸린 시간 */
-function aiProgHTML(title,prog,t0,bg=true){prog=String(prog||'');const m=/(\d+)\s*\/\s*(\d+)/.exec(prog);let pct=null,stage=prog||'준비';
+function aiProgHTML(title,prog,t0,bg=true,phase=''){prog=String(prog||'');const m=/(\d+)\s*\/\s*(\d+)/.exec(prog);let pct=null,stage=prog||'준비';
   if(m){const a=+m[1],b=Math.max(1,+m[2]);if(/기기에서/.test(prog)){pct=Math.round(100*a/b);stage=prog}else if(/녹음 준비|받아쓰기/.test(prog))pct=Math.round(30*a/b);else{pct=Math.round(30+70*a/b);stage=`문항 채점 ${a} / ${b}`}}
   const el=t0?Math.max(0,Math.round((Date.now()-t0)/1000)):0,mm=el>=60?Math.floor(el/60)+'분 '+(el%60)+'초':el+'초';
-  return `<div class="aiprog" role="status" aria-live="polite"><div class="aiph"><span class="small"><span class="aispin" aria-hidden="true"></span>${esc(title)}</span><span class="small muted">${esc(stage)}${pct!=null?' · '+pct+'%':''} · ${mm}</span></div><div class="aipb ${pct==null?'ind':''}"><i style="width:${pct==null?35:Math.max(4,pct)}%"></i></div>${bg?'<span class="small muted">점수부터 나오고, 고칠 점은 이어서 채워져요. 다른 화면으로 가도 계속돼요.</span>':''}</div>`}
+  return `<div class="aiprog" role="status" aria-live="polite"><div class="aiph"><span class="small"><span class="aispin" aria-hidden="true"></span>${esc(title)}</span><span class="small muted">${esc(stage)}${pct!=null?' · '+pct+'%':''} · ${mm}</span></div><div class="aipb ${pct==null?'ind':''}"><i style="width:${pct==null?35:Math.max(4,pct)}%"></i></div>${phase&&el>=6?`<span class="small muted">${esc(phase)}</span>`:bg?'<span class="small muted">점수부터 나오고, 고칠 점은 이어서 채워져요. 다른 화면으로 가도 계속돼요.</span>':''}</div>`}
 /* ---- 빠른 채점: 한 번만 요청하고, 답이 써지는 대로 읽어서 점수부터 보여 줘요 ---- */
 /* 아직 다 안 온 JSON에서 완성된 값까지만 읽기 */
 function pjson(t){t=String(t||'');const a=t.search(/[\[{]/);if(a<0)return null;const s=t.slice(a),st=[];let q=false,e=false,safe=-1,ss='';for(let i=0;i<s.length;i++){const c=s[i];if(q){if(e)e=false;else if(c==='\\')e=true;else if(c==='"')q=false;continue}if(c==='"'){q=true;continue}if(c==='{'||c==='['){st.push(c==='{'?'}':']');continue}if(c==='}'||c===']'){st.pop();safe=i+1;ss=st.slice().reverse().join('');if(!st.length)break;continue}if(c===','){safe=i;ss=st.slice().reverse().join('')}}if(safe<0)return null;try{return JSON.parse(s.slice(0,safe)+ss)}catch(x){return null}}
@@ -4163,24 +4169,69 @@ AI.cool=function(m,msg){this.cm.push(String(msg||'').slice(0,900));if(this.cm.le
 function ptMid(){try{const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Los_Angeles',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).split(':').map(Number);return ((24-h%24)*60-m+2)*6e4}catch(e){return 108e5}}
 AI.allCooling=function(){return [...new Set([(S.cfg.geminiModel||'').trim(),...GMF,...GML].filter(m=>m&&!/^gemini-(1|2)\./.test(m)))].every(m=>this.cooling(m))};
 AI.cooling=function(m){return (this.cd[m]||0)>Date.now()?1:0};
+/* 채점 요청: 먼저 한 모델에 묻고, 답이 시작되지 않으면(녹음 9초·글 12초) 다른 모델에도 함께 물어서 먼저 답하는 쪽을 써요.
+   예전처럼 실패를 하나씩 기다리며 이어 붙이지 않아요. 답이 한 글자도 안 오면 32초에서 끝내고 기기 채점으로 넘어가요 */
 AI.stream=async function(parts,onp){
   const full=t=>{const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1))};
   if(this.provider()!=='gemini'){return full(await this.text(parts.filter(p=>p.text).map(p=>p.text).join('\n')))}
-  const saved=(S.cfg.geminiModel||'').trim(),pref=/^gemini-(1|2)\./.test(saved)?'':saved,t0=Date.now();
-  const MS=[...new Set([pref||store.get('gemok','')||'gemini-3.8-flash',store.get('gemok',''),...GMF,...GML].filter(Boolean))].sort((x,y)=>AI.cooling(x)-AI.cooling(y));let m=MS[0];
-  window.AIBUSY=(window.AIBUSY||0)+1;const ac=new AbortController();let to=setTimeout(()=>ac.abort(),20000);
-  try{let r=null;for(m of MS){if(AI.cooling(m)&&m!==MS[0])break;AI.st={m,t0:Date.now(),n:1};const lv=store.get('gemthink:'+m+':minimal','minimal');
-      r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`,{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-goog-api-key':S.cfg.geminiKey},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',thinkingConfig:{thinkingLevel:lv}}})});
-      if([404,500,503].includes(r.status)&&m!==MS[MS.length-1]){AI.last={m,ms:0,st:r.status,at:Date.now()};continue}
-      if(r.status!==429)break;const j=await r.json().catch(()=>null),g=Array.isArray(j)?j[0]:j;AI.cool(m,JSON.stringify(g&&g.error||''));AI.last={m,ms:0,st:429,at:Date.now()}}
-    if(!r.ok||!r.body||!r.body.getReader)throw new Error('stream '+r.status);
-    const rd=r.body.getReader(),dec=new TextDecoder();let buf='',txt='',um=null,seen='';
-    for(;;){const {done,value}=await rd.read();if(done)break;clearTimeout(to);to=setTimeout(()=>ac.abort(),15000);buf+=dec.decode(value,{stream:true});let i;while((i=buf.search(/\r?\n/))>=0){const l=buf.slice(0,i);buf=buf.slice(i+(buf[i]==='\r'?2:1));if(!l.startsWith('data:'))continue;try{const j=JSON.parse(l.slice(5));um=j.usageMetadata||um;txt+=((j.candidates||[])[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')}catch(e){}}
-      if(onp&&txt){const j=pjson(txt),k=j&&JSON.stringify(j);if(j&&k!==seen){seen=k;try{onp(j,Date.now()-t0)}catch(e){console.warn(e)}}}}
-    const out=full(txt);AI.last={m,ms:Date.now()-t0,st:200,at:Date.now()};if(um)aiUse('g',{i:um.promptTokenCount||0,o:(um.candidatesTokenCount||0)+(um.thoughtsTokenCount||0)});return out}
-  catch(e){/* 스트리밍이 안 되면 예전 방식(모델 바꿔 가며 다시 시도)으로 */const o=full(await this.gem(parts,'minimal'));try{onp&&onp(o,Date.now()-t0)}catch(x){}return o}
-  finally{clearTimeout(to);window.AIBUSY--}};
-const aiAudio=b=>({inline_data:{mime_type:'audio/wav',data:b}});
+  const saved=(S.cfg.geminiModel||'').trim(),pref=/^gemini-(1|2)\./.test(saved)?'':saved,t0=Date.now(),aud=parts.some(p=>p.inline_data);
+  const all=[...new Set([pref||store.get('gemok','')||'gemini-3.8-flash',store.get('gemok',''),GMF[0],GML[0],...GMF,...GML].filter(Boolean))],free=all.filter(m=>!AI.cooling(m));
+  if(!free.length&&AI.cm.length){aiUse('g',{q:1});throw aiQuotaErr(AI.cm.slice(-5),null)}
+  const Q=(free.length?free:all).slice();
+  /* 두 번째로 함께 묻는 모델은 답이 빠르고 한도가 넉넉한 Flash-Lite */
+  const li=Q.findIndex((m,x)=>x>0&&GML.includes(m));if(li>1)Q.splice(1,0,Q.splice(li,1)[0]);
+  window.AIBUSY=(window.AIBUSY||0)+1;
+  return await new Promise((res,rej)=>{
+    const L=new Set();let lead=null,over=false,first=null,net=0,seen='',hedge=0;const HEDGE=aud?9000:12000,NODATA=aud?32000:60000,STALL=12000;
+    const end=(f,v)=>{if(over)return;over=true;clearInterval(iv);document.removeEventListener('visibilitychange',vis);window.AIBUSY--;L.forEach(l=>{if(!l.fin)l.ac.abort()});AI.phase='';f(v)};
+    const fail=(l,e)=>{if(over||l.dead)return;l.dead=true;L.delete(l);if(lead===l){lead=null;seen=''}if(e&&(!first||e.quota))first=e;
+      if(L.size)return;const w=e&&e.net?700:0;if(e&&e.net&&++net>3)return end(rej,first||e);if(!Q.length)return end(rej,AI.allCooling()&&AI.cm.length?(aiUse('g',{q:1}),aiQuotaErr(AI.cm.slice(-5),first)):first||new Error('AI가 답을 주지 않았어요'));setTimeout(()=>{if(!over&&!L.size)start()},w)};
+    const start=()=>{const m=Q.shift();if(!m)return false;const l={m,t:Date.now(),last:Date.now(),ac:new AbortController(),txt:'',um:null};L.add(l);AI.st={m,t0:l.t,n:1};run(l).catch(e=>{
+        const nt=e.name==='AbortError'||e instanceof TypeError;if(nt&&!over&&!l.dead&&!e.kill)Q.unshift(l.m);AI.last={m:l.m,ms:Date.now()-l.t,st:0,why:e.name,at:Date.now()};
+        fail(l,nt?Object.assign(new Error(navigator.onLine===false?'인터넷에 연결되어 있지 않아요':'인터넷 연결이 끊겼어요'),{net:1}):e)});return true};
+    const run=async l=>{let lv=store.get('gemthink:'+l.m+':minimal','minimal'),r;
+      for(;;){const body=JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',...(lv?{thinkingConfig:{thinkingLevel:lv}}:{})}});
+        r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(l.m)}:streamGenerateContent?alt=sse`,{method:'POST',signal:l.ac.signal,headers:{'content-type':'application/json','x-goog-api-key':S.cfg.geminiKey},body});
+        if(r.ok)break;const t=await r.text().catch(()=>''),msg=(/"message"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(t)||[])[1]||('HTTP '+r.status);AI.last={m:l.m,ms:Date.now()-l.t,st:r.status,at:Date.now()};
+        /* 압축 녹음(FLAC)을 못 읽는다고 하면 원래 형식(WAV)으로 바꿔 다시 */
+        if(r.status===400&&/audio|mime|flac/i.test(msg)&&aud&&toWav(parts)){store.set('gh:noflac',1);continue}
+        if(r.status===400&&lv&&!/api key/i.test(msg)){lv=lv==='minimal'?'low':'';store.set('gemthink:'+l.m+':minimal',lv);continue}
+        if(r.status===429){AI.cool(l.m,t);throw Object.assign(new Error(l.m+': '+msg),{quota:1})}
+        const e=new Error(l.m+': '+msg);if((r.status===400||r.status===401||r.status===403)&&/api key|permission|denied/i.test(msg))Q.length=0;throw e}
+      if(!r.body||!r.body.getReader)l.txt=sse(l,await r.text());
+      else{const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {done,value}=await rd.read();if(done){if(buf)sse(l,buf+'\n');break}l.last=Date.now();buf+=dec.decode(value,{stream:true});const i=buf.lastIndexOf('\n');if(i<0)continue;sse(l,buf.slice(0,i+1));buf=buf.slice(i+1);
+          if(!lead&&l.txt.trim()&&!over){lead=l;L.forEach(o=>{if(o!==l){o.dead=true;L.delete(o);if(!Q.includes(o.m))Q.push(o.m);o.ac.abort()}})}
+          if(onp&&lead===l&&!over){const j=pjson(l.txt),k=j&&JSON.stringify(j);if(j&&k!==seen){seen=k;try{onp(j,Date.now()-t0)}catch(e){console.warn(e)}}}}}
+      l.fin=true;if(over||l.dead)return;let out;try{out=full(l.txt)}catch(e){throw new Error(l.m+': AI 답을 읽지 못했어요')}
+      if(!/lite/.test(l.m)&&l.m!==store.get('gemok',''))store.set('gemok',l.m);AI.last={m:l.m,ms:Date.now()-t0,st:200,at:Date.now()};const u=l.um;aiUse('g',{i:u&&u.promptTokenCount||0,o:u?(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0):0});end(res,out)};
+    const sse=(l,b)=>{for(const x of b.split(/\r?\n/)){if(!x.startsWith('data:'))continue;try{const j=JSON.parse(x.slice(5));l.um=j.usageMetadata||l.um;l.txt+=((j.candidates||[])[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')}catch(e){}}return l.txt};
+    let from=Date.now();
+    const tick=()=>{if(over)return;const n=Date.now();if(document.visibilityState==='hidden')return;
+      if(lead){if(n-lead.last>STALL){const l=lead;l.ac.abort();Q.push(l.m);fail(l,new Error('AI 답이 중간에 멈췄어요'))}return}
+      if(n-from>NODATA)return end(rej,Object.assign(new Error('AI가 제시간에 답하지 않았어요 (인터넷이 느리거나 AI가 붐벼요)'),{slow:1}));
+      const h=Math.floor((n-from)/HEDGE);if(h>hedge&&L.size<3){hedge=h;if(start())AI.phase='답이 늦어서 다른 AI에도 함께 물어보고 있어요'}};
+    /* iPhone은 앱을 나가 있는 동안 요청이 죽어요. 돌아오면 새로 보내요 */
+    let hid=0;const vis=()=>{if(document.visibilityState==='hidden'){hid=Date.now();return}if(!hid||Date.now()-hid<3000)return;hid=0;from=Date.now();hedge=0;const ms=[...L].map(l=>l.m);L.forEach(l=>{l.dead=true;l.ac.abort()});L.clear();lead=null;seen='';Q.unshift(...ms);start()};
+    document.addEventListener('visibilitychange',vis);const iv=setInterval(tick,500);AI.phase='AI 답을 기다리는 중';start()})};
+/* 녹음은 FLAC(소리 손실 없는 압축)으로 보내요: WAV보다 훨씬 작아서 느린 인터넷에서도 빨리 올라가요 */
+const PCMS=new Map(),aiAudio=b=>({inline_data:{mime_type:b.startsWith('ZkxhQ')?'audio/flac':'audio/wav',data:b}});
+function toWav(parts){let n=0;parts.forEach(p=>{const d=p.inline_data;if(d&&d.mime_type==='audio/flac'&&PCMS.has(d.data)){d.data=wavOf(PCMS.get(d.data));d.mime_type='audio/wav';n++}});return n}
+function b64Of(u){let bin='';for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(bin)}
+/* 앞뒤의 조용한 부분만 잘라요(0.4초씩 남겨요). 말 중간의 멈춤은 채점에 필요해서 그대로 둬요 */
+function trimPcm(x){const F=320,n=Math.floor(x.length/F);if(n<20)return x;const e=new Float32Array(n);let m=0;for(let i=0;i<n;i++){let s=0;for(let k=i*F;k<(i+1)*F;k++)s+=x[k]*x[k];e[i]=Math.sqrt(s/F);if(e[i]>m)m=e[i]}const th=Math.max(.002,m*.03);let a=0,b=n-1;while(a<n&&e[a]<th)a++;while(b>a&&e[b]<th)b--;if(a>=b)return x;a=Math.max(0,a-20);b=Math.min(n,b+21);return b-a<20?x:x.subarray(a*F,b*F)}
+function flacOf(x){const N=x.length,s=new Int32Array(N);for(let i=0;i<N;i++)s[i]=Math.max(-32768,Math.min(32767,Math.round(x[i]*32767)));
+  const out=new Uint8Array(N*4+40000);let o=0,acc=0,nb=0;const put=(v,n)=>{while(n>0){const t=Math.min(n,8-nb);acc=(acc<<t)|((v>>>(n-t))&((1<<t)-1));nb+=t;n-=t;if(nb===8){out[o++]=acc;acc=0;nb=0}}},ones=q=>{while(q>=16){put(0,16);q-=16}put(1,q+1)},al=()=>{if(nb)put(0,8-nb)};
+  const c8=(a,b)=>{let c=0;for(let i=a;i<b;i++){c^=out[i];for(let k=0;k<8;k++)c=c&128?((c<<1)^7)&255:(c<<1)&255}return c},T=flacOf.T||(flacOf.T=(()=>{const t=new Uint16Array(256);for(let i=0;i<256;i++){let c=i<<8;for(let k=0;k<8;k++)c=c&32768?((c<<1)^0x8005)&65535:(c<<1)&65535;t[i]=c}return t})()),c16=(a,b)=>{let c=0;for(let i=a;i<b;i++)c=((c<<8)&65535)^T[(c>>8)^out[i]];return c};
+  const BS=4096;[0x66,0x4C,0x61,0x43].forEach(b=>put(b,8));put(0x80,8);put(34,24);put(BS,16);put(BS,16);put(0,24);put(0,24);put(16000,20);put(0,3);put(15,5);put(0,4);put(N>>>0,32);for(let i=0;i<16;i++)put(0,8);
+  let fn=0;for(let p=0;p<N;p+=BS,fn++){const n=Math.min(BS,N-p),f0=o;put(0xFFF8,16);put(n===BS?12:7,4);put(5,4);put(0,4);put(4,3);put(0,1);
+    if(fn<128)put(fn,8);else if(fn<2048){put(0xC0|fn>>6,8);put(0x80|fn&63,8)}else{put(0xE0|fn>>12,8);put(0x80|fn>>6&63,8);put(0x80|fn&63,8)}
+    if(n!==BS)put(n-1,16);put(c8(f0,o),8);
+    let d=s.slice(p,p+n),best=d,bo=0,bs=Infinity;for(let r=0;r<=4&&r<n;r++){if(r){const q=new Int32Array(n);for(let i=r;i<n;i++)q[i]=d[i]-d[i-1];d=q}let t=0;for(let i=4;i<n;i++)t+=Math.abs(d[i]);if(t<bs){bs=t;bo=r;best=d}}
+    put(0,1);put(8|bo,6);put(0,1);for(let i=0;i<bo;i++)put(s[p+i]&65535,16);
+    const po=n===BS?3:0,ps=n>>po;put(0,2);put(po,4);for(let g=0;g<1<<po;g++){const a=g?g*ps:bo,b=(g+1)*ps;let sum=0;for(let i=a;i<b;i++){const v=best[i];sum+=v<0?-2*v-1:2*v}const mean=sum/Math.max(1,b-a);let k=0;while(k<14&&mean>(1<<k)*1.45)k++;put(k,4);for(let i=a;i<b;i++){const v=best[i],u=v<0?-2*v-1:2*v;ones(u>>>k);if(k)put(u&((1<<k)-1),k)}
+      if(o>out.length-20000)throw new Error('flac size')}
+    al();put(c16(f0,o),16)}
+  return b64Of(out.subarray(0,o))}
 /* 공식 채점표의 상한선: 후한 점수를 막아 실제 시험에 가깝게 맞춰요 */
 const scChip=(v,ok,no,mid)=>`<span class="scc ${v>=2?'ok':v===1?'mid':'no'}">${v>=2?'✓':v===1?'△':'✕'} ${esc(v>=2?ok:v===1?(mid||ok):no)}</span>`;
 function t2Chk(j){if(!j||j.content_ok==null&&j.sentences_ok==null)return '';return `<p class="scchk">${j.off_topic==null?'':scChip(j.off_topic?0:2,'질문에 답했어요','질문에서 벗어났어요')}${j.content_ok==null?'':scChip(+j.content_ok,'내용이 타당해요','내용이 답을 뒷받침하지 못해요','내용이 일부만 맞아요')}${j.sentences_ok==null?'':scChip(+j.sentences_ok,'문장이 완성돼요','문장이 끊겨요','문장이 일부 끊겨요')}</p>`}
@@ -4198,10 +4249,12 @@ const PREG=new WeakMap();let PREW=Promise.resolve();
 function preWav(x){let o=PREG.get(x);if(!o)PREG.set(x,o={});if(!o.w){o.w=PREW.catch(()=>{}).then(async()=>{for(let t=0;;t++){try{return await wavB64(x.r.buf?{buf:x.r.buf}:x.r.blob)}catch(e){if(t)throw e;await new Promise(r=>setTimeout(r,300))}}});PREW=o.w.catch(()=>{});o.w.catch(()=>{o.w=null})}return o.w}
 function gradeT2(x,onp,fresh){let o=PREG.get(x);if(!o)PREG.set(x,o={});if(fresh)o.p=null;if(onp){o.on=onp;if(o.p&&o.part)onp(o.part)}
   if(!o.p){o.part=null;o.p=preWav(x).then(b=>AI.stream([{text:interviewPrompt(x.q,{text:'(attached as AUDIO)',dur:x.r.dur,speakSecs:x.r.speakSecs},1)},aiAudio(b)],j=>{o.part=j;o.on&&o.on(j)}));o.p.catch(()=>{o.p=null})}return o.p}
+/* Task 1은 4문장씩 묶어요. 앞 4문장은 시험을 보는 동안 미리 채점해서, 끝났을 때 기다릴 것이 적어요 */
+const t1Groups=xs=>{const G=[];for(let i=0;i<xs.length;i+=4)G.push(xs.slice(i,i+4));return G};
 function gradeT1(xs,onp,fresh){const k=xs[0];let o=PREG.get(k);if(!o)PREG.set(k,o={});const id=xs.length;if(fresh||o.n!==id)o.b=null;if(onp){o.onb=onp;if(o.b&&o.partb)onp(o.partb)}
   if(!o.b){o.n=id;o.partb=null;o.b=(async()=>{const W=[];for(const x of xs)W.push(await preWav(x));const parts=[{text:repeatBatchPrompt(xs.map(x=>x.ref))}];W.forEach((b,i)=>parts.push({text:`[clip ${i+1}]`},aiAudio(b)));return AI.stream(parts,j=>{if(Array.isArray(j)){o.partb=j;o.onb&&o.onb(j)}})})();o.b.catch(()=>{o.b=null})}return o.b}
 function preOK(x){return AI.audioOK()&&x.r&&!x.r.noMic&&x.r.blob&&(x.r.peak||0)>=0.06}
-AI.jsonAudioMany=async function(prompt,b64s){const parts=[{text:prompt}];b64s.forEach((b,i)=>{parts.push({text:`[clip ${i+1}]`});parts.push({inline_data:{mime_type:'audio/wav',data:b}})});
+AI.jsonAudioMany=async function(prompt,b64s){const parts=[{text:prompt}];b64s.forEach((b,i)=>{parts.push({text:`[clip ${i+1}]`});parts.push(aiAudio(b))});
   const t=await this.gem(parts,'minimal');const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1))};
 function repeatBatchPrompt(refs){
   return `You are an expert TOEFL iBT (2026 format) Speaking rater. Attached are ${refs.length} audio clips, each a candidate's response to a separate "Listen and Repeat" item. Clip i is preceded by the text marker [clip i].
@@ -4214,17 +4267,19 @@ For EACH clip, listen to the AUDIO and do four things.
 4) "meaning": compare with the sentence to repeat. 2 = the same message; different words, synonyms or word order are fine if a listener gets the same information. 1 = most ideas are there but one important detail is missing, wrong or reversed (who, what, where, when, how many, not). 0 = the main message is lost. Judge meaning by sense, NOT by how many words match.
 Reply with ONLY a JSON array, one object per clip, in order: [{"i":1,"transcript":"...","clear":<0|1|2>,"complete":<true|false>,"meaning":<0|1|2>,"note":"<one short tip in ${LANGNAME[S.cfg.fbLang]||LANGNAME.ko} about pronunciation, the missed word or the changed meaning; empty string if perfect>"}, ...]`;
 }
-async function wavB64(blob){   // recording → 16 kHz mono 16-bit WAV (base64) for Gemini
+async function wavB64(blob){   // recording → 16 kHz mono 16-bit FLAC (or WAV), base64, for Gemini
   let ab;try{ab=blob.buf||await blob.arrayBuffer()}catch(e){throw new Error('녹음 파일을 읽을 수 없어요 (기기에서 지워졌거나 손상됐어요)')}
   let b;try{b=await actx().decodeAudioData(ab)}catch(e){throw new Error('녹음을 해독할 수 없어요 ('+((e&&e.message)||e||'decode')+')')}
   const n=Math.max(1,Math.round(b.duration*16000)),oc=new OfflineAudioContext(1,n,16000),s=oc.createBufferSource();s.buffer=b;s.connect(oc.destination);s.start();
-  const x=(await oc.startRendering()).getChannelData(0),buf=new ArrayBuffer(44+x.length*2),v=new DataView(buf);
+  const x=trimPcm((await oc.startRendering()).getChannelData(0));
+  if(!store.get('gh:noflac',0))try{const f=flacOf(x);PCMS.set(f,x.slice());while(PCMS.size>16)PCMS.delete(PCMS.keys().next().value);return f}catch(e){console.warn('flac',e)}
+  return wavOf(x)}
+function wavOf(x){const buf=new ArrayBuffer(44+x.length*2),v=new DataView(buf);
   const W=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
   W(0,'RIFF');v.setUint32(4,36+x.length*2,true);W(8,'WAVE');W(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
   v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);W(36,'data');v.setUint32(40,x.length*2,true);
   for(let i=0;i<x.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);
-  const u=new Uint8Array(buf);let bin='';for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(bin);
-}
+  return b64Of(new Uint8Array(buf))}
 function repeatAudioPrompt(ref){
   return `You are an expert TOEFL iBT (2026 format) Speaking rater. The attached audio is a candidate's response to a "Listen and Repeat" item.
 The candidate had to repeat this sentence exactly: "${ref}"
@@ -4253,8 +4308,9 @@ Reply with ONLY a JSON array, one object per item in order: [{"score": <0-5>, "n
 /* Task 2 automatic estimate (no AI): length, connectors, topic overlap, variety — content-based only */
 const CONN=['because','so','for example','for instance','also','however','but','first','second','finally','in addition','that is why','such as','i think','i believe','in my opinion','on the other hand','moreover','besides','since','therefore','while','although','another','personally','overall'];
 /* 기기 안 채점: Whisper로 받아쓰고 Task 1은 원문과 비교, Task 2는 길이·연결어·질문 관련성으로 추정해요 */
+let WHQ=Promise.resolve();const whOf=x=>{if(!x._wt){const go=async()=>x.sc&&x.sc.ai&&x.sc.score!=null?'':WH.transcribe(x.r.blob);const t=x._wt=WHQ.then(go,go);WHQ=t.catch(()=>{});t.catch(()=>{x._wt=null})}return x._wt};
 async function localGrade(x){
-  if(!x.r.text||x.r.engine!=='whisper'){const t=await Promise.race([WH.transcribe(x.r.blob),new Promise((_,j)=>setTimeout(()=>j(new Error('시간이 너무 오래 걸려요')),180000))]);x.r.text=t;x.r.engine='whisper';x.r.conf=null}
+  if(!x.r.text||x.r.engine!=='whisper'){const t=await Promise.race([whOf(x),new Promise((_,j)=>setTimeout(()=>j(new Error('시간이 너무 오래 걸려요')),180000))]);x.r.text=t;x.r.engine='whisper';x.r.conf=null}
   if(x.task===1){const o=scoreRepeat(x.ref,x.r);o.rule=o.score;x.sc=o;return x.sc}
   const o=estimateInterview(x.q,x.r),W=o.words||0,cap=W<20?1:W<40?2:W<58?3:W<72?4:5;o.score=Math.min(o.score,cap);const im=[];
   if(W<72)im.push(`지금 ${W}단어예요. 이유 뒤에 내 이야기를 한두 문장 더 붙여 85단어 가까이 늘려 보세요.`);
@@ -4403,7 +4459,7 @@ function errCat(o){
 }
 function saveErrors(items){
   const E=store.get('errs',[]);const d=new Date().toISOString().slice(0,10);
-  items.forEach(x=>{if(x.sc.score==null||x.sc.score===5)return;const by={};let ri=0;
+  items.forEach(x=>{if(x.sc.score==null||x.sc.score===5||!norm(x.r.text).length)return;const by={};let ri=0;
     (x.sc.ops||[]).forEach(o=>{if(o[0]==='ins')return;if(o[0]==='miss'||o[0]==='sub'){const c=errCat(o);(by[c]=by[c]||{ws:[],ix:[]});by[c].ws.push(o[1]);by[c].ix.push(ri)}ri++});
     for(const [c,v] of Object.entries(by))E.unshift({c,ws:v.ws,ix:v.ix,ref:x.ref,said:x.r.text||'',d,src:'T1'})});
   store.set('errs',E.slice(0,500));
@@ -4462,7 +4518,7 @@ function analyzeT1(items){
 }
 function saveWordStats(items){
   const ws=store.get('wstats',{});
-  items.forEach(x=>x.sc.ops.forEach(o=>{const w=o[1]||o[2];if(!w||o[0]==='ins')return;const e=ws[w]=ws[w]||{miss:0,seen:0};e.seen++;if(o[0]!=='ok')e.miss++}));
+  items.filter(x=>norm(x.r.text).length).forEach(x=>x.sc.ops.forEach(o=>{const w=o[1]||o[2];if(!w||o[0]==='ins')return;const e=ws[w]=ws[w]||{miss:0,seen:0};e.seen++;if(o[0]!=='ok')e.miss++}));
   store.set('wstats',ws);
 }
 
@@ -4683,11 +4739,16 @@ function route(){
   else if(h==='history')renderHistory();
   else if(h==='settings')renderSettings();
   else renderDash();
+  pendBar();
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('tr.hrow[data-ts]');if(r&&!r.hasAttribute('onclick')&&!r.dataset.d&&!/^#(w|rd|rb|ls)(-|$)/.test(location.hash))location.hash='r-'+r.dataset.ts});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr.hrow[data-ts]')&&!e.target.hasAttribute('onclick')&&!/^#(w|rd|rb|ls)(-|$)/.test(location.hash))location.hash='r-'+e.target.dataset.ts});
+/* 채점이 끝나기 전에 닫은 시험: 홈·스피킹 메인·기록 화면 맨 위에서 이어서 채점할 수 있어요 */
+function pendBar(){const P=store.get('gh:pend',null),h=location.hash.slice(1)||'home',old=$('.pendbar');if(!P||!P.ts||RUN.active||document.body.classList.contains('testing')||AIJOB.running&&AIJOB.id===P.ts||S.hist.some(x=>x.ts===P.ts)||!(h==='home'||h==='history'||h==='results'||view.querySelector('.dash'))){old&&old.remove();return}
+  if(old||!view.children.length)return;view.insertAdjacentHTML('afterbegin',`<a class="rlvret pendbar" href="#r-${P.ts}">채점이 안 끝난 시험이 있어요 <span class="small">${esc(P.t)} · 누르면 이어서 채점해요</span></a>`)}
+addEventListener('hashchange',()=>setTimeout(pendBar,400));[3000,7000,15000].forEach(t=>setTimeout(()=>{try{pendBar()}catch(e){}},t));
 function lightbox(src,name){name=name||'교재 페이지';const l=el(`<div class="lightbox" role="dialog" aria-label="${name} 크게 보기"><img src="${src}" alt="${name}"${name==='장면 그림'?' style="background:#fff;border-radius:8px"':''}></div>`);
   const close=()=>{l.remove();document.removeEventListener('keydown',k,true)};const k=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
   l.onclick=close;document.addEventListener('keydown',k,true);document.body.appendChild(l)}
@@ -5589,10 +5650,10 @@ async function runT1(set,buf){
     await wait(500);cue('listen');await playChk(buf,it.start,it.end);cue('');
     await wait(S.cfg.gapT1*1000);await beep();chk();
     const r=await respond(it.window);
-    const x1={task:1,set,idx:set.idxMap?set.idxMap[i]:i,ref:it.text,start:it.start,end:it.end,r,sc:scoreRepeat(it.text,r)};RES.push(x1);queueWhisper(x1);if(preOK(x1))preWav(x1);
+    const x1={task:1,set,idx:set.idxMap?set.idxMap[i]:i,ref:it.text,start:it.start,end:it.end,r,sc:scoreRepeat(it.text,r)};RES.push(x1);queueWhisper(x1);if(preOK(x1)){preWav(x1).catch(()=>{});const A=RES.filter(x=>x.task===1&&preOK(x));if(A.length%4===0)gradeT1(A.slice(-4)).catch(()=>{})}
     await wait(700);
   }
-  {const L=RES.filter(x=>x.task===1&&x.set===set&&preOK(x));if(L.length&&L.length===RES.filter(x=>x.task===1&&preOK(x)).length)gradeT1(L).catch(()=>{})}
+  if(CUR.sets&&CUR.sets.filter(z=>z.task===1).pop()===set)t1Groups(RES.filter(x=>x.task===1&&preOK(x))).forEach(g=>gradeT1(g).catch(()=>{}));
 }
 async function runT2(set,buf){
   const itx=t2Intro(set);qScreen({task:2,qn:0,img:set.introImg||null,svg:itx||!set.introImg?ivOf(set):'',text:itx});setQ(0);
@@ -5627,11 +5688,13 @@ async function startTest(sets,title){
     await wait(1200);
   }catch(e){
     if(!(e instanceof Abort)){console.error(e);toast('문제가 생겨 시험을 멈췄어요: '+e.message,5000)}
-  }finally{RUN.active=false;stopPlay();ASR.stop()}
+  }finally{RUN.active=false;stopPlay();ASR.stop();micOff()}
   if(RUN.exit!=='home'&&RES.length){try{RUN.aborted=false;await awaitTranscripts()}catch(e){console.error(e)}}
   leaveTest();
   if(RUN.exit==='home'||!RES.length){route();return}
-  go('results',{sets,title,partial:RUN.exit==='score'});
+  /* 채점이 끝나기 전에 앱을 닫아도 녹음이 남게, 결과를 열기 전에 먼저 저장해요 */
+  RES._rid=Date.now();const cx={sets,title,partial:RUN.exit==='score'};if(!cx.partial&&RES.some(x=>!x.r.noMic&&x.r.blob)){try{await RDB.put(RES._rid,await packResult(cx,RES));store.set('gh:pend',{ts:RES._rid,t:title})}catch(e){}}
+  go('results',cx);
 }
 
 /* ============================================================
@@ -5662,7 +5725,7 @@ async function openSaved(id){try{
   if(!v.items||!v.items.length){view.innerHTML='<div class="empty">이 기록의 문항 내용이 비어 있어요. 점수 요약만 기록 목록에 남아 있어요.</div>';return}
   const setOf=id=>SETS.find(s=>s.id===id);
   RES=v.items.map(it=>({task:it.task,set:setOf(it.setId),setId:it.setId,idx:it.idx,ref:it.ref,start:it.start,end:it.end,q:it.q,r:{...it.r,blob:it.buf?new Blob([it.buf],{type:it.btype||'audio/mp4'}):it.blob,buf:it.buf||null,btype:it.btype||''},sc:it.sc}));
-  RES._hi=S.hist.findIndex(h=>h.ts===id);if(RES._hi<0)RES._hi=null;RES._aiDone=1;RES._rid=id;RES._review=true;
+  RES._hi=S.hist.findIndex(h=>h.ts===id);if(RES._hi<0)RES._hi=null;RES._rid=id;const fresh=RES._hi==null&&(store.get('gh:pend',null)||{}).ts===id;RES._aiDone=!fresh;RES._review=!fresh;   /* 채점이 안 끝난 시험이면 열자마자 이어서 채점해요 */
   const sets=v.sets.map(s=>{const b=setOf(s.id);return s.retry?Object.assign({},b,{retry:true,idxMap:s.idxMap}):b});
   renderResults({sets,title:v.title,partial:v.partial,ts:id});
 }catch(e){console.error(e);view.innerHTML=`<div class="empty">결과를 여는 중 문제가 생겼어요.<br><span class="small muted">${esc(e.message)}</span></div>`}}
@@ -5724,13 +5787,13 @@ function renderResults(ctx){
     </div>
   </div>
   <section class="section"><h2>문항별 평가</h2>
-    <div class="panel coach" id="redpen"></div>
     <div class="tabs" role="tablist">
       ${t1.length?`<button class="tab" data-t="t1" aria-selected="${resTab==='t1'}">Task 1 (${t1.length})</button>`:''}
       ${t2.length?`<button class="tab" data-t="t2" aria-selected="${resTab==='t2'}">Task 2 (${t2.length})</button>`:''}
     </div>
     <div id="rbody"></div>
   </section>
+  <section class="section" id="coachsec" hidden><h2>자주 틀리는 점</h2><div class="panel coach" id="redpen"></div></section>
   <section class="section"><h2>점수 추이</h2><div class="panel ph wide"><div id="trend"></div></div></section>
   <p class="disclaim">실제 성적표에는 Speaking 밴드(1–6, 0.5 단위)만 나와요. 채점은 문항마다 0–5점이고, Task별 점수는 연습용 원점수예요. 원점수→밴드 환산은 ETS가 공개하지 않아 비례 추정이에요.</p>`;
   $('#home').onclick=()=>review?go('history'):route();
@@ -5743,7 +5806,7 @@ function renderResults(ctx){
   function aiBar(state,prog){
     const b=$('#aibar');if(!b)return;
     if(!AI.ready()){b.innerHTML=`<span class="small">${t2.length?'Task 2는 <b>자동 추정</b> 점수예요. ':''}설정에서 <b>Gemini API 키</b>를 넣으면 AI가 녹음을 직접 듣고 ETS 기준으로 채점해요.</span> <button class="btn sm" id="gocfg">AI 채점 켜기</button>`;$('#gocfg').onclick=()=>go('settings');return}
-    clearInterval(AIJOB.tick);if(state==='run'){const draw=()=>{const bb=$('#aibar');if(!bb||!AIJOB.running){clearInterval(AIJOB.tick);return}bb.innerHTML=aiProgHTML(AI.name()+' AI가 '+(AI.audioOK()?'녹음을 듣고 ':'')+'채점하는 중',AIJOB.prog,AIJOB.t0)};draw();AIJOB.tick=setInterval(draw,1000);return}
+    clearInterval(AIJOB.tick);if(state==='run'){const draw=()=>{const bb=$('#aibar');if(!bb||!AIJOB.running){clearInterval(AIJOB.tick);return}const dev=/기기에서/.test(AIJOB.prog);bb.innerHTML=aiProgHTML(dev?'AI 답이 없어서 기기에서 채점하는 중':AI.name()+' AI가 '+(AI.audioOK()?'녹음을 듣고 ':'')+'채점하는 중',AIJOB.prog,AIJOB.t0,true,dev?'':AI.phase)};draw();AIJOB.tick=setInterval(draw,1000);return}
     b.innerHTML=state==='run'?'':state==='err'?`<span class="small" style="color:var(--bad)">AI 채점 실패: ${esc(aiErr)}</span> <button class="btn sm" id="aire">다시 시도</button>${aiRaw?`<details class="airaw"><summary>자세한 오류</summary><pre>${esc(aiRaw)}</pre></details>`:''}`:state==='local'?`<span class="small"><b>✓ 기기에서 채점했어요</b><br><span class="muted">AI가 채점하지 못한 문항은 기기 안에서 받아쓰고 채점했어요. 이유: ${esc(aiErr)}</span></span> <button class="btn sm" id="aire">AI로 다시 채점</button>${aiRaw?`<details class="airaw"><summary>자세한 오류</summary><pre>${esc(aiRaw)}</pre></details>`:''}`:state==='done'?`<span class="small">✓ ${AI.name()} AI 채점</span> <button class="btn sm quiet" id="aire">다시 채점</button>`:`<button class="btn primary sm" id="aire">${AI.name()} AI로 채점하기</button>`;
     $('#aire')?.addEventListener('click',runAI);
   }
@@ -5775,13 +5838,15 @@ function renderResults(ctx){
         const put1=(x,j)=>{if(j.transcript!=null){x.r.text=j.transcript;x.r.engine='gemini'}const loc=scoreRepeat(x.ref,x.r),v=t1Score(loc,j,clamp(j.score??3));x.sc=Object.assign(loc,{rule:loc.score,score:v,ai:AI.name(),aiNote:j.note||'',mean2:j.meaning==null?null:+j.meaning,comp:j.complete==null?null:!!j.complete,fail:false,self:false})};
         const put2=(x,j,fin)=>{if(j.transcript){x.r.text=j.transcript;x.r.engine='gemini'}const g=capSpeak(Object.assign({},j),j.transcript?norm(j.transcript).length:null);g.ai=AI.name();g.part=!fin;x.sc=g;if(fin)saveGrammar(x)};
         const jobs=[];
-        if(L1.length&&(force||!(AI.allCooling()||navigator.onLine===false)))jobs.push((async()=>{const on=arr=>{L1.forEach((x,i)=>{const j=arr.find(a=>+a.i===i+1);if(j&&j.clear!=null&&!seen.has(x)){put1(x,j);mark(x)}})};
-          try{const arr=await gradeT1(L1,on,again);L1.forEach((x,i)=>{const j=(Array.isArray(arr)?arr:[]).find(a=>+a.i===i+1)||(Array.isArray(arr)?arr[i]:null);if(j)put1(x,j);mark(x)});refresh('run',`${done} / ${total}`);persist()}
-          catch(e){/* 묶음이 실패하면 하나씩 (한도 때문이면 더 보내지 않아요) */for(const x of L1){if(seen.has(x))continue;if(e.quota||AI.allCooling()||navigator.onLine===false){bad(x,e);mark(x,1);continue}try{put1(x,await AI.stream([{text:repeatBatchPrompt([x.ref])},{text:'[clip 1]'},aiAudio(await preWav(x))]).then(a=>Array.isArray(a)?a[0]:a))}catch(e2){bad(x,e2)}mark(x,1)}}})());
+        if(L1.length&&(force||!(AI.allCooling()||navigator.onLine===false)))t1Groups(L1).forEach(g=>jobs.push((async()=>{const on=arr=>{g.forEach((x,i)=>{const j=arr.find(a=>+a.i===i+1);if(j&&j.clear!=null&&!seen.has(x)){put1(x,j);mark(x)}})};
+          try{const arr=await gradeT1(g,on,again);g.forEach((x,i)=>{const j=(Array.isArray(arr)?arr:[]).find(a=>+a.i===i+1)||(Array.isArray(arr)?arr[i]:null);if(j)put1(x,j);mark(x)});refresh('run',`${done} / ${total}`);persist()}
+          catch(e){g.forEach(x=>{if(!seen.has(x)){bad(x,e);mark(x,1)}})}})()));   /* 못 받은 문항은 아래에서 기기로 채점해요 */
         const skipAI=!force&&(AI.allCooling()||navigator.onLine===false);if(skipAI){const e=new Error(navigator.onLine===false?'인터넷에 연결되어 있지 않아요':'AI 무료 사용량이 잠시 다 찼어요');AIJOB.err=e;jobs.length=0;use.forEach(x=>{if(!aiOk(x))bad(x,e)})}
         else L2.forEach(x=>jobs.push((async()=>{try{const j=await gradeT2(x,p=>{if(p.score!=null&&p.summary){put2(x,p);mark(x)}},again);put2(x,j,1)}catch(e){bad(x,e)}mark(x,1)})()));
         RES._graded=true;
-        await Promise.all(jobs);
+        /* 14초가 지나도 점수가 하나도 없으면 기기 받아쓰기를 뒤에서 미리 시작해요. AI가 끝내 답이 없을 때 바로 이어서 채점돼요 */
+        const early=setTimeout(()=>{if(!seen.size&&WH.usable())use.forEach(x=>{if(!aiOk(x))whOf(x).catch(()=>{})})},14000);
+        await Promise.all(jobs);clearTimeout(early);
         /* AI가 못 채점한 문항은 기기 안에서 받아쓰고 채점해요. 점수가 비는 일이 없게 */
         const rest=use.filter(x=>!aiOk(x));if(rest.length){const why=AIJOB.err&&AIJOB.err.message||rest[0].sc&&(rest[0].sc.aiNote||rest[0].sc.summary)||'';let k=0;
           for(const x of rest){setProg(`기기에서 채점 ${k} / ${rest.length}`);try{await localGrade(x)}catch(e){console.warn('local grade',e)}k++;refresh('run',`기기에서 채점 ${k} / ${rest.length}`);persist()}
@@ -5805,36 +5870,40 @@ function renderResults(ctx){
   }
   /* ---- red pen ---- */
   function paintRedpen(){
-    const host=$('#redpen');const wrong1=t1.filter(x=>x.sc.score!=null&&x.sc.score<5).sort((a,b)=>a.sc.score-b.sc.score);
+    const host=$('#redpen'),sec=$('#coachsec');
+    /* 채점이 끝난 문항만 세요. 아직 받아쓰지 못한 녹음을 '모두 빠뜨림'으로 세면 엉뚱한 숫자가 나와요 */
+    const T1=t1.filter(x=>x.sc.score!=null&&norm(x.r.text).length),T2=t2.filter(x=>x.sc&&x.sc.score!=null&&norm(x.r.text).length);
+    if(AIJOB.running&&AIJOB.res===RES||!T1.length&&!T2.length){sec.hidden=true;return}
+    const wrong1=t1.filter(x=>x.sc.score!=null&&x.sc.score<5).sort((a,b)=>a.sc.score-b.sc.score);
     const fixes2=t2.flatMap((x,k)=>(x.sc&&x.sc.grammar_fixes||[]).map(g=>({...g,qn:t1.length+k+1})));
     const actions=[];
     // what to improve (priority order)
-    const cc={};t1.forEach(x=>{for(const [k,ws] of Object.entries(catsOf(x)))cc[k]=(cc[k]||0)+ws.length});
+    const cc={};T1.forEach(x=>{for(const [k,ws] of Object.entries(catsOf(x)))cc[k]=(cc[k]||0)+ws.length});
     t2.forEach(x=>(x.sc&&x.sc.grammar_fixes||[]).forEach(g=>{const k=ECAT[g.category]?g.category:'collocation';cc[k]=(cc[k]||0)+1}));
     Object.entries(cc).sort((a,b)=>b[1]-a[1]).slice(0,2).forEach(([k,n])=>actions.push({t:`${ECAT[k].t} — 이번에 ${n}번`,d:ECAT[k].tip}));
     const lat=t1.map(x=>x.r.latency).filter(v=>v!=null);if(lat.length&&lat.reduce((a,b)=>a+b,0)/lat.length>2.5)actions.push({t:'삐 소리 뒤에 바로 시작하기',d:`평균 ${(lat.reduce((a,b)=>a+b,0)/lat.length).toFixed(1)}초 뒤에 말을 시작했어요. 들은 문장이 사라지기 전에 바로 따라 하세요.`});
-    if(t2.length){const W=t2.map(x=>norm(x.r.text).length),aw=Math.round(W.reduce((a,b)=>a+b,0)/W.length);
+    if(T2.length){const W=T2.map(x=>norm(x.r.text).length),aw=Math.round(W.reduce((a,b)=>a+b,0)/W.length);
       if(aw<75)actions.push({t:'Task 2 답변을 더 길게',d:`평균 ${aw}단어였어요. "의견 → 이유 → 예시(내 경험) → 마무리" 순서로 45초를 채우면 85단어 이상이 돼요.`});
       t2.forEach(x=>(x.sc&&x.sc.improvements||[]).slice(0,1).forEach(i=>{if(actions.length<5&&!actions.some(a=>a.d===i))actions.push({t:`Task 2 · Q${pad2(t1.length+t2.indexOf(x)+1)}`,d:i})}))}
     // repeated patterns (across all attempts)
     const E=store.get('errs',[]).filter(e=>ECAT[e.c]),tot={};E.forEach(e=>tot[e.c]=(tot[e.c]||0)+Math.max(1,e.ws.length));
     const rep=Object.keys(cc).filter(k=>(tot[k]||0)>cc[k]).sort((a,b)=>tot[b]-tot[a]).slice(0,3).map(k=>{
       const ex=E.find(e=>e.c===k&&!t1.some(x=>x.ref===e.ref));return {k,n:tot[k],now:cc[k],ex}});
-    const ws=store.get('wstats',{}),missedNow=new Set(t1.flatMap(x=>(x.sc.ops||[]).filter(o=>o[0]!=='ok'&&o[0]!=='ins').map(o=>o[1])));
+    const ws=store.get('wstats',{}),missedNow=new Set(T1.flatMap(x=>(x.sc.ops||[]).filter(o=>o[0]!=='ok'&&o[0]!=='ins').map(o=>o[1])));
     const repWords=[...missedNow].filter(w=>ws[w]&&ws[w].miss>=2).sort((a,b)=>ws[b].miss-ws[a].miss).slice(0,8);
     const hasT2fix=fixes2.length>0;
-    if(!actions.length&&!rep.length&&!repWords.length&&!wrong1.length&&!hasT2fix){host.hidden=true;return}
-    host.hidden=false;
+    if(!actions.length&&!rep.length&&!repWords.length&&!wrong1.length&&!hasT2fix){sec.hidden=true;return}
+    sec.hidden=false;
     host.innerHTML=`<div class="coach-g">
-      <div><h3>이렇게 고쳐 봐요</h3>
+      <div><h3>이번 시험에서 고칠 점</h3>
         ${actions.length?`<ol class="rp-act">${actions.slice(0,4).map(a=>`<li><b>${esc(a.t)}</b><span>${esc(a.d)}</span></li>`).join('')}</ol>`:'<p class="small">특별히 고칠 점이 없어요. 다른 세트로 실전 감각을 유지하세요.</p>'}
         ${wrong1.length?`<button class="btn primary sm" id="retry">틀린 문장만 다시 연습 (${wrong1.length})</button>`:''}</div>
-      <div><h3>또 틀렸어요 <span class="muted small">지난 시험들과 비교</span></h3>
+      <div><h3>지난 시험에서도 틀린 것</h3>
         ${rep.length?rep.map(r=>`<div class="rp-item"><div class="rp-q"><b>${esc(ECAT[r.k].t)}</b><span class="small muted">지금까지 ${r.n}번 · 이번 ${r.now}번</span></div>
           ${r.ex?(r.ex.src==='T2'?`<p class="rp-gf"><s>${esc(r.ex.said)}</s><br><ins>${esc(r.ex.ref)}</ins></p>`:`<p class="rp-sent small">${markSentence(r.ex.ref,r.ex.ws,r.ex.ix)}</p>`):''}<p class="small muted" style="margin:0">${esc(ECAT[r.k].tip)}</p></div>`).join(''):'<p class="small muted">아직 반복되는 실수 패턴이 없어요. 시험이 쌓이면 여기에 모여요.</p>'}
         ${repWords.length?`<p class="small" style="margin-top:8px">또 놓친 단어: ${repWords.map(w=>`<span class="chip">${esc(w)} <span class="muted mono">${ws[w].miss}회</span></span>`).join(' ')}</p>`:''}
         <a class="small" href="#history">전체 오답 노트 보기 →</a></div></div>
-      ${t1.some(x=>x.sc.fail)?'<p class="small" style="color:var(--warn);margin:10px 0 0">받아쓰기가 안 된 문항이 있어요. 아래 문항을 열어 녹음을 듣고 점수를 골라 주세요.</p>':''}`;
+      ${t1.some(x=>x.sc.fail)?'<p class="small" style="color:var(--warn);margin:10px 0 0">받아쓰기가 안 된 문항이 있어요. 위의 문항을 열어 녹음을 듣고 점수를 골라 주세요.</p>':''}`;
     $('#retry')?.addEventListener('click',()=>retryWrong(wrong1));
   }
   /* ---- per-question detail (accordion) ---- */
@@ -5880,6 +5949,7 @@ function renderResults(ctx){
     if($('#s1')){$('#s1').textContent=`${a} / ${sc1.length*5}${pend1?' · 미채점 '+pend1:''}`;$('#b1').style.width=(sc1.length?a/(sc1.length*5)*100:0)+'%'}
     if($('#s2')){$('#s2').textContent=`${b} / ${sc2.length*5}`;$('#b2').style.width=(sc2.length?b/(sc2.length*5)*100:0)+'%'}
     const max=sc1.length*5+sc2.length*5,raw=a+b;
+    if(!RES.some(x=>(!x.sc||x.sc.score==null)&&!x.r.noMic)&&!(AIJOB.running&&AIJOB.res===RES)&&(store.get('gh:pend',null)||{}).ts===(ctx.ts||RES._rid))store.set('gh:pend',null);
     paintRedpen();
     if(!max)return;
     const bd=band(raw,max),v=verdict(bd,sc1.length?a/(sc1.length*5):null,sc2.length?b/(sc2.length*5):null);
@@ -5888,7 +5958,7 @@ function renderResults(ctx){
     $('#vhead').textContent=v.head;$('#vlever').textContent=v.lever;
     $('#cefr').innerHTML=`원점수 ${raw}/${max} · 0–30 환산 약 ${scaled(raw,max)} · CEFR ${CEFR(bd)}${prev?` · 지난 시험 대비 <b>${bd>=prev.band?'+':''}${(bd-prev.band).toFixed(1)}</b>`:''}`;
     if(!partial&&!pend1){
-      const ts=ctx.ts||(RES._hi!=null&&S.hist[RES._hi]?.ts)||Date.now();
+      const ts=ctx.ts||(RES._hi!=null&&S.hist[RES._hi]?.ts)||RES._rid||Date.now();
       const rec={ts,date:new Date(ts).toLocaleString('ko-KR'),title,raw,max,band:bd,t1:t1.length?{raw:a,max:sc1.length*5}:null,t2:t2.length?{raw:b,max:sc2.length*5}:null,ai:AI.ready()};
       if(RES._hi==null&&!review){saveWordStats(sc1);savePhrases(sc1);saveErrors(sc1);sets.forEach(s=>{if(!s.retry){att[s.id]=(att[s.id]||0)+1}});store.set('att',att)}
       RES._hi=saveHist(rec,RES._hi);RES._rid=ts;
@@ -6571,7 +6641,8 @@ function renderWResults(r,fresh){
       ${t2?`<div><div class="tb-l"><span>Task 2 · Email</span><b class="mono" id="ws2"></b></div><div class="bar"><i id="wb2" style="background:var(--c2)"></i></div></div>`:''}
       ${t3?`<div><div class="tb-l"><span>Task 3 · Discussion</span><b class="mono" id="ws3"></b></div><div class="bar"><i id="wb3" style="background:var(--c2)"></i></div></div>`:''}</div>
       <div class="aibar" id="waibar"></div></div></div>
-    <section class="section"><h2>문항별 평가</h2><div class="panel coach" id="wcoach"></div><div class="panel acc" id="wbody"></div></section>
+    <section class="section"><h2>문항별 평가</h2><div class="panel acc" id="wbody"></div></section>
+    <section class="section"><h2>자주 틀리는 점</h2><div class="panel coach" id="wcoach"></div></section>
     <p class="disclaim">Task 1은 문항마다 맞으면 1점, 틀리면 0점이에요. Task 2·3은 0–5점이고, 세 Task를 합친 Writing 밴드(1–6) 환산은 ETS가 공개하지 않아 이 앱은 비례 추정으로 보여줘요.</p>`;
   $('#wagain').onclick=()=>{const s=r.setId==='W_RAND'?wRandomSet():WS.find(s=>s.id===r.setId);if(s)startW([s],s.title||r.title)};
   function paint(){
@@ -6594,8 +6665,8 @@ function renderWResults(r,fresh){
     [t2,t3].forEach(x=>{if(x&&x.sc&&(x.sc.improvements||[]).length)acts.push({t:`Task ${x.task} · ${x.task===2?'이메일':'토론'}`,d:x.sc.improvements[0]})});
     [t2,t3].forEach(x=>{if(x&&wwc(x.text)<(x.task===2?100:100))acts.push({t:`Task ${x.task} 분량`,d:`${wwc(x.text)}단어였어요. ${x.task===2?'요구 사항 3개를 각각 2문장 이상으로 풀어 120단어 안팎':'내 입장 → 이유 → 구체적 예시 → 다른 학생 의견과 비교로 110단어 이상'}을 목표로 하세요.`})});
     const box=$('#wcoach');
-    box.innerHTML=`<div class="coach-g"><div><h3>이렇게 고쳐 봐요</h3>${acts.length?`<ol class="rp-act">${acts.slice(0,4).map(a=>`<li><b>${esc(a.t)}</b><span>${esc(a.d)}</span></li>`).join('')}</ol>`:'<p class="small">특별히 고칠 점이 없어요.</p>'}</div>
-      <div><h3>또 틀렸어요 <span class="muted small">지난 기록과 비교</span></h3><div id="wrep"></div></div></div>`;
+    box.innerHTML=`<div class="coach-g"><div><h3>이번에 고칠 점</h3>${acts.length?`<ol class="rp-act">${acts.slice(0,4).map(a=>`<li><b>${esc(a.t)}</b><span>${esc(a.d)}</span></li>`).join('')}</ol>`:'<p class="small">특별히 고칠 점이 없어요.</p>'}</div>
+      <div><h3>지난 기록에서도 틀린 것</h3><div id="wrep"></div></div></div>`;
     $('#wrep').appendChild(wWeakPanel(true));
   }
   function body(){
