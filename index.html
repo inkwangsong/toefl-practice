@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="261229-125650">
+<meta name="build" content="261230-150533">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -255,6 +255,10 @@ body.inking .scx .mv,body.inking .scx::before{animation-play-state:paused!import
 .scn.iv .mo,.scn.iv .ey{transform-box:fill-box}.scn.iv .mo{transform-origin:50% 0}.scn.iv .ey{transform-origin:50% 55%;animation:ivblink 4.8s infinite}.scn.iv.open .mo{display:inline}.scn.iv.open .mc{display:none}.scn.iv .hd{animation:ivnod 5.5s ease-in-out infinite}
 @keyframes ivblink{0%,95.5%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}@keyframes ivnod{0%,100%{transform:translateY(0)}50%{transform:translateY(2.5px)}}@media (prefers-reduced-motion:reduce){.scn.iv .ey,.scn.iv .hd{animation:none}}
 .scchk{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0!important}.scc{font-size:14px;font-weight:650;line-height:1.3;padding:5px 11px;border-radius:99px;background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok)}.scc.mid{background:color-mix(in srgb,#d98a00 15%,transparent);color:#9a6100}.scc.no{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}:root[data-theme=dark] .scc.mid{color:#f0b64d}
+/* vertical lists never slide sideways */
+:root:root:root:root:root:root:root:root:root:root :is(.rlsvsp.two .rlsvl,.rlsvd,.psgmodal,.lnb){overflow-x:hidden!important;overscroll-behavior-x:none}
+:root:root:root:root:root:root:root:root:root:root .rlsvsp .rlsvl{touch-action:pan-y pinch-zoom}
+:root:root:root:root:root:root:root:root:root:root .rlsvsp.two .rlsvl{padding-right:8px}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
