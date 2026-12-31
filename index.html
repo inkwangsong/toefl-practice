@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="261231-143212">
+<meta name="build" content="261231-144640">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4158,6 +4158,9 @@ const AI={
   async json(prompt){const t=await this.text(prompt);const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1))}
 };
 const claudeScore=p=>AI.json(p);
+/* 채점은 모두 이 길로: 늦으면 다른 AI에도 함께 묻는 AI.stream. 문제 만들기 같은 긴 일만 AI.json */
+AI.grade=p=>AI.provider()==='gemini'?AI.stream([{text:p}]):AI.json(p);
+const secTx=ms=>ms>0?` · ${Math.max(1,Math.round(ms/1000))}초 걸렸어요`:'';
 let AIJOB={running:false,res:null,id:null,prog:''};
 /* 채점 진행 표시: 단계 글자 + 막대(앞 30%는 녹음 준비·받아쓰기, 뒤 70%는 문항 채점) + 걸린 시간 */
 function aiProgHTML(title,prog,t0,bg=true,phase=''){prog=String(prog||'');const m=/(\d+)\s*\/\s*(\d+)/.exec(prog);let pct=null,stage=prog||'준비';
@@ -5111,7 +5114,7 @@ function renderTplPractice(a){
       const quota=R.err&&/한도|사용량|quota|429|RESOURCE_EXHAUSTED/i.test(R.err);
       if(!R.text&&AI.canHearAudio()&&!quota){try{stg('받아쓰기 다시 (AI)');R.text=await AI.transcribe(r.blob)}catch(e){R.err=R.err||e.message}}
       if(!R.text&&window.HAS_WH){try{stg('받아쓰기 (기기에서 · 수십 초 걸려요)');R.text=await WH.transcribe(r.blob)}catch(e){}}
-      if(!R.fb&&R.text&&AI.ready()&&!quota){try{stg('AI 채점 (받아쓴 글로)');R.fb=await AI.json(tplPrompt(a,cur.q,R.text));R.err=null}catch(e){R.err=R.err||e.message}}};
+      if(!R.fb&&R.text&&AI.ready()&&!quota){try{stg('AI 채점 (받아쓴 글로)');R.fb=await AI.grade(tplPrompt(a,cur.q,R.text));R.err=null}catch(e){R.err=R.err||e.message}}};
     try{
       /* AI가 녹음을 직접 듣고 받아쓰기까지 해 주면 기기 받아쓰기(Whisper, 수십 초)는 건너뛰어요 */
       if(WH.usable()&&!AI.audioOK()){stg('받아쓰기 (기기에서)');rec.text=await WH.transcribe(r.blob)}
@@ -5122,13 +5125,13 @@ function renderTplPractice(a){
         const R1=rec;let shown=0;const put=(j,fin)=>{if(rec!==R1)return;if(j.transcript)rec.text=j.transcript;rec.fb=capSpeak(Object.assign({},j),j.transcript?norm(j.transcript).length:null);rec.more=!fin};
         const j1=await AI.stream([{text:tplPrompt(a,cur.q)+'\nThe answer is attached as AUDIO.'},aiAudio(b64)],j=>{if(rec!==R1||j.score==null||!j.summary||Date.now()-shown<500)return;if(!shown)R1.aims=Date.now()-ta;shown=Date.now();put(j);R1.busy=false;try{R1.loc=tplLocal(a,cur.q,R1)}catch(e){}showFeedback()});
         put(j1,1);if(!R1.aims)R1.aims=Date.now()-ta;R1.aims2=Date.now()-ta}
-      else if(AI.ready()&&rec.text){rec.fb=await AI.json(tplPrompt(a,cur.q,rec.text))}
+      else if(AI.ready()&&rec.text){rec.fb=await AI.grade(tplPrompt(a,cur.q,rec.text))}
     }catch(e){rec.err=e.message}
     try{await rescue(rec)}catch(_){}
     /* 실패하면 같은 녹음으로 다시 채점 */
     {const R0=rec;window.__tplRe=async()=>{if(rec!==R0||rec.busy)return;rec.err=null;rec.busy=true;rec.t0=Date.now();rec.stage='AI가 녹음을 듣고 채점';showFeedback();
       try{if(AI.audioOK()){const b64=await wavB64(r.blob);const ta=Date.now();const j=await AI.stream([{text:tplPrompt(a,cur.q)+'\nThe answer is attached as AUDIO.'},aiAudio(b64)]);rec.aims=Date.now()-ta;rec.more=false;if(j.transcript)rec.text=j.transcript;rec.fb=capSpeak(j,j.transcript?norm(j.transcript).length:null)}
-        else if(AI.ready()&&rec.text)rec.fb=await AI.json(tplPrompt(a,cur.q,rec.text))}catch(e){rec.err=e.message}
+        else if(AI.ready()&&rec.text)rec.fb=await AI.grade(tplPrompt(a,cur.q,rec.text))}catch(e){rec.err=e.message}
       try{await rescue(rec)}catch(_){}
       rec.busy=false;rec.loc=tplLocal(a,cur.q,rec);showFeedback()}}
     rec.busy=false;rec.more=false;try{rec.loc=tplLocal(a,cur.q,rec)}catch(e){rec.err=rec.err||e.message;rec.loc={ck:[],why:[],score:null,words:0,cut:false}}
@@ -5812,7 +5815,7 @@ function renderResults(ctx){
     const b=$('#aibar');if(!b)return;
     if(!AI.ready()){b.innerHTML=`<span class="small">${t2.length?'Task 2는 <b>자동 추정</b> 점수예요. ':''}설정에서 <b>Gemini API 키</b>를 넣으면 AI가 녹음을 직접 듣고 ETS 기준으로 채점해요.</span> <button class="btn sm" id="gocfg">AI 채점 켜기</button>`;$('#gocfg').onclick=()=>go('settings');return}
     clearInterval(AIJOB.tick);if(state==='run'){const draw=()=>{const bb=$('#aibar');if(!bb||!AIJOB.running){clearInterval(AIJOB.tick);return}const dev=/기기에서/.test(AIJOB.prog);bb.innerHTML=aiProgHTML(dev?'AI 답이 없어서 기기에서 채점하는 중':AI.name()+' AI가 '+(AI.audioOK()?'녹음을 듣고 ':'')+'채점하는 중',AIJOB.prog,AIJOB.t0,true,dev?'':AI.phase)};draw();AIJOB.tick=setInterval(draw,1000);return}
-    b.innerHTML=state==='run'?'':state==='err'?`<span class="small" style="color:var(--bad)">AI 채점 실패: ${esc(aiErr)}</span> <button class="btn sm" id="aire">다시 시도</button>${aiRaw?`<details class="airaw"><summary>자세한 오류</summary><pre>${esc(aiRaw)}</pre></details>`:''}`:state==='local'?`<span class="small"><b>✓ 기기에서 채점했어요</b><br><span class="muted">AI가 채점하지 못한 문항은 기기 안에서 받아쓰고 채점했어요. 이유: ${esc(aiErr)}</span></span> <button class="btn sm" id="aire">AI로 다시 채점</button>${aiRaw?`<details class="airaw"><summary>자세한 오류</summary><pre>${esc(aiRaw)}</pre></details>`:''}`:state==='done'?`<span class="small">✓ ${AI.name()} AI 채점</span> <button class="btn sm quiet" id="aire">다시 채점</button>`:`<button class="btn primary sm" id="aire">${AI.name()} AI로 채점하기</button>`;
+    b.innerHTML=state==='run'?'':state==='err'?`<span class="small" style="color:var(--bad)">AI 채점 실패: ${esc(aiErr)}</span> <button class="btn sm" id="aire">다시 시도</button>${aiRaw?`<details class="airaw"><summary>자세한 오류</summary><pre>${esc(aiRaw)}</pre></details>`:''}`:state==='local'?`<span class="small"><b>✓ 기기에서 채점했어요</b>${secTx(RES._ms||(S.hist[RES._hi]||{}).gms)}<br><span class="muted">AI가 채점하지 못한 문항은 기기 안에서 받아쓰고 채점했어요. 이유: ${esc(aiErr)}</span></span> <button class="btn sm" id="aire">AI로 다시 채점</button>${aiRaw?`<details class="airaw"><summary>자세한 오류</summary><pre>${esc(aiRaw)}</pre></details>`:''}`:state==='done'?`<span class="small">✓ ${AI.name()} AI 채점${secTx(RES._ms||(S.hist[RES._hi]||{}).gms)}</span> <button class="btn sm quiet" id="aire">다시 채점</button>`:`<button class="btn primary sm" id="aire">${AI.name()} AI로 채점하기</button>`;
     $('#aire')?.addEventListener('click',runAI);
   }
   /* 화면과 분리된 채점 작업: 다른 화면으로 가도 끝까지 돌고, 돌아오면 이어서 보여요 */
@@ -5855,20 +5858,20 @@ function renderResults(ctx){
         /* AI가 못 채점한 문항은 기기 안에서 받아쓰고 채점해요. 점수가 비는 일이 없게 */
         const rest=use.filter(x=>!aiOk(x));if(rest.length){const why=AIJOB.err&&AIJOB.err.message||rest[0].sc&&(rest[0].sc.aiNote||rest[0].sc.summary)||'';let k=0;
           for(const x of rest){setProg(`기기에서 채점 ${k} / ${rest.length}`);try{await localGrade(x)}catch(e){console.warn('local grade',e)}k++;refresh('run',`기기에서 채점 ${k} / ${rest.length}`);persist()}
-          if(rest.every(x=>x.sc&&x.sc.score!=null)){aiErr=why;aiRaw=AIJOB.err&&AIJOB.err.raw||'';AIJOB.running=false;AIJOB.error=null;persist();refresh('local');return}}
+          if(rest.every(x=>x.sc&&x.sc.score!=null)){aiErr=why;aiRaw=AIJOB.err&&AIJOB.err.raw||'';AIJOB.running=false;MINE._ms=Date.now()-AIJOB.t0;AIJOB.error=null;persist();refresh('local');return}}
         if(AIJOB.err)throw AIJOB.err;
       }else{
         const need=[...t1,...t2].filter(x=>!x.r.noMic&&x.r.blob&&!x.r.text&&(x.r.peak||0)>=0.06);
         if(need.length&&AI.canHearAudio()){setProg(`받아쓰기 0 / ${need.length}`);await pool(need,3,async x=>{x.r.text=await AI.transcribe(x.r.blob);x.r.engine='gemini';if(x.task===1)x.sc=scoreRepeat(x.ref,x.r);else if(!x.sc||x.sc.est)x.sc=estimateInterview(x.q,x.r)});setProg('채점')}
         const items=t1.filter(x=>!x.r.noMic&&x.r.text!==undefined);
         const jobs=[];
-        if(items.length)jobs.push((async()=>{const arr=await AI.json(repeatPrompt(items));
+        if(items.length)jobs.push((async()=>{const arr=await AI.grade(repeatPrompt(items));
           items.forEach((x,i)=>{const a=arr[i];if(a&&Number.isFinite(+a.score)){x.sc.rule=x.sc.rule??(x.sc.self?null:x.sc.score);x.sc.score=meanFloor(x.sc,clamp(a.score));x.sc.ai=AI.name();x.sc.aiNote=a.note;x.sc.self=false;x.sc.fail=false}});refresh('run');persist()})());
         jobs.push(pool(t2.filter(x=>!x.r.noMic),3,async x=>{if(!norm(x.r.text).length){x.sc={score:0,ai:AI.name(),summary:'말이 인식되지 않았어요.'};return}
-          const j=await AI.json(interviewPrompt(x.q,x.r));j.score=clamp(j.score);j.ai=AI.name();j.est0=x.sc&&x.sc.est?x.sc.score:null;x.sc=j;saveGrammar(x)}));
+          const j=await AI.grade(interviewPrompt(x.q,x.r));j.score=clamp(j.score);j.ai=AI.name();j.est0=x.sc&&x.sc.est?x.sc.score:null;x.sc=j;saveGrammar(x)}));
         await Promise.all(jobs);if(AIJOB.err)throw AIJOB.err;
       }
-      AIJOB.running=false;persist();
+      AIJOB.running=false;MINE._ms=Date.now()-AIJOB.t0;persist();
       const bad=[...t1,...t2].filter(x=>x.sc&&x.sc.score==null&&!x.r.noMic&&(x.sc.aiNote||x.sc.summary));
       if(bad.length){aiErr=`${bad.length}문항의 녹음을 읽지 못했어요 — ${bad[0].sc.aiNote||bad[0].sc.summary}`;AIJOB.error=aiErr;refresh('err')}else refresh('done');
     }catch(e){aiErr=e.message;aiRaw=e.raw||'';AIJOB.running=false;AIJOB.error=e.message;persist();refresh('err');if(!live())try{toast('AI 채점 실패: '+e.message)}catch(_){}}
@@ -5964,7 +5967,7 @@ function renderResults(ctx){
     $('#cefr').innerHTML=`원점수 ${raw}/${max} · 0–30 환산 약 ${scaled(raw,max)} · CEFR ${CEFR(bd)}${prev?` · 지난 시험 대비 <b>${bd>=prev.band?'+':''}${(bd-prev.band).toFixed(1)}</b>`:''}`;
     if(!partial&&!pend1){
       const ts=ctx.ts||(RES._hi!=null&&S.hist[RES._hi]?.ts)||RES._rid||Date.now();
-      const rec={ts,date:new Date(ts).toLocaleString('ko-KR'),title,raw,max,band:bd,t1:t1.length?{raw:a,max:sc1.length*5}:null,t2:t2.length?{raw:b,max:sc2.length*5}:null,ai:AI.ready()};
+      const rec={ts,date:new Date(ts).toLocaleString('ko-KR'),title,raw,max,band:bd,t1:t1.length?{raw:a,max:sc1.length*5}:null,t2:t2.length?{raw:b,max:sc2.length*5}:null,ai:AI.ready(),gms:RES._ms||(S.hist[RES._hi]||{}).gms||undefined};
       if(RES._hi==null&&!review){saveWordStats(sc1);savePhrases(sc1);saveErrors(sc1);sets.forEach(s=>{if(!s.retry){att[s.id]=(att[s.id]||0)+1}});store.set('att',att)}
       RES._hi=saveHist(rec,RES._hi);RES._rid=ts;
       const key=sets.length>1?sets.map(s=>s.id).join('+'):sets[0].id;
@@ -6700,18 +6703,20 @@ function renderWResults(r,fresh){
   }
   function aiBar(st,msg){const b=$('#waibar');if(!b)return;
     if(!AI.ready()){b.innerHTML=`<span class="small">${t2||t3?'Task 2·3은 <b>자동 추정</b> 점수예요. ':''}설정에서 <b>Claude 또는 Gemini 키</b>를 넣으면 AI가 ETS 기준으로 채점하고 첨삭해요.</span> <button class="btn sm" id="wgocfg">AI 채점 켜기</button>`;$('#wgocfg').onclick=()=>go('settings');return}
-    b.innerHTML=st==='run'?`<span class="small">⏳ ${AI.name()} AI가 채점하는 중… ${esc(msg||'')}</span>`:st==='err'?`<span class="small" style="color:var(--bad)">AI 채점 실패: ${esc(msg)}</span> <button class="btn sm" id="wai">다시 시도</button>`:st==='done'?`<span class="small">✓ ${AI.name()} AI 채점·첨삭</span> <button class="btn sm quiet" id="wai">다시 채점</button>`:`<button class="btn primary sm" id="wai">${AI.name()} AI로 채점하기</button>`;
+    b.innerHTML=st==='run'?`<span class="small">⏳ ${AI.name()} AI가 채점하는 중… ${esc(msg||'')}</span>`:st==='err'?`<span class="small" style="color:var(--bad)">AI 채점 실패: ${esc(msg)}</span> <button class="btn sm" id="wai">다시 시도</button>`:st==='done'?`<span class="small">✓ ${AI.name()} AI 채점·첨삭${secTx(r.gms)}</span> <button class="btn sm quiet" id="wai">다시 채점</button>`:`<button class="btn primary sm" id="wai">${AI.name()} AI로 채점하기</button>`;
     $('#wai')?.addEventListener('click',runAI)}
   async function runAI(){
-    aiBar('run');
+    const w0=Date.now();aiBar('run');
     try{
       const wrong=t1.filter(x=>!x.ok);
       /* 이메일과 토론을 동시에 채점하고, 점수가 오는 대로 보여 줘요 */
       const jobs=[];
       [t2,t3].forEach(x=>{if(!x)return;if(!wwc(x.text)){x.sc={score:0,ai:AI.name(),summary:'작성한 답이 없어요.'};return}jobs.push((async()=>{const w=wwc(x.text);let sh=0;const j=await AI.stream([{text:wPrompt(x.task,x.it,x.text)}],p=>{if(p.score==null||!p.summary||Date.now()-sh<700)return;sh=Date.now();x.sc=Object.assign(capWrite(x.task,Object.assign({},p),w),{ai:AI.name(),part:true});paint();aiBar('run','점수가 나왔어요. 고칠 점을 정리하고 있어요')});x.sc=Object.assign(capWrite(x.task,j,w),{ai:AI.name()});wSaveGrammar(x.sc);paint();aiBar('run')})())});
-      if(wrong.length)jobs.push(AI.json(wT1Prompt(wrong)).then(arr=>wrong.forEach((x,i)=>{if(arr[i])x.tip={note:arr[i].note,category:arr[i].category,ai:true}})).catch(e=>{if(!t2&&!t3)throw e}));
+      /* Task 1 설명은 점수와 상관없으니 이메일·토론 점수를 기다리게 하지 않아요 */
+      const only=!jobs.length,note=wrong.length?AI.grade(wT1Prompt(wrong)).then(arr=>{wrong.forEach((x,i)=>{if(arr[i])x.tip={note:arr[i].note,category:arr[i].category,ai:true}});if(r.ai)paint()}):null;
+      if(note){if(only)jobs.push(note);else note.catch(()=>{})}
       aiBar('run');await Promise.all(jobs);
-      r.ai=true;paint();aiBar('done');
+      r.ai=true;r.gms=Date.now()-w0;paint();aiBar('done');
     }catch(e){paint();aiBar('err',e.message)}
   }
   paint();
@@ -6754,7 +6759,7 @@ function wSaveGrammar(j){
 }
 function wSave(r){
   if(r.partial&&!r.items.some(x=>x.task!==1&&wwc(x.text)))return;
-  const rec={ts:r.ts,title:r.title,setId:r.setId,keys:r.keys,band:r.band,t1:r.t1,t2:r.t2,t3:r.t3,ai:!!r.ai,partial:r.partial,
+  const rec={ts:r.ts,title:r.title,setId:r.setId,keys:r.keys,band:r.band,t1:r.t1,t2:r.t2,t3:r.t3,ai:!!r.ai,gms:r.gms||undefined,partial:r.partial,
     items:r.items.map(x=>x.task===1?{task:1,it:x.it,mine:x.mine,ok:x.ok,tip:x.tip}:{task:x.task,it:x.it,text:x.text,sc:x.sc})};
   const i=W.hist.findIndex(h=>h.ts===r.ts);if(i>=0)W.hist[i]=rec;else W.hist.push(rec);
   while(W.hist.length>80)W.hist.shift();store.set('whist',W.hist);
