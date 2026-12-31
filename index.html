@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="261230-221513">
+<meta name="build" content="261231-143212">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -265,6 +265,11 @@ body.inking .scx .mv,body.inking .scx::before{animation-play-state:paused!import
 :root:root:root:root:root:root:root:root:root:root:root .rlopt{-webkit-tap-highlight-color:transparent}
 @media (hover:none){:root:root:root:root:root:root:root:root:root:root:root .rlopt:is(:focus,:focus-visible){outline:0!important}}
 .vtabs.rl5{grid-template-columns:repeat(5,minmax(0,1fr))!important}@media (max-width:560px){.vtabs.rl5 a{padding-inline:0!important;font-size:14.5px!important;letter-spacing:-.04em}}
+/* background knowledge: one slim bar on a phone; contents and settings open on tap */
+.bgpage :is(#bgn,.bgkc,.bgmore){scroll-margin-top:calc(var(--tbh,56px) + var(--bgtoph,0px) + 10px)}.bgtg{display:none;gap:4px;margin-left:auto}.bgrl{align-self:center;padding:0 6px;white-space:nowrap}.bgov p+p{margin-top:12px}
+.bgmore{margin-top:12px;border-top:1px solid var(--rule);padding-top:4px}.bgmore>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;list-style:none}.bgmore>summary::-webkit-details-marker{display:none}.bgmore>summary::after{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 auto;flex:none}.bgmore[open]>summary::after{transform:rotate(225deg);margin-top:4px}.bgmore>summary span{font-weight:500;font-size:14px;color:var(--mute)}.bgmore .bgbk{padding:4px 0 8px}
+.mtag.b{background:color-mix(in srgb,var(--marker,#ffe14d) 45%,transparent);color:var(--ink)}.bgmore .bgpsb{grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;min-height:44px;box-sizing:border-box;width:100%}.bgmore .bgpsb .small{grid-column:2}.bgmore .bgps{list-style:none;padding-left:0}
+@media(max-width:700px){.bgtg{display:inline-flex}:root:root:root:root:root:root:root:root:root:root .bgtop{margin:0 -4px 10px;padding:8px 0 6px;background:var(--desk,var(--paper))!important}:root:root:root:root:root:root:root:root:root:root .bgtop .bgplay{padding:6px 8px!important;gap:0;border-radius:12px}.bgpl1{flex-wrap:nowrap;gap:2px}.bgpl1 .bgpst{display:none}.bgpage.playing .bgpl1 .bgpst{display:block;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:6px}.bgpage.playing .bgtg [data-bgt=set]{display:none}:root:root:root:root:root:root:root:root:root:root .bgpl1 .btn{min-height:40px;padding-inline:12px;white-space:nowrap}:root:root:root:root:root:root:root:root:root:root .bgpl1 .btn.quiet{padding-inline:11px}.bgtop .bgnav,.bgtop .bgpl2,.bgpage.playing .bgtop .bgnav{display:none}.bgtop.set .bgpl2{display:flex;padding:8px 4px 6px}:root:root:root:root:root:root:root:root:root:root .bgtop.toc .bgnav{display:flex!important;position:absolute;top:100%;left:0;right:0;margin:0;padding:12px;background:var(--sheet,var(--surface))!important;border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.12)}:root:root:root:root:root:root:root:root:root:root .bgtop.toc .bgnav a{min-height:40px;display:inline-flex;align-items:center;box-sizing:border-box}}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
@@ -9470,7 +9475,16 @@ function ntHomeCard(){return '';const M=ntAll(),n=Object.keys(M).length;if(!n)re
 
 /* ---------- 배경지식 (background knowledge for the Reading/Listening academic passages) ---------- */
 /* data: window.BG (from the private pack) — topics with overview (ko/en), concepts, vocab, a diagram spec, videos and passage refs */
-const bgData=()=>Array.isArray(window.BG)?window.BG:[];
+/* CX.bgx: 기본 리딩 내용을 중급·리스닝과 같은 노트에 섞은 것. a=이어지는 문단, h=새 노트, p=그 노트의 지문, k=그 노트의 사전 */
+let BGMX=null,BGMK=null;
+function bgMix(t){const x=window.CX&&CX.bgx&&CX.bgx[t.id];if(!x)return t;
+  /* 원래 것과 새것을 번갈아 놓아요 */
+  const zip=(a,b)=>{const o=[],k=Math.max(1,Math.round(a.length/Math.max(1,b.length)));let j=0;a.forEach((v,i)=>{o.push(v);if((i+1)%k===0&&j<b.length)o.push(b[j++])});return o.concat(b.slice(j))};
+  const n=x.n.map((m,i)=>{const o=(t.n||[])[i],P=m.h?[]:[[o.ko,o.en]];if(m.a)P.push(m.a);return {h:m.h||o.h,dg:m.h?null:o.dg,P,p:m.p,k:m.k}});
+  return {...t,mix:1,O:[[t.ok,t.oe],x.ov],n,cc:zip(t.cc,x.cc),vv:zip(t.vv,x.vv)}}
+const bgData=()=>{const B=Array.isArray(window.BG)?window.BG:[],C=window.CX&&CX.bgx;if(!C)return B;if(BGMK!==C||!BGMX||BGMX.length!==B.length){BGMK=C;BGMX=B.map(t=>{try{return bgMix(t)}catch(e){return t}})}return BGMX};
+const BGLV={r:['중급',''],r2:['기본','b'],l:['리스닝','alt']},bgLvN=ps=>['r','r2','l'].map(k=>[BGLV[k][0],ps.filter(p=>p.sec===k).length]).filter(x=>x[1]).map(x=>x.join(' ')).join(' · ');
+addEventListener('cxready',()=>{if(/^#bg(-|$)/.test(location.hash)&&!BGP.on&&window.CX&&CX.bgx&&BGMK!==CX.bgx)try{route()}catch(e){}});
 const bgSeen=()=>store.get('bgseen',{});
 /* ----- figures: bilingual (ko + en), mostly HTML so the text wraps and stays readable on a phone ----- */
 const bgB=(ko,en)=>`<b>${esc(ko)}</b><em>${esc(en)}</em>`;
@@ -9506,31 +9520,41 @@ let BGSAYB=null;
 function bgStopSay(){try{rlSayCtlStop()}catch(e){}try{window.RLSAYSEQ++;speechSynthesis.cancel();if(RLAIA){RLAIA.pause();RLAIA=null}}catch(e){}}
 function bgTopic(id){const t=bgData().find(x=>x.id===id);if(!t)return bgIndex();setCrumb(['배경지식',t.ko]);const S2=bgSeen();S2[id]=Date.now();store.set('bgseen',S2);
   const sayBtn=(txt,lbl='🔊',ko)=>`<button type="button" class="btn sm quiet bgsay" data-bgsay="${esc(txt)}" ${ko?'data-ko="1"':''} data-l="${esc(lbl)}" aria-label="듣기">${lbl}</button>`;
-  const two=(ko,en)=>`<div class="bgov"><div><h3>🇰🇷 한글 ${sayBtn(ko,'🔊 듣기',1)}</h3><p>${esc(ko)}</p></div><div><h3>🇺🇸 English ${sayBtn(en,'🔊 Listen')}</h3><p class="bgoe">${esc(en)}</p></div></div>`;
-  const N=t.n||[],BK=t.bk||[];
+  const SQ=[],sq=(P,k)=>SQ.push([P.map(x=>x[k]).filter(Boolean),!k])-1;
+  const two=P=>`<div class="bgov"><div><h3>🇰🇷 한글 <button type="button" class="btn sm quiet bgsay" data-bgsq="${sq(P,0)}" data-l="🔊 듣기">🔊 듣기</button></h3>${P.map(x=>`<p>${esc(x[0])}</p>`).join('')}</div><div><h3>🇺🇸 English <button type="button" class="btn sm quiet bgsay" data-bgsq="${sq(P,1)}" data-l="🔊 Listen">🔊 Listen</button></h3>${P.map(x=>`<p class="bgoe">${esc(x[1])}</p>`).join('')}</div></div>`;
+  const N=t.n||[],BK=t.bk||[],MX=!!t.mix,OV=t.O||[[t.ok,t.oe]],NP=n=>n.P||[[n.ko,n.en]];
+  const pItem=i=>{const p=t.ps[i];return `<li><button type="button" class="bgpsb" data-i="${i}"><span class="mtag sm ${BGLV[p.sec][1]}">${BGLV[p.sec][0]}</span> <b>${esc(p.ko)}</b><span class="small muted">${esc(p.src.replace(/^기본 · /,''))}</span></button></li>`};
+  const kCard=(k,id)=>`<article class="bgkc"${id?` id="${id}"`:''}><header><span class="bgkg">${esc(k.g)}</span><h3>${esc(k.ko)}<em>${esc(k.en)}</em></h3>${sayBtn(k.ko+'. '+k.t,'🔊 듣기',1)}</header><p>${esc(k.t)}</p></article>`;
+  const nMore=(n,i)=>!MX?'':`${n.k.length?`<details class="bgmore" id="bgkd${i}"><summary>함께 알아두기 <span>${n.k.length}개</span></summary><div class="bgbk">${n.k.map(k=>kCard(BK[k],'bgk'+k)).join('')}</div></details>`:''}${n.p.length?`<details class="bgmore"><summary>이 내용이 나온 지문 <span>${bgLvN(n.p.map(x=>t.ps[x]))}</span></summary><ol class="bgps">${n.p.map(pItem).join('')}</ol></details>`:''}`;
+  const NAV=[['bgo','개요'],['bgd','그림'],['bgn','배경지식 노트'],['bgc','핵심 개념'],...(BK.length&&!MX?[['bgk','배경지식 사전']]:[]),['bgv','어휘'],['bgm','영상'],...(MX?[]:[['bgp','교재 지문']])];
   view.innerHTML=`<div class="bgpage" style="--sc:${t.c}">
-    <div class="cathead"><div><a class="small" href="#bg">← 배경지식</a><h1 style="margin-top:6px"><span class="bgtic">${t.ic}</span>${esc(t.ko)} <span class="bgen">${esc(t.en)}</span></h1><p>교재 지문 ${t.ps.length}개 · 개요 → 그림 → 배경지식 노트 → 핵심 개념${BK.length?' → 배경지식 사전':''} → 어휘 → 영상 → 지문 순서로 보세요.</p></div></div>
-    <div class="bgtop"><nav class="bgnav">${[['bgo','개요'],['bgd','그림'],['bgn','배경지식 노트'],['bgc','핵심 개념'],...(BK.length?[['bgk','배경지식 사전']]:[]),['bgv','어휘'],['bgm','영상'],['bgp','교재 지문']].map(([a,b])=>`<a href="javascript:void 0" data-go="${a}">${b}</a>`).join('')}</nav>
-    <div class="bgplay panel" id="bgplay"><div class="bgpl1"><button type="button" class="btn primary sm" id="bgpp">▶ 전체 듣기</button><button type="button" class="btn sm quiet" id="bgprev" aria-label="이전 부분">‹</button><button type="button" class="btn sm quiet" id="bgnext" aria-label="다음 부분">›</button><span class="small bgpst" id="bgpst">개요부터 배경지식 노트, 사전까지 순서대로 읽어 드려요</span></div>
-      <div class="bgpl2"><span class="rlrate" role="group" aria-label="언어">${[['both','한글 → 영어'],['ko','한글만'],['en','영어만']].map(([k,l])=>`<button type="button" data-bgl="${k}" aria-pressed="${(store.get('bgplay:lang','both'))===k}">${l}</button>`).join('')}</span><span class="rlrate" role="group" aria-label="영어 속도"><span class="small muted" style="padding:0 4px">영어 속도</span>${BGRATES.map(r=>`<button type="button" data-bgr="${r}" aria-pressed="${bgRate()===r}">${r===1?'보통':r<1?'느리게':'빠르게'}</button>`).join('')}</span><label class="small inkm"><input type="checkbox" id="bgauto" ${store.get('bgplay:auto',false)?'checked':''}> 끝나면 다음 주제로</label></div></div></div>
-    <section class="panel ph" id="bgo"><h2>개요 <span class="small muted" style="font-weight:500">한글과 영어를 각각 들을 수 있어요</span></h2>${two(t.ok,t.oe)}${N.length?`<ol class="bgtoc">${N.map((n,i)=>`<li><a href="javascript:void 0" data-go="bgn${i}">${esc(n.h[0])} <em>${esc(n.h[1])}</em></a></li>`).join('')}</ol>`:''}</section>
+    <div class="cathead"><div><a class="small" href="#bg">← 배경지식</a><h1 style="margin-top:6px"><span class="bgtic">${t.ic}</span>${esc(t.ko)} <span class="bgen">${esc(t.en)}</span></h1><p>교재 지문 ${t.ps.length}개 · ${bgLvN(t.ps)}</p></div></div>
+    <div class="bgtop"><nav class="bgnav">${NAV.map(([a,b])=>`<a href="javascript:void 0" data-go="${a}">${b}</a>`).join('')}</nav>
+    <div class="bgplay panel" id="bgplay"><div class="bgpl1"><button type="button" class="btn primary sm" id="bgpp">▶ 전체 듣기</button><button type="button" class="btn sm quiet" id="bgprev" aria-label="이전 부분">‹</button><button type="button" class="btn sm quiet" id="bgnext" aria-label="다음 부분">›</button><span class="small bgpst" id="bgpst">개요부터 순서대로 읽어 드려요</span><span class="bgtg"><button type="button" class="btn sm quiet" data-bgt="toc" aria-expanded="false">목차</button><button type="button" class="btn sm quiet" data-bgt="set" aria-expanded="false">설정</button></span></div>
+      <div class="bgpl2"><span class="rlrate" role="group" aria-label="언어">${[['both','한글 → 영어'],['ko','한글만'],['en','영어만']].map(([k,l])=>`<button type="button" data-bgl="${k}" aria-pressed="${(store.get('bgplay:lang','both'))===k}">${l}</button>`).join('')}</span><span class="rlrate" role="group" aria-label="영어 속도"><span class="small muted bgrl">영어 속도</span>${BGRATES.map(r=>`<button type="button" data-bgr="${r}" aria-pressed="${bgRate()===r}">${r===1?'보통':r<1?'느리게':'빠르게'}</button>`).join('')}</span><label class="small inkm"><input type="checkbox" id="bgauto" ${store.get('bgplay:auto',false)?'checked':''}> 끝나면 다음 주제로</label></div></div></div>
+    <section class="panel ph" id="bgo"><h2>개요 <span class="small muted" style="font-weight:500">한글과 영어를 각각 들을 수 있어요</span></h2>${two(OV)}${N.length?`<ol class="bgtoc">${N.map((n,i)=>`<li><a href="javascript:void 0" data-go="bgn${i}">${esc(n.h[0])} <em>${esc(n.h[1])}</em></a></li>`).join('')}</ol>`:''}</section>
     <section class="panel ph" id="bgd"><h2>그림으로 보기</h2>${bgFig(t.dg,t.c)}</section>
-    <div id="bgn">${N.map((n,i)=>`<section class="panel ph bgnote" id="bgn${i}"><h2><span class="bgno">${i+1}</span><span>${esc(n.h[0])}<em>${esc(n.h[1])}</em></span></h2>${two(n.ko,n.en)}${n.dg?bgFig(n.dg,t.c):''}</section>`).join('')}</div>
+    <div id="bgn">${N.map((n,i)=>`<section class="panel ph bgnote" id="bgn${i}"><h2><span class="bgno">${i+1}</span><span>${esc(n.h[0])}<em>${esc(n.h[1])}</em></span></h2>${two(NP(n))}${n.dg?bgFig(n.dg,t.c):''}${nMore(n,i)}</section>`).join('')}</div>
     <section class="panel ph" id="bgc"><h2>핵심 개념 <span class="small muted" style="font-weight:500">지문에 그대로 나오는 개념이에요</span></h2><div class="bgcc">${t.cc.map(([en,ko])=>`<div class="bgcard"><p class="bgterm">${esc(en)} ${sayBtn(en.replace(/\s*\(.*?\)/g,''))}</p><p>${esc(ko)}</p></div>`).join('')}</div></section>
-    ${BK.length?`<section class="panel ph" id="bgk"><h2>배경지식 사전 <span class="small muted" style="font-weight:500">기본 교재(Updated Reading)의 주제별 배경지식을 정리했어요 · ${BK.length}개</span></h2><div class="bgbk">${BK.map(k=>`<article class="bgkc"><header><span class="bgkg">${esc(k.g)}</span><h3>${esc(k.ko)}<em>${esc(k.en)}</em></h3>${sayBtn(k.ko+'. '+k.t,'🔊 듣기',1)}</header><p>${esc(k.t)}</p></article>`).join('')}</div></section>`:''}
+    ${BK.length&&!MX?`<section class="panel ph" id="bgk"><h2>배경지식 사전 <span class="small muted" style="font-weight:500">기본 교재(Updated Reading)의 주제별 배경지식을 정리했어요 · ${BK.length}개</span></h2><div class="bgbk">${BK.map(k=>`<article class="bgkc"><header><span class="bgkg">${esc(k.g)}</span><h3>${esc(k.ko)}<em>${esc(k.en)}</em></h3>${sayBtn(k.ko+'. '+k.t,'🔊 듣기',1)}</header><p>${esc(k.t)}</p></article>`).join('')}</div></section>`:''}
     <section class="panel ph" id="bgv"><h2>핵심 어휘</h2><div class="bgvv">${t.vv.map(([en,ko])=>`<div class="bgw">${sayBtn(en.split(' / ')[0])}<b>${esc(en)}</b><span class="muted">${esc(ko)}</span></div>`).join('')}</div></section>
     <section class="panel ph" id="bgm"><h2>영상으로 보기 <span class="small muted" style="font-weight:500">새 창에서 YouTube가 열려요 · 자막(영어/한국어)을 켜고 보세요</span></h2><ul class="bgvid">${t.vid.map(v=>`<li><a href="${esc(v.u)}" target="_blank" rel="noopener">${v.v?'📺':'🔎'} ${esc(v.t)}</a></li>`).join('')}</ul></section>
-    <section class="panel ph" id="bgp"><h2>이 주제의 교재 지문 <span class="small muted" style="font-weight:500">누르면 지문·해석이 열려요</span></h2><ol class="bgps">${t.ps.map((p,i)=>`<li><button type="button" class="bgpsb" data-i="${i}"><span class="mtag sm ${p.sec==='l'?'alt':''}">${p.sec==='r'?'Reading 중급':p.sec==='r2'?'Reading 기본':'Listening'}</span> <b>${esc(p.ko)}</b><span class="small muted bgpsen">${esc(p.en)}</span><span class="small muted">${esc(p.src)}</span></button></li>`).join('')}</ol></section>
+    ${MX?'':`<section class="panel ph" id="bgp"><h2>이 주제의 교재 지문 <span class="small muted" style="font-weight:500">누르면 지문·해석이 열려요</span></h2><ol class="bgps">${t.ps.map((p,i)=>pItem(i)).join('')}</ol></section>`}
   </div>`;
-  $$('[data-go]',view).forEach(a=>a.onclick=()=>{const e=$('#'+a.dataset.go);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})});
+  const tgl=k=>{const bt=$('.bgtop',view);['toc','set'].forEach(x=>{const on=x===k&&!bt.classList.contains(x);bt.classList.toggle(x,on);$(`[data-bgt=${x}]`,bt).setAttribute('aria-expanded',String(on))})};
+  $$('[data-bgt]',view).forEach(b=>b.onclick=()=>tgl(b.dataset.bgt));
+  $$('[data-go]',view).forEach(a=>a.onclick=()=>{tgl('');const e=$('#'+a.dataset.go);if(e)requestAnimationFrame(()=>e.scrollIntoView({behavior:'smooth',block:'start'}))});
+  $$('[data-bgsq]',view).forEach(b=>b.onclick=async()=>{const was=b.classList.contains('on');bgStopAll();$$('[data-bgsq].on',view).forEach(x=>{x.classList.remove('on');x.textContent=x.dataset.l});if(was)return;
+    const [L,ko]=SQ[+b.dataset.bgsq],gen=++BGP.gen;b.classList.add('on');b.textContent='■ 멈춤';for(const x of L){await bgSpeak(x,ko,gen);if(gen!==BGP.gen)return}b.classList.remove('on');b.textContent=b.dataset.l});
   const off=b=>{if(!b)return;b.classList.remove('on');if(b.dataset.l.length>2)b.textContent=b.dataset.l};
   $$('[data-bgsay]',view).forEach(b=>b.onclick=()=>{try{const ko=!!b.dataset.ko;rlSayCtl(b,b.dataset.bgsay,{ko,rate:ko?1:bgRate(),eng:typeof vcEngRL==='function'?vcEngRL():'dev'})}catch(e){}});
   $$('.bgpsb',view).forEach(b=>b.onclick=()=>{const p=t.ps[+b.dataset.i];try{rlShowBlock(p.sec,p.set,p.bi,'')}catch(e){toast('지문을 열지 못했어요')}});
   bgPlayerWire(t)}
 /* ===== 주제 전체 듣기: 개요 → 노트 → 사전을 한글/영어/둘 다로 이어서 읽어요 ===== */
 let BGP={gen:0,on:false,i:0,a:null};
-function bgSegs(t){const S=[];S.push({id:'bgo',name:'개요',ko:t.ok,en:t.oe});(t.n||[]).forEach((n,i)=>S.push({id:'bgn'+i,name:(i+1)+'. '+n.h[0],ko:n.ko,en:n.en}));
-  (t.bk||[]).forEach((k,i)=>S.push({id:'bgk',name:'사전 · '+k.ko,ko:k.ko+'. '+k.t,en:''}));return S}
+function bgSegs(t){const S=[{id:'bgo',name:'개요',P:t.O||[[t.ok,t.oe]]}],K=(k,id)=>({id,name:'함께 알아두기 · '+k.ko,P:[[k.ko+'. '+k.t,'']]});
+  (t.n||[]).forEach((n,i)=>{S.push({id:'bgn'+i,name:(i+1)+'. '+n.h[0],P:n.P||[[n.ko,n.en]]});if(t.mix)n.k.forEach(k=>S.push(K(t.bk[k],'bgk'+k)))});
+  if(!t.mix)(t.bk||[]).forEach(k=>S.push(K(k,'bgk')));return S}
 function bgStopAll(){BGP.gen++;BGP.on=false;try{if(BGP.a){BGP.a.pause();BGP.a=null}}catch(e){}try{window.RLSAYSEQ=(window.RLSAYSEQ||0)+1;speechSynthesis.cancel();if(window.RLAIA){RLAIA.pause()}}catch(e){}
   $$('.bgnow').forEach(e=>e.classList.remove('bgnow'))}
 /* 한 덩어리 읽기: 영어는 팩에 녹음이 있으면 그걸, 없으면 기기 음성 · 한글은 기기 음성 */
@@ -9540,15 +9564,13 @@ function bgSpeak(text,ko,gen){return new Promise(res=>{if(gen!==BGP.gen)return r
 /* 배경지식 영어 속도: 리딩·리스닝 재생 속도와 따로. 기본 1배 */
 const BGRATES=[0.85,1,1.15];function bgRate(){const r=+store.get('bgplay:rate',1);return BGRATES.includes(r)?r:1}
 function bgPlayerWire(t){const bar=$('#bgplay');if(!bar)return;let setH=()=>{};try{const tb=$('.topbar'),bt=bar.closest('.bgtop'),R=document.documentElement.style;setH=()=>{R.setProperty('--tbh',(tb?tb.getBoundingClientRect().height:56)+'px');R.setProperty('--bgtoph',(bt&&document.body.contains(bt)?bt.getBoundingClientRect().height:0)+'px')};setH();if(!window.__tbro){window.__tbro=new ResizeObserver(setH);if(tb)window.__tbro.observe(tb)}if(bt)window.__tbro.observe(bt)}catch(e){}const segs=bgSegs(t),pp=$('#bgpp'),st=$('#bgpst');
-  const lang=()=>store.get('bgplay:lang','both');
-  const face=()=>{pp.textContent=BGP.on?'❚❚ 멈춤':(BGP.i>0?'▶ 이어 듣기':'▶ 전체 듣기');pp.classList.toggle('primary',!BGP.on);bar.classList.toggle('on',BGP.on);bar.closest('.bgpage')?.classList.toggle('playing',BGP.on);setH()};
-  const mark=(i)=>{$$('.bgnow').forEach(e=>e.classList.remove('bgnow'));const s=segs[i];if(!s)return;const e=$('#'+s.id);if(e){e.classList.add('bgnow');e.scrollIntoView({behavior:'smooth',block:'start'})}st.textContent=`${i+1} / ${segs.length} · ${s.name}`};
+  const lang=()=>store.get('bgplay:lang','both'),bt0=bar.closest('.bgtop');
+  const face=()=>{$$('[data-bgsq].on').forEach(x=>{x.classList.remove('on');x.textContent=x.dataset.l});if(BGP.on){bt0?.classList.remove('toc','set')}pp.textContent=BGP.on?'❚❚ 멈춤':(BGP.i>0?'▶ 이어 듣기':'▶ 전체 듣기');pp.classList.toggle('primary',!BGP.on);bar.classList.toggle('on',BGP.on);bar.closest('.bgpage')?.classList.toggle('playing',BGP.on);setH()};
+  const mark=(i)=>{$$('.bgnow').forEach(e=>e.classList.remove('bgnow'));const s=segs[i];if(!s)return;const e=$('#'+s.id);if(e){const dt=e.closest('details');if(dt)dt.open=true;e.classList.add('bgnow');e.scrollIntoView({behavior:'smooth',block:'start'})}st.textContent=`${i+1} / ${segs.length} · ${s.name}`};
   const run=async()=>{bgStopAll();const gen=++BGP.gen;BGP.on=true;face();
     const ok=()=>gen===BGP.gen&&document.body.contains(bar),nap=ms=>new Promise(r=>setTimeout(r,ms));
     while(BGP.i<segs.length){if(!ok())return;mark(BGP.i);const s=segs[BGP.i],L=lang();
-      if((L==='ko'||L==='both')&&s.ko){await bgSpeak(s.ko,true,gen);if(!ok())return;await nap(350);if(!ok())return}
-      if((L==='en'||L==='both')&&s.en){await bgSpeak(s.en,false,gen);if(!ok())return;await nap(350);if(!ok())return}
-      if(L==='en'&&!s.en&&s.ko){await bgSpeak(s.ko,true,gen);if(!ok())return}
+      for(const [k,e] of s.P)for(const [x,ko] of [[L==='en'&&e?'':k,true],[L==='ko'?'':e,false]]){if(!x)continue;await bgSpeak(x,ko,gen);if(!ok())return;await nap(350);if(!ok())return}
       await nap(400);if(!ok())return;BGP.i++}
     if(gen!==BGP.gen)return;BGP.on=false;BGP.i=0;$$('.bgnow').forEach(e=>e.classList.remove('bgnow'));st.textContent='다 들었어요';face();
     if(store.get('bgplay:auto',false)){const D=bgData(),k=D.findIndex(x=>x.id===t.id),nx=D[k+1];if(nx){st.textContent='다음 주제로 넘어가요: '+nx.ko;try{sessionStorage.setItem('bgplay:go','1')}catch(e){}setTimeout(()=>{location.hash='#bg-'+nx.id},1200)}}};
@@ -9567,7 +9589,7 @@ function bgIndex(){setCrumb(['배경지식']);const D=bgData(),seen=bgSeen();
   if(!D.length){view.innerHTML='<div class="empty">배경지식 데이터가 없어요. 최신 toefl-pack.bin을 불러와 주세요.</div>';return}
   const n=D.reduce((a,t)=>a+t.ps.length,0);
   view.innerHTML=`<div class="cathead"><div><a class="small" href="#start">← 대시보드</a><h1 style="margin-top:6px">배경지식</h1><p>리딩·리스닝 학술 지문 ${n}개를 주제별로 묶었어요. 주제마다 한글·영어 개요, 그림, 핵심 개념과 어휘, 영상, 교재 지문 목록이 있어요. 지문을 풀기 전에 훑어 두면 처음 보는 내용도 훨씬 빨리 읽혀요.</p></div></div>
-    <div class="bggrid">${D.map(t=>`<a class="bgtile panel" href="#bg-${t.id}" style="--sc:${t.c}"><span class="bgic">${t.ic}</span><span class="bgt"><b>${esc(t.ko)}</b><small>${esc(t.en)}</small></span><span class="bgn small muted">지문 ${t.ps.length}개${seen[t.id]?' · ✓ 읽음':''}</span></a>`).join('')}</div>`}
+    <div class="bggrid">${D.map(t=>`<a class="bgtile panel" href="#bg-${t.id}" style="--sc:${t.c}"><span class="bgic">${t.ic}</span><span class="bgt"><b>${esc(t.ko)}</b><small>${esc(t.en)}</small></span><span class="bgn small muted">${bgLvN(t.ps)}${seen[t.id]?' · ✓ 읽음':''}</span></a>`).join('')}</div>`}
 {const _routeH=route;
  route=function(){if(RUN.active||document.body.classList.contains('testing'))return;
   const h=location.hash.slice(1);
