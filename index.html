@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="261231-144640">
+<meta name="build" content="270103-001653">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -270,6 +270,9 @@ body.inking .scx .mv,body.inking .scx::before{animation-play-state:paused!import
 .bgmore{margin-top:12px;border-top:1px solid var(--rule);padding-top:4px}.bgmore>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;list-style:none}.bgmore>summary::-webkit-details-marker{display:none}.bgmore>summary::after{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 auto;flex:none}.bgmore[open]>summary::after{transform:rotate(225deg);margin-top:4px}.bgmore>summary span{font-weight:500;font-size:14px;color:var(--mute)}.bgmore .bgbk{padding:4px 0 8px}
 .mtag.b{background:color-mix(in srgb,var(--marker,#ffe14d) 45%,transparent);color:var(--ink)}.bgmore .bgpsb{grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;min-height:44px;box-sizing:border-box;width:100%}.bgmore .bgpsb .small{grid-column:2}.bgmore .bgps{list-style:none;padding-left:0}
 @media(max-width:700px){.bgtg{display:inline-flex}:root:root:root:root:root:root:root:root:root:root .bgtop{margin:0 -4px 10px;padding:8px 0 6px;background:var(--desk,var(--paper))!important}:root:root:root:root:root:root:root:root:root:root .bgtop .bgplay{padding:6px 8px!important;gap:0;border-radius:12px}.bgpl1{flex-wrap:nowrap;gap:2px}.bgpl1 .bgpst{display:none}.bgpage.playing .bgpl1 .bgpst{display:block;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:6px}.bgpage.playing .bgtg [data-bgt=set]{display:none}:root:root:root:root:root:root:root:root:root:root .bgpl1 .btn{min-height:40px;padding-inline:12px;white-space:nowrap}:root:root:root:root:root:root:root:root:root:root .bgpl1 .btn.quiet{padding-inline:11px}.bgtop .bgnav,.bgtop .bgpl2,.bgpage.playing .bgtop .bgnav{display:none}.bgtop.set .bgpl2{display:flex;padding:8px 4px 6px}:root:root:root:root:root:root:root:root:root:root .bgtop.toc .bgnav{display:flex!important;position:absolute;top:100%;left:0;right:0;margin:0;padding:12px;background:var(--sheet,var(--surface))!important;border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.12)}:root:root:root:root:root:root:root:root:root:root .bgtop.toc .bgnav a{min-height:40px;display:inline-flex;align-items:center;box-sizing:border-box}}
+/* word card opened from search: title row on top, card scrolls, three buttons stay at the bottom edge */
+body:has(.vcsscrim){overflow:hidden}
+:root:root:root:root:root:root:root:root:root:root .vcsmod{display:flex;flex-direction:column;overflow:hidden;padding:0;max-height:min(92dvh,900px);background:var(--sheet)!important}:root:root:root:root:root:root:root:root:root:root .vcshd{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--rule)}:root:root:root:root:root:root:root:root:root:root #vcshost{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:12px 14px 0;outline:0}:root:root:root:root:root:root:root:root:root:root #vcshost .vcstage{min-height:0;display:block}:root:root:root:root:root:root:root:root:root:root #vcshost :is(.vcprog,#vcauto,#vcapb,[data-arm],#vcap,#vcprev,#vcnext,.vcstage~p){display:none!important}:root:root:root:root:root:root:root:root:root:root #vcshost .vccard{border:0!important;box-shadow:none!important;background:transparent!important;margin:0;padding-inline:4px!important}:root:root:root:root:root:root:root:root:root:root #vcshost .vcjudge{position:sticky;bottom:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:auto;max-width:none;margin:12px -14px 0;padding:10px 14px 14px!important;border-radius:0!important;background:var(--sheet)!important;border-top:1px solid var(--rule)!important;box-shadow:none!important}:root:root:root:root:root:root:root:root:root:root #vcshost .vcjudge .btn{min-height:50px;background:var(--sheet)!important;border-color:var(--rule2)!important;color:var(--ink)!important}:root:root:root:root:root:root:root:root:root:root #vcshost .vcjudge .btn[aria-pressed=true]{background:var(--btn)!important;border-color:var(--btn)!important;color:var(--btn-ink)!important}
 </style>
 <script>
 window.splashMsg=t=>{const e=document.querySelector('#splash .sp-s');if(e)e.textContent=t};
@@ -8641,11 +8644,11 @@ function vcSearchBar(){const bar=el(`<div class="vcsbar" role="search"><input id
     else if(e.key==='Enter'){if(L.length)vcSearchOpen(L[sel>=0?sel:0])}else if(e.key==='Escape'){q.value='';run();q.blur()}};
   document.addEventListener('click',e=>{if(!bar.contains(e.target))ul.hidden=true},{capture:true})}
 function vcSearchOpen(w){$('#vcsres')&&($('#vcsres').hidden=true);$('#vcsq')?.blur();
-  const m=el(`<div class="scrim vcsscrim" role="dialog" aria-modal="true" aria-label="${esc(w.word)} 카드"><div class="vcsmod"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><span class="small muted">Day ${w.day} · <a href="#vc-d-${w.day}" data-x>Day ${w.day} 열기</a></span><button class="btn sm" data-x>닫기 ✕</button></div><div id="vcshost"></div></div></div>`);
+  const m=el(`<div class="scrim vcsscrim" role="dialog" aria-modal="true" aria-label="${esc(w.word)} 카드"><div class="vcsmod"><div class="vcshd"><span class="small muted">Day ${w.day} · <a href="#vc-d-${w.day}" data-x>Day ${w.day} 열기</a></span><button class="btn sm" data-x>닫기 ✕</button></div><div id="vcshost" tabindex="-1"></div></div></div>`);
   const kd=document.onkeydown;
   const close=()=>{try{vcStop()}catch(e){}m.remove();document.onkeydown=kd;removeEventListener('hashchange',close);document.removeEventListener('keydown',esc_,true)},esc_=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
   m.addEventListener('click',e=>{if(e.target===m)close()});$$('[data-x]',m).forEach(b=>b.addEventListener('click',close));addEventListener('hashchange',close);document.addEventListener('keydown',esc_,true);
-  document.body.appendChild(m);try{vcVoiceMount(w)}catch(e){}vcCards($('#vcshost',m),[w],{scope:'find'})}
+  document.body.appendChild(m);try{vcVoiceMount(w)}catch(e){}vcCards($('#vcshost',m),[w],{scope:'find',done:(x,k)=>{close();toast(`${x.word} · ${k===true?'외웠어요':k==='meh'?'애매해요':'몰라요'}로 표시했어요`)}})}
 function vcDash(){setCrumb(['Vocab','메인']);
   const total=VC.data.length,known=VC.data.filter(w=>vcSt(w)==='known').length,miss=VC.data.filter(w=>vcSt(w)==='learning').length,meh=VC.data.filter(w=>vcSt(w)==='unsure').length,due=vcDue().length,L=vcLog(),seenT=(store.get('vcseen',{})[vcKey(new Date())]||[]).length,seenA=vcSeenAll(),today=L[vcKey(new Date())]||0;
   const next=Array.from({length:30},(_,i)=>i+1).find(d=>vcDay(d).some(w=>vcSt(w)!=='known'))||1;
@@ -8976,7 +8979,7 @@ function vcCardHTML(w){const e=VC.ety[w.id];
      ${w.mnemonic?`<p class="vcmn">🧠 ${esc(w.mnemonic)}</p>`:''}
      ${e?`<details class="vcety"><summary>🌱 어원</summary><p>${(e.p||[]).map(([a,b])=>`<span class="mtag sm">${esc(a)}</span> ${esc(b)}`).join(' + ')}</p>${e.s?`<p>${esc(e.s)}</p>`:''}${e.o?`<p class="small muted">${esc(e.o)}</p>`:''}${(e.f||[]).length?`<p class="small">같은 뿌리: ${e.f.map(([a,b])=>`<b>${esc(a)}</b> ${esc(b)}`).join(' · ')}</p>`:''}</details>`:''}
      ${w.derived?`<p class="small">파생어 · ${esc(w.derived)}</p>`:''}${w.src?`<p class="small muted">출처 · ${esc(w.src)}${w.vref?` · 해커스 보카 Day ${w.vref.day}에도 있어요`:''}</p>`:''}${w.note?`<p class="vcnote">💡 ${esc(w.note)}</p>`:''}</div></div>`}
-function vcCards(host,ws,{scope,pos,pool}){/* 카드 범위 필터는 Day 화면에서만 써요. 복습·모르는 단어 목록은 이미 골라 둔 단어라 그대로 다 보여요 */const useF=scope==='day'||scope==='rl';let filt=useF?store.get(scope==='rl'?'rlvfilt':'vcfilt','all'):'all';const PK=()=>pos?'vcpos:'+pos+':'+filt:null;
+function vcCards(host,ws,{scope,pos,pool,done}){/* 카드 범위 필터는 Day 화면에서만 써요. 복습·모르는 단어 목록은 이미 골라 둔 단어라 그대로 다 보여요 */const useF=scope==='day'||scope==='rl';let filt=useF?store.get(scope==='rl'?'rlvfilt':'vcfilt','all'):'all';const PK=()=>pos?'vcpos:'+pos+':'+filt:null;
   const deckOf=()=>vcFiltered(filt!=='all'&&pool?pool:ws,filt);
   let deck=deckOf(),i=0,auto=false,okN=0,noN=0,mehN=0,apOpen=false,BT=0,held=false,resumed=false;
   const posLoad=()=>{const k=PK(),sv=k&&store.get(k,null);if(sv&&sv.n===deck.length&&sv.i>0&&sv.i<deck.length){i=sv.i;resumed=true}};posLoad();
@@ -8998,10 +9001,11 @@ function vcCards(host,ws,{scope,pos,pool}){/* 카드 범위 필터는 Day 화면
     $('[data-psg]',host)?.addEventListener('click',e=>{e.stopPropagation();hold();try{rlShowPassage(w)}catch(_){}});
     $$('[data-rxp]',host).forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();hold();const x=(w.rx||[])[+b.dataset.rxp];if(x)try{rlShowBlock(x[2],x[3],x[4],w.word)}catch(_){}}));
     $$('[data-say]',host).forEach(b=>b.onclick=e=>{e.stopPropagation();BT++;hold();b.dataset.say==='k'&&b.dataset.si==null?vcPlayK(w):vcPlay(w,b.dataset.say,+(b.dataset.si||0))});
-    const mark=k=>{vcMark(w,k);k===true?okN++:k==='meh'?mehN++:noN++;try{k===true?SFX.ok():k==='meh'?SFX.flip():SFX.bad()}catch(e){}i++;draw()};
+    const mark=k=>{vcMark(w,k);if(done){try{k===true?SFX.ok():k==='meh'?SFX.flip():SFX.bad()}catch(e){}done(w,k);return}k===true?okN++:k==='meh'?mehN++:noN++;try{k===true?SFX.ok():k==='meh'?SFX.flip():SFX.bad()}catch(e){}i++;draw()};
     $('#vcyes').onclick=()=>mark(true);$('#vcno').onclick=()=>mark(false);$('#vcmeh').onclick=()=>mark('meh');
     $('[data-peek]',host)?.addEventListener('click',e=>{e.stopPropagation();e.currentTarget.outerHTML=`<p class="vcfkr">${esc(vcKr(w))}</p>`});
-    $('#vcnext').onclick=()=>{vcSeen(w);i++;draw()};$('#vcprev').onclick=()=>{if(i){i--;draw()}};
+    if(done){const st=vcSt(w);[['vcyes','known'],['vcmeh','unsure'],['vcno','learning']].forEach(([id,v])=>$('#'+id,host).setAttribute('aria-pressed',String(st===v)))}
+    $('#vcnext').onclick=()=>{if(done)return;vcSeen(w);i++;draw()};$('#vcprev').onclick=()=>{if(i){i--;draw()}};
     /* 자동 재생: ▶ 자동 재생 → ❚❚ 일시정지 ↔ ▶ 이어 재생 */
     const chip=()=>{const b=$('#vcauto',host),s=$('#vcstopb',host);if(!b)return;b.setAttribute('aria-pressed',String(auto&&!held));b.textContent=!auto?'▶ 자동 재생':held?'▶ 이어 재생':'❚❚ 일시정지';if(s)s.hidden=!auto};
     /* a sound or passage tapped by hand during auto-play pauses the chain, so the tapped clip is heard instead of being cut off */
@@ -9031,7 +9035,7 @@ function vcCards(host,ws,{scope,pos,pool}){/* 카드 범위 필터는 Day 화면
       await vcPlay(w,'w');if(m!=='wk'||!ok())return;await wait(500);if(!ok())return;
       const n=VC.am.ks?(w.senses||[]).length:1;for(let si=0;si<n;si++){await vcPlay(w,'k',si);if(!ok())return;await wait(250);if(!ok())return}};
     /* 단어가 아래 버튼 줄에 가려지거나 화면 밖이면, 진행 막대가 맨 위로 오게 살짝 올려요 */
-    requestAnimationFrame(()=>{const a=$('.vcw',host),j=$('.vcjudge',host),q=$('.vcprog',host),tb=$('.topbar');if(!a||!j||!q)return;const r=a.getBoundingClientRect(),top=tb?tb.getBoundingClientRect().bottom:0;const jt=j.offsetParent?j.getBoundingClientRect().top:innerHeight-90;if(r.bottom>jt-4||r.top<top)window.scrollBy(0,q.getBoundingClientRect().top-top-10)});
+    if(!done)requestAnimationFrame(()=>{const a=$('.vcw',host),j=$('.vcjudge',host),q=$('.vcprog',host),tb=$('.topbar');if(!a||!j||!q)return;const r=a.getBoundingClientRect(),top=tb?tb.getBoundingClientRect().bottom:0;const jt=j.offsetParent?j.getBoundingClientRect().top:innerHeight-90;if(r.bottom>jt-4||r.top<top)window.scrollBy(0,q.getBoundingClientRect().top-top-10)});
     if(auto)run();else basic()};
   const wireFilt=()=>$$('[data-filt]',host).forEach(b=>b.onclick=()=>{filt=b.dataset.filt;store.set(scope==='rl'?'rlvfilt':'vcfilt',filt);deck=deckOf();i=0;okN=noN=mehN=0;resumed=false;posLoad();draw()});
   host.onkeydown=null;document.onkeydown=e=>{if(!document.body.contains(host)||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
